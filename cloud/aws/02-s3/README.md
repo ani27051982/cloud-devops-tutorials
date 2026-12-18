@@ -1,5 +1,7 @@
 # S3 for exports: private by default, versioned, encrypted with KMS, tiered by age, shared by presigned URL
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-aws-02-s3.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (15 unit and regression tests, 7 integration tests, about 10 s).

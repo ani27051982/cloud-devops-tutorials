@@ -1,5 +1,7 @@
 # Lambda behind API Gateway: the orders API as one function, idempotent writes, tested without Docker-in-Lambda
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-aws-03-lambda-and-api-gateway.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0; AWS SAM template format `2016-10-31`. No AWS account. `make test` from inside this folder (21 unit and regression tests, 4 integration tests, about 10 s).

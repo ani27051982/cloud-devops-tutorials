@@ -19,3 +19,8 @@ kubeconfig*
 .vscode/
 *.iml
 .DS_Store
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.coverage-badges/

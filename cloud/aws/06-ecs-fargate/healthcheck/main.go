@@ -12,6 +12,9 @@ import (
 	"time"
 )
 
+// exit is os.Exit; the tests replace it to observe the exit code without ending the test binary.
+var exit = os.Exit
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -21,11 +24,13 @@ func main() {
 	resp, err := client.Get("http://127.0.0.1:" + port + "/healthz/ready")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "unhealthy:", err)
-		os.Exit(1)
+		exit(1)
+		return
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		fmt.Fprintln(os.Stderr, "unhealthy: status", resp.StatusCode)
-		os.Exit(1)
+		exit(1)
+		return
 	}
 }

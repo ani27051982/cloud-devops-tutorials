@@ -1,5 +1,7 @@
 # SQS and SNS: fan-out with filters, dead-letter queues and a consumer that survives duplicates
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-aws-04-sqs-and-sns.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (30 unit and regression tests, 7 integration tests).

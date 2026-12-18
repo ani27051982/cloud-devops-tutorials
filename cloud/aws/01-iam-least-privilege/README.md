@@ -1,5 +1,7 @@
 # IAM least privilege: a policy evaluator, a linter, and the orders task role checked against Moto
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-aws-01-iam-least-privilege.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, boto3 1.45.3, Moto 5.2.7 (`motoserver/moto:5.2.7` in Docker), pytest 9.2.0. No AWS account. `make test` from inside this folder (about 10 s: 63 unit and regression tests, 4 integration tests).

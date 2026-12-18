@@ -8,3 +8,8 @@ markers = [
 ]
 testpaths = ["."]
 norecursedirs = [".git", "node_modules", ".terraform", "target", "build", "dist", ".venv", "apps"]
+
+# Line coverage of each lesson's own code (CI gates every lesson at 90%; tests are not measured).
+[tool.coverage.run]
+relative_files = true
+omit = ["*/tests/*", "*/conftest.py"]

@@ -1,5 +1,7 @@
 # AWS: six lessons on the services the orders platform runs on, tested against Moto
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13 with boto3 1.45.3 (`requirements.txt`), Moto 5.2.7 as a Docker image (`motoserver/moto:5.2.7`), Docker for lesson 06. No AWS account, no credentials: the clients use Moto's fake keys and an endpoint URL. CI: [.github/workflows/aws.yml](../../.github/workflows/aws.yml).

@@ -1,5 +1,7 @@
 # ECS on Fargate: a task definition and service for orders that deploy, probe and stop cleanly
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws--cloud-aws-06-ecs-fargate.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, boto3 1.45.3, Moto 5.2.7 and Docker, Go 1.27 for the health-check binary, pytest 9.2.0. No AWS account. `make test` from inside this folder (28 unit and regression tests, 5 integration tests; the Docker ones need `orders:dev`, built by `make image`).
