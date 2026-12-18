@@ -23,6 +23,9 @@ import (
 	"time"
 )
 
+// exit is os.Exit; the tests replace it to see the exit code without ending the test binary.
+var exit = os.Exit
+
 func main() {
 	cfg := ConfigFromEnv()
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("service", "orders", "version", cfg.Version)
@@ -30,7 +33,8 @@ func main() {
 	store, err := NewStore(context.Background(), cfg.DatabaseURL)
 	if err != nil {
 		logger.Error("store init failed", "error", err.Error())
-		os.Exit(1)
+		exit(1)
+		return
 	}
 	defer store.Close()
 
@@ -56,7 +60,8 @@ func main() {
 	case err := <-errCh:
 		if !errors.Is(err, http.ErrServerClosed) {
 			logger.Error("server failed", "error", err.Error())
-			os.Exit(1)
+			exit(1)
+			return
 		}
 	case sig := <-stop:
 		// Graceful shutdown, in the order Kubernetes expects:
@@ -70,7 +75,8 @@ func main() {
 		defer cancel()
 		if err := srv.Shutdown(ctx); err != nil {
 			logger.Error("shutdown timed out", "error", err.Error(), "inflight", app.Inflight())
-			os.Exit(1)
+			exit(1)
+			return
 		}
 		logger.Info("shutdown complete", "served", app.Served())
 	}

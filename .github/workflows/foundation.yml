@@ -36,9 +36,25 @@ jobs:
     name: Orders service (Go)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write   # publish the coverage badge to the badges branch
     defaults:
       run:
         working-directory: apps/orders/go
+    services:
+      # The PostgreSQL store is tested against a real database, not only the in-memory one.
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: orders
+          POSTGRES_PASSWORD: orders
+          POSTGRES_DB: orders
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U orders"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -46,7 +62,13 @@ jobs:
           go-version-file: apps/orders/go/go.mod
           cache-dependency-path: apps/orders/go/go.sum
       - run: go vet ./...
-      - run: go test -race -count=1 ./...
+      - name: Unit tests with line coverage
+        env:
+          ORDERS_TEST_DATABASE_URL: postgres://orders:orders@localhost:5432/orders?sslmode=disable
+        run: go test -race -count=1 -coverprofile="$GITHUB_WORKSPACE/orders-go.cover" ./...
+      - name: Coverage gate (90% of lines)
+        working-directory: .
+        run: python3 .github/scripts/coverage_badge.py --report orders-go.cover --name foundation--apps-orders-go --fail-under 90
       - name: Build the image every Kubernetes lesson deploys
         run: docker build -t orders:dev .
       - name: Image runs as nonroot and answers its probes
@@ -56,11 +78,20 @@ jobs:
           test "$(docker inspect orders --format '{{.Config.User}}')" = "65532:65532"
           docker stop -t 15 orders
           test "$(docker inspect orders --format '{{.State.ExitCode}}')" = "0"
+      - name: Publish coverage badges
+        working-directory: .
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: foundation
+          BADGE_GROUP_LABEL: foundation coverage (lowest)
+        run: bash .github/scripts/publish_coverage_badges.sh
 
   diagrams:
     name: Diagrams and workflows
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write   # publish the coverage badge to the badges branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,5 +103,15 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Every diagram spec is valid
         run: python tools/render_diagrams.py --check
+      - name: Test kit and diagram renderer tests with line coverage
+        run: python -m pytest -m unit tools --cov=tools --cov-report=xml:tools.xml
+      - name: Coverage gate (90% of lines)
+        run: python3 .github/scripts/coverage_badge.py --report tools.xml --name foundation--tools --fail-under 90
       - name: Every workflow passes actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.10 -color
+      - name: Publish coverage badges
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: foundation
+          BADGE_GROUP_LABEL: foundation coverage (lowest)
+        run: bash .github/scripts/publish_coverage_badges.sh

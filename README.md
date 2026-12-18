@@ -10,6 +10,17 @@
 [![Azure](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml/badge.svg?branch=main)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
 [![GCP](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml/badge.svg?branch=main)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
 
+[![foundation coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/foundation.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/foundation.yml)
+[![docker coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+[![cicd coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+[![aws coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)
+[![azure coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+[![gcp coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+[![orders (Go) coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/foundation--apps-orders-go.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/foundation.yml)
+[![orders (Java) coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--apps-orders-java.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+[![orders (Python) coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--apps-orders-python.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+[![testkit and diagrams coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/foundation--tools.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/foundation.yml)
+
 ![Docker](https://img.shields.io/badge/Docker-BuildKit-2496ED?logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.34%20on%20kind-326CE5?logo=kubernetes&logoColor=white)
 ![Helm](https://img.shields.io/badge/Helm-4-0F1689?logo=helm&logoColor=white)
