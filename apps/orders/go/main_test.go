@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -167,7 +168,8 @@ func TestMainExitsOneWhenThePortIsTaken(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("main kept running on a taken port")
 	}
-	if msgs := messages(lines()); msgs[len(msgs)-1] != "server failed" {
+	// "ready" comes from the startup goroutine, so it may be logged before or after the failure.
+	if msgs := messages(lines()); !slices.Contains(msgs, "server failed") || slices.Contains(msgs, "shutdown complete") {
 		t.Fatalf("log: %v", msgs)
 	}
 }
