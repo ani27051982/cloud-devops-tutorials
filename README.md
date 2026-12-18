@@ -10,6 +10,20 @@
 [![Azure](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml/badge.svg?branch=main)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
 [![GCP](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml/badge.svg?branch=main)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
 
+![Docker](https://img.shields.io/badge/Docker-BuildKit-2496ED?logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-1.34%20on%20kind-326CE5?logo=kubernetes&logoColor=white)
+![Helm](https://img.shields.io/badge/Helm-4-0F1689?logo=helm&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-1.17-844FBA?logo=terraform&logoColor=white)
+![OpenTofu](https://img.shields.io/badge/OpenTofu-1.13-FFDA18?logo=opentofu&logoColor=black)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white)
+![Argo](https://img.shields.io/badge/Argo-CD%20%C2%B7%20Rollouts-EF7B4D?logo=argo&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-Moto-FF9900?logo=amazonwebservices&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure-emulators-0078D4?logo=microsoftazure&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-emulators-4285F4?logo=googlecloud&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+
 Author: Animesh Kumar Dubey
 
 Advanced, runnable lessons on shipping one service, the **orders** API, from a Dockerfile to three clouds. Every lesson is a folder with a README, a diagram, a Makefile and three levels of tests (unit, integration, regression), and every section has its own GitHub Actions workflow. Nothing needs a cloud account or a secret: Kubernetes runs on [kind](https://kind.sigs.k8s.io/), and AWS, Azure and GCP run against local emulators (Moto, Azurite, the Cosmos DB and Service Bus emulators, the gcloud emulators and fake-gcs-server).
