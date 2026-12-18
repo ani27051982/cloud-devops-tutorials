@@ -1,5 +1,7 @@
 # Hooks and migrations: a pre-upgrade Job that migrates PostgreSQL before any new pod starts
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/helm--helm-04-hooks-and-migrations.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/helm.yml)
+
 Author: Animesh Kumar Dubey
 
 > Helm v4.3.2, PostgreSQL 17.12 (`postgres:17.12`), kind v0.33.0, the shared `orders:dev` image (its `DATABASE_URL` mode). From this folder: `make test`; the migration-script test needs only Docker, the release test needs the kind cluster.

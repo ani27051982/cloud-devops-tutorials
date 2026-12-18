@@ -1,5 +1,7 @@
 # Helm: charts for the orders service, from anatomy to tested, migrated, composed releases
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/helm.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/helm.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/helm--helm-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/helm.yml)
+
 Author: Animesh Kumar Dubey
 
 > Helm v4.3.2, kubeconform v0.7.0, kind v0.33.0, PostgreSQL 17.12, helm-unittest 1.3.0, chart-testing v3.13.0. Every chart deploys the shared `orders:dev` image ([apps/orders](../apps/orders/contract.md)). Run one lesson with `make test` inside its folder, or the whole section from the repository root with `make test SECTION=helm`. CI: [.github/workflows/helm.yml](../.github/workflows/helm.yml).
