@@ -90,7 +90,7 @@ def test_create_before_destroy_starts_the_new_container_first(stack):
     }
     tf.run("apply", "-input=false", "-no-color", "tfplan")
     new = tf.outputs()["container_name"]
-    assert new == f"{instance}-orders-1-1-0" and _version(new) == "1.1.0"
+    assert new == f"{instance}-orders-1-1-0-v1" and _version(new) == "1.1.0"
     assert sh(["docker", "inspect", old], check=False).returncode != 0, "the old container is gone"
     assert _inspect(f"{instance}-orders-data")["CreatedAt"] == volume_created, "the volume was not touched"
 
