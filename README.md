@@ -13,6 +13,7 @@
 [![foundation coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/foundation.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/foundation.yml)
 [![kubernetes coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/kubernetes.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/kubernetes.yml)
 [![helm coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/helm.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/helm.yml)
+[![terraform coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/terraform.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/terraform.yml)
 [![docker coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
 [![cicd coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
 [![aws coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/aws.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/aws.yml)

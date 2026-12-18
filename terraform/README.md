@@ -1,5 +1,7 @@
 # Terraform: plans, state, modules, policy and refactoring, tested without a cloud account
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/terraform.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/terraform.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/terraform--terraform-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/terraform.yml)
+
 Author: Animesh Kumar Dubey
 
 > Terraform 1.17.3, OpenTofu 1.13.2, tflint v0.66.0 (aws ruleset 0.39.0), Checkov 3.4.15, conftest
