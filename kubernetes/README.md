@@ -1,5 +1,7 @@
 # Kubernetes: workloads, configuration, scheduling, traffic, security and an operator, each proved on kind
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/kubernetes.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/kubernetes.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/kubernetes--kubernetes-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/kubernetes.yml)
+
 Author: Animesh Kumar Dubey
 
 > Kubernetes 1.37 on kind v0.33.0 (one control plane, two workers in zones `zone-a` and `zone-b`, [tools/kind/cluster.yaml](../tools/kind/cluster.yaml)), manifests validated with kubeconform v0.8.0 strict against the 1.34.0 schemas, plain kustomize v5.8.3 folders, Go 1.27 with controller-runtime v0.25.2 for the operator. Every lesson deploys the shared `orders:dev` image ([apps/orders](../apps/orders/contract.md)) with `imagePullPolicy: IfNotPresent`. Run one lesson with `make test` inside its folder, or the whole section from the repository root with `make test SECTION=kubernetes`. CI: [.github/workflows/kubernetes.yml](../.github/workflows/kubernetes.yml).

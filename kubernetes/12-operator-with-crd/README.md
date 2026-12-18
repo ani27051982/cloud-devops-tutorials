@@ -1,5 +1,7 @@
 # An operator with a CRD: an OrderService API and a Go controller that creates, scales, repairs and garbage-collects orders
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/kubernetes--kubernetes-12-operator-with-crd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/kubernetes.yml)
+
 Author: Animesh Kumar Dubey
 
 > Kubernetes 1.37 on kind v0.33.0 (schemas 1.34.0), Go 1.27, controller-runtime v0.25.2 with k8s.io/* v0.37.2, `apiextensions.k8s.io/v1` CRD written by hand, distroless/static for the operator image `orders-operator:dev`, kustomize v5.8.3, the shared `orders:dev` image as what the operator runs. Run `make test` from inside this folder.

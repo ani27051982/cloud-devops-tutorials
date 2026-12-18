@@ -11,6 +11,7 @@
 [![GCP](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml/badge.svg?branch=main)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
 
 [![foundation coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/foundation.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/foundation.yml)
+[![kubernetes coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/kubernetes.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/kubernetes.yml)
 [![helm coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/helm.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/helm.yml)
 [![docker coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
 [![cicd coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)

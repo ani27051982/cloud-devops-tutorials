@@ -50,3 +50,46 @@ func TestDesiredReplicasDefaultsToOne(t *testing.T) {
 		t.Fatalf("DesiredReplicas() = %d", got)
 	}
 }
+
+func TestDeepCopyOfNilIsNil(t *testing.T) {
+	if (*OrderService)(nil).DeepCopy() != nil || (*OrderServiceList)(nil).DeepCopy() != nil ||
+		(*OrderServiceSpec)(nil).DeepCopy() != nil || (*OrderServiceStatus)(nil).DeepCopy() != nil {
+		t.Fatal("a nil object must copy to nil")
+	}
+}
+
+func TestSpecAndStatusCopiesAreIndependent(t *testing.T) {
+	r := int32(3)
+	spec := &OrderServiceSpec{Replicas: &r, Image: "orders:dev", Greeting: "hi"}
+	sc := spec.DeepCopy()
+	*sc.Replicas = 4
+	if *spec.Replicas != 3 || sc.Image != "orders:dev" || sc.Greeting != "hi" {
+		t.Fatalf("spec copy = %+v, original = %+v", sc, spec)
+	}
+	if (&OrderServiceSpec{}).DeepCopy().Replicas != nil {
+		t.Fatal("an unset replicas must stay unset")
+	}
+
+	status := &OrderServiceStatus{ReadyReplicas: 1, ObservedGeneration: 2,
+		Conditions: []metav1.Condition{{Type: ConditionAvailable, Status: metav1.ConditionFalse}}}
+	st := status.DeepCopy()
+	st.Conditions[0].Status = metav1.ConditionTrue
+	if status.Conditions[0].Status != metav1.ConditionFalse || st.ReadyReplicas != 1 || st.ObservedGeneration != 2 {
+		t.Fatalf("status copy = %+v, original = %+v", st, status)
+	}
+}
+
+func TestAnEmptyListCopiesWithoutItems(t *testing.T) {
+	in := &OrderServiceList{ListMeta: metav1.ListMeta{ResourceVersion: "7"}}
+	out := in.DeepCopyObject().(*OrderServiceList)
+	if out.Items != nil || out.ResourceVersion != "7" {
+		t.Fatalf("copy = %+v", out)
+	}
+}
+
+func TestDesiredReplicasFollowsTheSpec(t *testing.T) {
+	r := int32(4)
+	if got := (&OrderService{Spec: OrderServiceSpec{Replicas: &r}}).DesiredReplicas(); got != 4 {
+		t.Fatalf("DesiredReplicas() = %d, want 4", got)
+	}
+}

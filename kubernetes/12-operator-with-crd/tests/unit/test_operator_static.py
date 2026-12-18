@@ -3,6 +3,7 @@
 Author: Animesh Kumar Dubey
 """
 
+import os
 import re
 from pathlib import Path
 
@@ -32,7 +33,10 @@ def test_go_vet_and_go_test():
     unformatted = sh(["gofmt", "-l", "."], cwd=OPERATOR).stdout.strip()
     assert not unformatted, f"gofmt would change: {unformatted}"
     sh(["go", "vet", "./..."], cwd=OPERATOR, timeout=900)
-    out = sh(["go", "test", "-count=1", "./..."], cwd=OPERATOR, timeout=900)
+    # CI sets OPERATOR_COVERPROFILE to gate the operator's line coverage from this same run.
+    cover = os.environ.get("OPERATOR_COVERPROFILE")
+    out = sh(["go", "test", "-count=1", *([f"-coverprofile={cover}"] if cover else []), "./..."], cwd=OPERATOR,
+             timeout=900)
     print(out.stdout)
 
 

@@ -44,6 +44,8 @@ jobs:
     name: Unit and regression
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write   # publish the coverage badges to the badges branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,7 +71,27 @@ jobs:
       - name: Unit and regression tests
         env:
           CI: "true"
-        run: python -m pytest -m "unit or regression" kubernetes
+          OPERATOR_COVERPROFILE: ${{ github.workspace }}/operator.cover
+        run: python -m pytest -m "unit or regression" kubernetes --cov=kubernetes --cov-report=
+      - name: Coverage gate (90% per lesson) and badges
+        run: |
+          rc=0
+          python -m coverage xml -q -o kubernetes--kubernetes-_lib.xml --include="kubernetes/_lib/*"
+          python3 .github/scripts/coverage_badge.py --report kubernetes--kubernetes-_lib.xml \
+            --name kubernetes--kubernetes-_lib --fail-under 90 || rc=1
+          python3 .github/scripts/coverage_badge.py --report operator.cover \
+            --name kubernetes--kubernetes-12-operator-with-crd --fail-under 90 || rc=1
+          for dir in kubernetes/[0-9][0-9]-*; do
+            [ "$dir" = kubernetes/12-operator-with-crd ] && continue
+            echo "$dir: manifests only, no code to measure"
+          done
+          exit "$rc"
+      - name: Publish coverage badges
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: kubernetes
+          BADGE_GROUP_LABEL: kubernetes coverage (lowest)
 
   integration:
     name: On kind (${{ matrix.name }})
