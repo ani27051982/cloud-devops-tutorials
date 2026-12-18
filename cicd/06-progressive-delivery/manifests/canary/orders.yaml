@@ -1,0 +1,69 @@
+# Canary for the progressive-delivery lesson: an Argo Rollout that moves 20% of the pods, waits for a person, then 60%, then all.
+# Author: Animesh Kumar Dubey
+#
+# No traffic router: the weight is the share of pods behind one Service, so with
+# 5 replicas setWeight 20 is exactly 1 new pod and 4 old ones.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: orders-canary
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: orders-canary
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause: {}                 # no duration: waits for a promote
+        - setWeight: 60
+        - pause:
+            duration: 15s           # timed: continues by itself
+  template:
+    metadata:
+      labels:
+        app: orders-canary
+    spec:
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GREETING
+              value: v1
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-canary
+spec:
+  selector:
+    app: orders-canary
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,26 @@
+# Lesson 10: every pod may ask cluster DNS (CoreDNS in kube-system) and nothing else by default.
+# Author: Animesh Kumar Dubey
+#
+# Without this, a default-deny egress policy breaks name resolution and every
+# client fails with "could not resolve host" (curl exit 6) instead of a clear block.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

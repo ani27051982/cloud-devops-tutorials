@@ -1,0 +1,14 @@
+{{/* ClusterIP Service for the orders pods. Author: Animesh Kumar Dubey */}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "orders.fullname" . }}
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "orders.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

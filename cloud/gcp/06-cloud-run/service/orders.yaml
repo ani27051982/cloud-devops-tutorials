@@ -1,0 +1,59 @@
+# The orders service on Cloud Run (`gcloud run services replace service/orders.yaml`).
+# Author: Animesh Kumar Dubey
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    cloud.googleapis.com/location: europe-west1
+  annotations:
+    run.googleapis.com/ingress: internal-and-cloud-load-balancing
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "20"
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      serviceAccountName: orders-api@orders-prod.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 30
+      containers:
+        - name: orders
+          image: europe-west1-docker.pkg.dev/orders-prod/apps/orders:1.4.2
+          ports:
+            - name: http1
+              containerPort: 9090
+          env:
+            - name: DRAIN_DELAY_SECONDS
+              value: "0"
+            - name: SHUTDOWN_GRACE_SECONDS
+              value: "8"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: orders-database-url
+                  key: latest
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 9090
+            periodSeconds: 2
+            failureThreshold: 30
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: 9090
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+  traffic:
+    - latestRevision: true
+      percent: 100

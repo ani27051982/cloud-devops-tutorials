@@ -1,0 +1,17 @@
+[
+  "ingress.allowInsecure must be false (http is redirected to https otherwise)",
+  "traffic weights add up to 50, not 100",
+  "registry crshop.azurecr.io: pull with the managed identity (AcrPull), not a password",
+  "secret registry-password: reference Key Vault (keyVaultUrl + identity), do not store the value",
+  "no managed identity: Key Vault references and AcrPull need one",
+  "orders: pin the image tag or digest, never latest",
+  "orders: cpu 0.5 / memory 2Gi is not a Consumption size (memory = 2 x cpu)",
+  "orders: ingress targetPort 80 but the app listens on PORT 8080",
+  "orders: DATABASE_URL in plain env; use secretRef",
+  "orders: no Startup probe",
+  "orders: no Readiness probe",
+  "orders: liveness on /healthz/ready restarts every replica when the database is down; use /healthz/live",
+  "orders: terminationGracePeriodSeconds 30 < drain 35 s + 5 s margin",
+  "minReplicas below 2: a cold start (or a single replica's restart) is user-visible",
+  "no scale rule: the default HTTP rule scales at 10 concurrent requests per replica"
+]

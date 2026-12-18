@@ -1,0 +1,16 @@
+# Values for the umbrella chart. A subchart's values live under its name; global is visible to every chart.
+# Author: Animesh Kumar Dubey
+#
+# orders-api.enabled and orders-worker.enabled are deliberately not set here: a condition that is
+# set overrides the tags, so leaving them unset lets `--set tags.backend=false` switch both off.
+tags:
+  backend: true
+
+global:
+  environment: dev
+
+orders-api:
+  replicaCount: 2
+
+orders-worker:
+  replicaCount: 1

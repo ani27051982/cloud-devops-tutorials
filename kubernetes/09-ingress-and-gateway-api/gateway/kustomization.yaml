@@ -1,0 +1,12 @@
+# Lesson 09: the same routing with the Gateway API, plus a 90/10 weighted split.
+# Author: Animesh Kumar Dubey
+#
+# Needs the CRDs from addons/gateway-api and the Services from k8s/. No controller
+# is installed in this lesson, so these objects are validated and stored by the
+# API server but not served (see the README).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - gatewayclass.yaml
+  - gateway.yaml
+  - httproute.yaml

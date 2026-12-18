@@ -1,0 +1,13 @@
+{
+  "_comment": "Workload identity pool provider for GitHub Actions OIDC tokens (gcloud iam workload-identity-pools providers describe). Author: Animesh Kumar Dubey",
+  "name": "projects/123456789012/locations/global/workloadIdentityPools/github/providers/github-actions",
+  "displayName": "GitHub Actions",
+  "oidc": {"issuerUri": "https://token.actions.githubusercontent.com"},
+  "attributeMapping": {
+    "google.subject": "assertion.sub",
+    "attribute.repository": "assertion.repository",
+    "attribute.repository_owner_id": "assertion.repository_owner_id",
+    "attribute.ref": "assertion.ref"
+  },
+  "attributeCondition": "assertion.repository_owner_id == \"4711\" && assertion.ref == \"refs/heads/main\""
+}

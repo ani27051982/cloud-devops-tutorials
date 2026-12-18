@@ -1,0 +1,39 @@
+# Example workflow for the OIDC lesson: deploy to AWS with a role assumed through GitHub's OIDC token, no stored keys.
+# Author: Animesh Kumar Dubey
+#
+# The role's trust policy is policies/aws/trust-policy.json: it accepts only tokens whose
+# sub is repo:example-org/orders:environment:production. The job names that environment,
+# so its token carries exactly that sub, and the environment's protection rules
+# (required reviewers, branch filter) apply before the token is issued.
+name: Deploy orders (AWS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-aws-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      id-token: write          # lets this job ask GitHub for an OIDC token; nothing else can
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assume the deploy role with the job's OIDC token
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: orders-deploy-${{ github.run_id }}
+          aws-region: eu-west-1
+      - name: Show who we are (temporary credentials, about one hour)
+        run: aws sts get-caller-identity

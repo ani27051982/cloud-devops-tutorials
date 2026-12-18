@@ -1,0 +1,49 @@
+{
+  "cool only, day 365": {
+    "gb": {
+      "Cool": 16700,
+      "Hot": 1550
+    },
+    "storage_usd": 244.4,
+    "total_usd": 244.46,
+    "transitions_usd": 0.06
+  },
+  "lesson policy, day 365": {
+    "gb": {
+      "Archive": 9200,
+      "Cold": 4500,
+      "Cool": 3000,
+      "Hot": 1550
+    },
+    "storage_usd": 104.44,
+    "total_usd": 104.67,
+    "transitions_usd": 0.23
+  },
+  "lesson policy, day 730": {
+    "gb": {
+      "Archive": 27450,
+      "Cold": 4500,
+      "Cool": 3000,
+      "Hot": 1550
+    },
+    "storage_usd": 126.34,
+    "total_usd": 126.57,
+    "transitions_usd": 0.23
+  },
+  "no policy, day 365": {
+    "gb": {
+      "Hot": 18250
+    },
+    "storage_usd": 419.75,
+    "total_usd": 419.75,
+    "transitions_usd": 0.0
+  },
+  "no policy, day 730": {
+    "gb": {
+      "Hot": 36500
+    },
+    "storage_usd": 839.5,
+    "total_usd": 839.5,
+    "transitions_usd": 0.0
+  }
+}

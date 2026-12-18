@@ -1,0 +1,27 @@
+# The umbrella chart: installs orders-api and orders-worker as one release, each switchable by condition or tag.
+# Author: Animesh Kumar Dubey
+#
+# A condition (orders-api.enabled) wins over tags when it is set; tags switch groups of charts at once.
+apiVersion: v2
+name: platform
+description: Umbrella chart for the orders platform (file:// dependencies, conditions and tags).
+type: application
+version: 0.1.0
+appVersion: "dev"
+dependencies:
+  - name: orders-api
+    version: 0.1.0
+    repository: file://../orders-api
+    condition: orders-api.enabled
+    tags:
+      - backend
+      - http
+  - name: orders-worker
+    version: 0.1.0
+    repository: file://../orders-worker
+    condition: orders-worker.enabled
+    tags:
+      - backend
+      - async
+maintainers:
+  - name: Animesh Kumar Dubey

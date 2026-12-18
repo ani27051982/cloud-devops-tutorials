@@ -1,0 +1,30 @@
+{
+  "in-container": {
+    "commands": [
+      "docker network create in-container-net",
+      "docker run --detach --name in-container-postgres --network in-container-net --network-alias postgres --env POSTGRES_USER=orders --env POSTGRES_PASSWORD=orders-test-only --env POSTGRES_DB=orders --health-cmd 'pg_isready -U orders -d orders' --health-interval 5s --health-timeout 5s --health-retries 10 postgres:17.12"
+    ],
+    "steps_reach": {
+      "postgres": {
+        "host": "postgres",
+        "ports": "container ports, no publishing needed"
+      }
+    },
+    "steps_run": "in the job container on the same network"
+  },
+  "on-runner": {
+    "commands": [
+      "docker network create on-runner-net",
+      "docker run --detach --name on-runner-postgres --network on-runner-net --network-alias postgres --env POSTGRES_USER=orders --env POSTGRES_PASSWORD=orders-test-only --env POSTGRES_DB=orders --publish 5432:5432 --health-cmd 'pg_isready -U orders -d orders' --health-interval 5s --health-timeout 5s --health-retries 10 postgres:17.12"
+    ],
+    "steps_reach": {
+      "postgres": {
+        "host": "localhost",
+        "ports": {
+          "5432": "5432"
+        }
+      }
+    },
+    "steps_run": "on the runner VM"
+  }
+}

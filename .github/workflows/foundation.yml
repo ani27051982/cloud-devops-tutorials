@@ -1,0 +1,76 @@
+# The shared parts every lesson uses: the orders service, the test kit, the diagrams and the workflows.
+# Author: Animesh Kumar Dubey
+name: Foundation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+      - ".github/workflows/**"
+      - "**/docs/architecture.yaml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+      - ".github/workflows/**"
+      - "**/docs/architecture.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  orders-go:
+    name: Orders service (Go)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/orders/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/orders/go/go.mod
+          cache-dependency-path: apps/orders/go/go.sum
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Build the image every Kubernetes lesson deploys
+        run: docker build -t orders:dev .
+      - name: Image runs as nonroot and answers its probes
+        run: |
+          docker run -d --name orders -p 8080:8080 orders:dev
+          for i in $(seq 1 30); do curl -fs localhost:8080/healthz/ready && break; sleep 1; done
+          test "$(docker inspect orders --format '{{.Config.User}}')" = "nonroot:nonroot"
+          docker stop -t 15 orders
+          test "$(docker inspect orders --format '{{.State.ExitCode}}')" = "0"
+
+  diagrams:
+    name: Diagrams and workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+      - run: pip install -r requirements-dev.txt
+      - name: Every diagram spec is valid
+        run: python tools/render_diagrams.py --check
+      - name: Every workflow passes actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.10 -color

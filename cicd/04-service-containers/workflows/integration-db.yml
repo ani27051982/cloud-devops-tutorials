@@ -1,0 +1,87 @@
+# Example workflow for the service-containers lesson: test the orders service against a real PostgreSQL.
+# Author: Animesh Kumar Dubey
+#
+# Two jobs show the two ways a job reaches a service container:
+#   on-runner     steps run on the VM; the service is published on localhost:5432
+#   in-container  steps run in a golang container on the same Docker network; the service is "postgres:5432"
+# scripts/services_to_docker.py turns the services block into the docker commands the runner issues,
+# and the lesson's integration test runs them.
+name: Orders integration (PostgreSQL)
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/orders/go/**"]
+  pull_request:
+    paths: ["apps/orders/go/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders-db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  on-runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: orders
+          POSTGRES_PASSWORD: orders-test-only
+          POSTGRES_DB: orders
+        ports:
+          - 5432:5432
+        # The runner waits until this health check passes before the first step.
+        options: >-
+          --health-cmd "pg_isready -U orders -d orders"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://orders:orders-test-only@localhost:5432/orders?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/orders/go/go.mod
+          cache-dependency-path: apps/orders/go/go.sum
+      - name: Build
+        working-directory: apps/orders/go
+        run: go build -o "$RUNNER_TEMP/orders" .
+      - name: Orders survive a restart and land in PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: cicd/04-service-containers/scripts/db-smoke.sh "$RUNNER_TEMP/orders"
+
+  in-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: golang:1.27.5-bookworm
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: orders
+          POSTGRES_PASSWORD: orders-test-only
+          POSTGRES_DB: orders
+        # No ports: the job container shares a network with the service and uses its name.
+        options: >-
+          --health-cmd "pg_isready -U orders -d orders"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://orders:orders-test-only@postgres:5432/orders?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: apps/orders/go
+        run: go build -buildvcs=false -o /tmp/orders .
+      - name: Orders survive a restart
+        run: cicd/04-service-containers/scripts/db-smoke.sh /tmp/orders

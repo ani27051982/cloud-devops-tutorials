@@ -1,0 +1,77 @@
+# Reusable workflow for the reusable-workflows lesson: test one Go module and enforce a coverage floor.
+# Author: Animesh Kumar Dubey
+#
+# Callers use it as a job:  uses: ./.github/workflows/reusable-go-ci.yml  (same repository)
+# or  uses: <owner>/<repo>/.github/workflows/reusable-go-ci.yml@v1  (another repository).
+# The inputs, secrets and outputs below are its contract; scripts/contract.py checks callers against it.
+name: Reusable Go CI
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Folder that holds go.mod
+        type: string
+        required: true
+      go-version:
+        description: Go version for actions/setup-go (a version, or stable)
+        type: string
+        default: "1.27"
+      coverage-threshold:
+        description: Fail when total statement coverage is below this percentage
+        type: number
+        default: 60
+      race:
+        description: Run the tests with the race detector
+        type: boolean
+        default: false
+    secrets:
+      GOPRIVATE_TOKEN:
+        description: Read token for private Go modules on github.com (optional)
+        required: false
+    outputs:
+      coverage:
+        description: Total statement coverage in percent, for example 71.3
+        value: ${{ jobs.test.outputs.coverage }}
+      go-version:
+        description: The Go version that ran, for example go1.27.5
+        value: ${{ jobs.test.outputs.go-version }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ inputs.working-directory }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      coverage: ${{ steps.gate.outputs.coverage }}
+      go-version: ${{ steps.go.outputs.go-version }}
+    env:
+      # The secrets context cannot be read in a step's if:, so expose only whether it is set.
+      HAS_PRIVATE_TOKEN: ${{ secrets.GOPRIVATE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: go
+        uses: ./.github/actions/setup-go-cached
+        with:
+          go-version: ${{ inputs.go-version }}
+          working-directory: ${{ inputs.working-directory }}
+      - name: Allow private modules
+        if: env.HAS_PRIVATE_TOKEN == 'true'
+        env:
+          TOKEN: ${{ secrets.GOPRIVATE_TOKEN }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+      - name: go test with coverage
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          RACE: ${{ inputs.race }}
+        run: |
+          if [ "$RACE" = true ]; then flags=(-race); else flags=(); fi
+          go test "${flags[@]}" -covermode=atomic -coverprofile="$RUNNER_TEMP/coverage.out" ./...
+      - id: gate
+        name: Coverage gate
+        env:
+          THRESHOLD: ${{ inputs.coverage-threshold }}
+        run: python3 cicd/03-reusable-workflows-and-composite-actions/scripts/coverage_gate.py "$RUNNER_TEMP/coverage.out" --threshold "$THRESHOLD"

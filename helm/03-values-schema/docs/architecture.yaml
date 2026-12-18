@@ -1,0 +1,30 @@
+# Diagram spec for the values-schema lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: values.schema.json rejects bad values before any template runs
+subtitle: lint, template, install and upgrade validate the merged values; nothing reaches the cluster on failure
+columns:
+  - name: inputs
+    color: gray
+    boxes:
+      - {id: defaults, title: values.yaml, lines: ["environment dev, replicas 2"]}
+      - {id: files, title: "-f file, --set", lines: ["cases/good: 3 files", "cases/bad: 9 files"]}
+  - name: helm
+    color: blue
+    boxes:
+      - {id: merge, title: merge values, lines: ["defaults, then -f, then --set"]}
+      - {id: schema, title: values.schema.json, lines: ["draft 2020-12, closed objects", "if prod: replicas >= 3, tag set"]}
+      - {id: render, title: render templates, lines: ["only when valid"]}
+  - name: outcome
+    color: green
+    boxes:
+      - {id: ok, title: manifests / release, lines: ["kubeconform clean"]}
+      - {id: err, title: "error, exit 1", color: red, lines: ["at '/replicaCount': minimum", "no revision, no objects"]}
+arrows:
+  - {from: defaults, to: merge}
+  - {from: files, to: merge}
+  - {from: merge, to: schema}
+  - {from: schema, to: render, label: valid}
+  - {from: render, to: ok}
+  - {from: schema, to: err, label: invalid}
+notes:
+  - "A typo (replicas: 3) is an error only because every object says additionalProperties: false."

@@ -1,0 +1,38 @@
+[
+  {
+    "credential": "EnvironmentCredential",
+    "uses": "AZURE_TENANT_ID + AZURE_CLIENT_ID + AZURE_CLIENT_SECRET (or a certificate)"
+  },
+  {
+    "credential": "WorkloadIdentityCredential",
+    "uses": "AZURE_FEDERATED_TOKEN_FILE + AZURE_CLIENT_ID + AZURE_TENANT_ID (AKS workload identity)"
+  },
+  {
+    "credential": "ManagedIdentityCredential",
+    "uses": "IDENTITY_ENDPOINT/IDENTITY_HEADER (App Service, Functions, Container Apps) or IMDS 169.254.169.254 (VMs)"
+  },
+  {
+    "credential": "SharedTokenCacheCredential",
+    "uses": "the MSAL token cache Visual Studio writes (Windows)"
+  },
+  {
+    "credential": "VisualStudioCodeCredential",
+    "uses": "the Azure Resources extension's sign-in"
+  },
+  {
+    "credential": "AzureCliCredential",
+    "uses": "az login"
+  },
+  {
+    "credential": "AzurePowerShellCredential",
+    "uses": "Connect-AzAccount"
+  },
+  {
+    "credential": "AzureDeveloperCliCredential",
+    "uses": "azd auth login"
+  },
+  {
+    "credential": "BrokerCredential",
+    "uses": "the operating system's broker (Windows WAM), when azure-identity-broker is installed"
+  }
+]

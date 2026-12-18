@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="602" viewBox="0 0 1120 602" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="602" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Named templates and a config checksum that rolls the pods</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">the ConfigMap's rendered text is hashed into the pod template, so only a config change restarts pods</text>
+<rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">values</text>
+<rect x="410.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">_helpers.tpl</text>
+<rect x="780.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">rendered objects</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">image</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">registry, repository (required)</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">tag (default appVersion)</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">config</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">greeting via tpl</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">featureFlags map</text>
+<rect x="65.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">extraEnv, ingress.hosts</text>
+<text x="83.0" y="441.1" font-size="13" fill="#4a5565">range: map sorted by key</text>
+<text x="83.0" y="460.1" font-size="13" fill="#4a5565">with: skipped when empty</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders.fullname</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">orders.labels</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">orders.selectorLabels</text>
+<rect x="435.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">orders.image</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">required, trimSuffix /</text>
+<rect x="435.0" y="368.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">orders.env</text>
+<text x="453.0" y="422.1" font-size="13" fill="#4a5565">fixed vars, configMapKeyRef</text>
+<text x="453.0" y="441.1" font-size="13" fill="#4a5565">then range extraEnv</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">ConfigMap</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">greeting, feature.* keys</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">Deployment</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">checksum/config: sha256</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">of configmap.yaml as rendered</text>
+<rect x="805.0" y="368.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">Ingress (optional)</text>
+<text x="823.0" y="422.1" font-size="13" fill="#4a5565">one rule per host</text>
+<text x="823.0" y="441.1" font-size="13" fill="#4a5565">$ for the root scope</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,303.5 435.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,303.5 425.0,308.5 425.0,298.5" fill="#3d4756"/>
+<polyline points="315.0,313.0 350.0,313.0 350.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<rect x="317.0" y="289.0" width="23.7" height="20" fill="white"/>
+<text x="321.0" y="302.2" font-size="12" fill="#4a5565">tpl</text>
+<polyline points="315.0,435.0 375.0,435.0 375.0,416.0 435.0,416.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,416.0 425.0,421.0 425.0,411.0" fill="#3d4756"/>
+<polyline points="685.0,303.5 745.0,303.5 745.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
+<polyline points="685.0,416.0 745.0,416.0 745.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
+<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<rect x="934.0" y="223.0" width="77.7" height="20" fill="white"/>
+<text x="938.0" y="236.2" font-size="12" fill="#4a5565">sha256sum</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,416.0 805.0,416.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,416.0 795.0,421.0 795.0,411.0" fill="#3d4756"/>
+<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- replicaCount 2 -&gt; 3 keeps both pods; config.greeting changes the hash and replaces all three.</text>
+</svg>

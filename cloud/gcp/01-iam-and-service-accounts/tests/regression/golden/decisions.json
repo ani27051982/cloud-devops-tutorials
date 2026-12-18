@@ -1,0 +1,178 @@
+[
+  {
+    "first_draft": {
+      "by": "roles/editor on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "roles/pubsub.publisher on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "scenario": "api publishes an order event"
+  },
+  {
+    "first_draft": {
+      "by": "roles/editor on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "api publishes to the payments topic"
+  },
+  {
+    "first_draft": {
+      "by": "roles/pubsub.subscriber on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "roles/pubsub.subscriber on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "scenario": "worker pulls order events"
+  },
+  {
+    "first_draft": {
+      "by": "roles/editor on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "api pulls order events"
+  },
+  {
+    "first_draft": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "lesson": {
+      "by": "roles/storage.objectCreator on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "scenario": "worker writes an export"
+  },
+  {
+    "first_draft": {
+      "by": "deny rule 1: exports are deleted by lifecycle rules, not by people or services",
+      "decision": "DENY"
+    },
+    "lesson": {
+      "by": "deny rule 1: exports are deleted by lifecycle rules, not by people or services",
+      "decision": "DENY"
+    },
+    "scenario": "worker deletes an export"
+  },
+  {
+    "first_draft": {
+      "by": "roles/owner on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "roles/storage.objectAdmin on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "scenario": "on-call deletes a bad export during an incident"
+  },
+  {
+    "first_draft": {
+      "by": "roles/owner on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "on-call deletes an export after the grant expired"
+  },
+  {
+    "first_draft": {
+      "by": "roles/storage.objectViewer on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "roles/storage.objectViewer on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "scenario": "analyst reads a finance export"
+  },
+  {
+    "first_draft": {
+      "by": "roles/storage.objectViewer on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "analyst reads an ops export"
+  },
+  {
+    "first_draft": {
+      "by": "roles/storage.objectViewer on projects/_/buckets/orders-exports",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "anyone signed in reads an export"
+  },
+  {
+    "first_draft": {
+      "by": "roles/iam.workloadIdentityUser on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "roles/iam.workloadIdentityUser on projects/orders-prod/serviceAccounts/orders-deployer@orders-prod.iam.gserviceaccount.com",
+      "decision": "ALLOW"
+    },
+    "scenario": "GitHub main of acme/orders gets a deployer token"
+  },
+  {
+    "first_draft": {
+      "by": "roles/iam.workloadIdentityUser on projects/orders-prod",
+      "decision": "ALLOW"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "another repository in the same pool gets a deployer token"
+  },
+  {
+    "first_draft": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "lesson": {
+      "by": "roles/iam.serviceAccountUser on projects/orders-prod/serviceAccounts/orders-api@orders-prod.iam.gserviceaccount.com",
+      "decision": "ALLOW"
+    },
+    "scenario": "deployer deploys Cloud Run as orders-api"
+  },
+  {
+    "first_draft": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "lesson": {
+      "by": "no binding grants it",
+      "decision": "DENY"
+    },
+    "scenario": "deployer acts as the worker"
+  },
+  {
+    "first_draft": {
+      "by": "deny rule 2: no service account keys, for anyone",
+      "decision": "DENY"
+    },
+    "lesson": {
+      "by": "deny rule 2: no service account keys, for anyone",
+      "decision": "DENY"
+    },
+    "scenario": "owner creates a service account key"
+  }
+]

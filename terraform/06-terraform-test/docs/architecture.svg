@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="640" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">terraform test - mocks for the rules, the emulator for the truth</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">10 runs in 3 files with mock_provider "aws" (no endpoint); one real apply against Moto checks the mocks did not lie</text>
+<rect x="40.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Test files (tests/)</text>
+<rect x="410.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Module under test</text>
+<rect x="780.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Real run</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">unit.tftest.hcl</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">3 plan runs, 1 apply run</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">mock_resource, mock_data</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">defaults</text>
+<rect x="65.0" y="284.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">validation.tftest.hcl</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">expect_failures: var.name,</text>
+<text x="83.0" y="357.1" font-size="13" fill="#4a5565">var.environment</text>
+<text x="83.0" y="376.1" font-size="13" fill="#4a5565">var.tags, aws_s3_bucket.this</text>
+<rect x="65.0" y="425.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="453.9" font-size="16" font-weight="bold" fill="#1d2430">overrides.tftest.hcl</text>
+<text x="83.0" y="479.1" font-size="13" fill="#4a5565">override_data,</text>
+<text x="83.0" y="498.1" font-size="13" fill="#4a5565">override_resource</text>
+<rect x="435.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">modules/artifact-bucket</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">bucket, versioning, AES256</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">public access block</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">precondition: prod keeps</text>
+<text x="453.0" y="254.1" font-size="13" fill="#4a5565">versions</text>
+<rect x="435.0" y="303.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="331.9" font-size="16" font-weight="bold" fill="#1d2430">mock_provider "aws"</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">schema from init</text>
+<text x="453.0" y="376.1" font-size="13" fill="#4a5565">computed values generated</text>
+<text x="453.0" y="395.1" font-size="13" fill="#4a5565">no credentials, no network</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">examples/moto</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">aws 6.8.0 pinned</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">module, force_destroy</text>
+<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Moto</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">arn:aws:s3:::orders-artifacts-dev</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">account 123456789012</text>
+<polyline points="315.0,200.5 375.0,200.5 375.0,210.0 435.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,210.0 425.0,215.0 425.0,205.0" fill="#3d4756"/>
+<polyline points="560.0,277.0 560.0,303.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,303.0 555.0,293.0 565.0,293.0" fill="#3d4756"/>
+<rect x="564.0" y="280.0" width="78.6" height="20" fill="white"/>
+<text x="568.0" y="293.2" font-size="12" fill="#4a5565">plan / apply</text>
+<polyline points="685.0,210.0 745.0,210.0 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="186.0" width="84.4" height="20" fill="white"/>
+<text x="691.0" y="199.2" font-size="12" fill="#4a5565">same source</text>
+<polyline points="930.0,239.0 930.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,265.0 925.0,255.0 935.0,255.0" fill="#3d4756"/>
+<text x="40.0" y="595.0" font-size="15" fill="#4a5565">- Breaking the module (AES256 -&gt; aws:kms) turns the suite into 9 passed, 1 failed.</text>
+</svg>

@@ -1,0 +1,113 @@
+# Example workflow for the build-scan-push lesson: build once, scan, gate, record an SBOM, and push only from main or a tag.
+# Author: Animesh Kumar Dubey
+#
+# Two jobs keep the write token away from the build:
+#   build  (read-only)      buildx build, Trivy scan + CRITICAL gate, Syft SBOM, image tarball as an artifact
+#   push   (packages:write) loads the exact tarball that was scanned and pushes its tags to ghcr.io
+name: Orders image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["apps/orders/go/**"]
+  pull_request:
+    paths: ["apps/orders/go/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
+  SYFT_IMAGE: anchore/syft:v1.58.0
+  LESSON: cicd/05-build-scan-push
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (layer cache in the GitHub Actions cache)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/orders/go
+          load: true
+          tags: orders:ci
+          build-args: VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Save the image that will be scanned and pushed
+        run: docker save orders:ci -o "$RUNNER_TEMP/orders.tar"
+      - name: Restore the Trivy vulnerability database
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+      - name: Scan with Trivy (fixed vulnerabilities only)
+        run: |
+          mkdir -p "$HOME/.cache/trivy"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP:/work" -v "$HOME/.cache/trivy:/cache" \
+            "$TRIVY_IMAGE" image --cache-dir /cache --input /work/orders.tar \
+            --scanners vuln --ignore-unfixed --format json --output /work/trivy.json
+      - name: Gate on CRITICAL
+        run: |
+          python3 "$LESSON/scripts/trivy_gate.py" "$RUNNER_TEMP/trivy.json" \
+            --fail-on CRITICAL --ignore-unfixed --allowlist "$LESSON/allowlist.yaml" \
+            --summary "$GITHUB_STEP_SUMMARY"
+      - name: SBOM with Syft (SPDX JSON)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e SYFT_CHECK_FOR_APP_UPDATE=false -v "$RUNNER_TEMP:/work" \
+            "$SYFT_IMAGE" scan docker-archive:/work/orders.tar -o spdx-json=/work/sbom.spdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orders-image
+          path: |
+            ${{ runner.temp }}/orders.tar
+            ${{ runner.temp }}/trivy.json
+            ${{ runner.temp }}/sbom.spdx.json
+          retention-days: 7
+
+  push:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: orders-image
+          path: ${{ runner.temp }}/image
+      - name: Tags for this event
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/orders
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push the scanned image under every tag
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker load -i "$RUNNER_TEMP/image/orders.tar"
+          "$LESSON/scripts/push-tags.sh" orders:ci

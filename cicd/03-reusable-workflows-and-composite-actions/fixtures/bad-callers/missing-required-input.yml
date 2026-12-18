@@ -1,0 +1,16 @@
+# Bad caller fixture for the reusable-workflows lesson: the required working-directory input is missing
+# Author: Animesh Kumar Dubey
+# expect: job orders: required input working-directory is not passed
+# actionlint: input "working-directory" is required by
+name: Bad caller
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: bad-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      coverage-threshold: 50

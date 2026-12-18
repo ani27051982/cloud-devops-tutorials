@@ -1,0 +1,29 @@
+# Diagram spec for the tags-digests-and-registries lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Tags move, digests do not
+subtitle: a digest is the sha256 of the manifest bytes, so it can only ever name one image
+columns:
+  - name: tags (mutable)
+    color: amber
+    boxes:
+      - {id: t1, title: orders:1.0.0, lines: ["pushed once"]}
+      - {id: stable, title: orders:stable, lines: ["moved by every release"]}
+      - {id: t2, title: orders:2.0.0, lines: ["pushed once"]}
+  - name: manifests (immutable)
+    color: green
+    boxes:
+      - {id: d1, title: digest D1 (1.0.0), lines: ["still pullable after", "stable moved away"]}
+      - {id: d2, title: digest D2 (2.0.0), lines: ["current stable"]}
+  - name: consumers
+    color: blue
+    boxes:
+      - {id: pinned, title: "repo:tag@sha256:...", lines: ["Docker uses the digest", "and ignores the tag"]}
+      - {id: floating, title: repo:stable, lines: ["gets whatever was", "pushed last"]}
+arrows:
+  - {from: t1, to: d1}
+  - {from: t2, to: d2}
+  - {from: stable, to: d2, label: now}
+  - {from: d1, to: pinned, label: pull by digest}
+  - {from: stable, to: floating, label: pull by tag}
+notes:
+  - "registry:3 runs with REGISTRY_STORAGE_DELETE_ENABLED=false, so DELETE returns 405."

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="524" viewBox="0 0 1120 524" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="524" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Two ways a job reaches its PostgreSQL service</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">the runner creates a network, starts the service, waits for its health check, then runs the steps</text>
+<rect x="40.0" y="99.0" width="300.0" height="342.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">runner setup</text>
+<rect x="410.0" y="99.0" width="300.0" height="342.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">the two jobs (in parallel)</text>
+<rect x="780.0" y="99.0" width="300.0" height="342.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">db-smoke.sh</text>
+<rect x="65.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">docker network create</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">one bridge network per job</text>
+<rect x="65.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">postgres:17.12</text>
+<text x="83.0" y="300.1" font-size="13" fill="#4a5565">alias postgres, env from the job</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">health: pg_isready, 10 tries</text>
+<rect x="435.0" y="143.0" width="250.0" height="118.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">on-runner: steps on</text>
+<text x="453.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">the VM</text>
+<text x="453.0" y="219.1" font-size="13" fill="#4a5565">localhost:5432 (published)</text>
+<text x="453.0" y="238.1" font-size="13" fill="#4a5565">go build, db-smoke.sh</text>
+<rect x="435.0" y="287.0" width="250.0" height="118.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">in-container:</text>
+<text x="453.0" y="337.9" font-size="16" font-weight="bold" fill="#1d2430">golang:1.27.5</text>
+<text x="453.0" y="363.1" font-size="13" fill="#4a5565">postgres:5432 (network alias)</text>
+<text x="453.0" y="382.1" font-size="13" fill="#4a5565">no ports published</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">checks</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">store is postgres</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">order survives a restart</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">psql counts the row</text>
+<polyline points="190.0,220.0 190.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,246.0 185.0,236.0 195.0,236.0" fill="#3d4756"/>
+<polyline points="315.0,294.0 375.0,294.0 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
+<rect x="317.0" y="270.0" width="53.1" height="20" fill="white"/>
+<text x="321.0" y="283.2" font-size="12" fill="#4a5565">healthy</text>
+<polyline points="315.0,294.0 375.0,294.0 375.0,346.0 435.0,346.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,346.0 425.0,351.0 425.0,341.0" fill="#3d4756"/>
+<polyline points="685.0,202.0 745.0,202.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,346.0 745.0,346.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<text x="40.0" y="478.9" font-size="15" fill="#4a5565">- services_to_docker.py prints the same docker commands, and the integration test runs both jobs' variants locally.</text>
+</svg>

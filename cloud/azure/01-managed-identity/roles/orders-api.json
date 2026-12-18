@@ -1,0 +1,25 @@
+{
+  "identity": "id-orders-api (user-assigned managed identity)",
+  "needs": [
+    {"action": "blob:read", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports"},
+    {"action": "blob:write", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports"},
+    {"action": "servicebus:send", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ServiceBus/namespaces/sb-orders/queues/orders"},
+    {"action": "secrets:get", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.KeyVault/vaults/kv-orders/secrets/database-url"}
+  ],
+  "assignments": [
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports",
+     "condition": "((!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete'})))",
+     "conditionVersion": "2.0",
+     "description": "write order exports; ABAC condition removes delete"},
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ServiceBus/namespaces/sb-orders/queues/orders",
+     "description": "publish order events"},
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.KeyVault/vaults/kv-orders/secrets/database-url",
+     "description": "read one secret"}
+  ]
+}

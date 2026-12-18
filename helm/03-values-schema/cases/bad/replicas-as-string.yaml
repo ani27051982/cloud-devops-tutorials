@@ -1,0 +1,4 @@
+# A quoted number: YAML makes it a string, the template would render replicas: "3".
+# Author: Animesh Kumar Dubey
+# expect: at '/replicaCount': got string, want integer
+replicaCount: "3"

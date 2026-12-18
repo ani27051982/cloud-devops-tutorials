@@ -1,0 +1,4 @@
+# Build context of the operator image: only the Go sources are needed.
+# Author: Animesh Kumar Dubey
+*_test.go
+Dockerfile

@@ -1,0 +1,49 @@
+# The first draft of the orders Container App, kept to show what the checks catch.
+# Author: Animesh Kumar Dubey
+location: westeurope
+name: orders
+type: Microsoft.App/containerApps
+properties:
+  managedEnvironmentId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.App/managedEnvironments/cae-shop
+  configuration:
+    activeRevisionsMode: Multiple
+    ingress:
+      external: true
+      targetPort: 80
+      allowInsecure: true
+      traffic:
+        - latestRevision: true
+          weight: 50
+    registries:
+      - server: crshop.azurecr.io
+        username: crshop
+        passwordSecretRef: registry-password
+    secrets:
+      - name: registry-password
+        value: not-a-real-password
+  template:
+    containers:
+      - name: orders
+        image: crshop.azurecr.io/orders:latest
+        resources:
+          cpu: 0.5
+          memory: 2Gi
+        env:
+          - name: PORT
+            value: "8080"
+          - name: DATABASE_URL
+            value: postgres://orders:example@db:5432/orders
+          - name: DRAIN_DELAY_SECONDS
+            value: "10"
+          - name: SHUTDOWN_GRACE_SECONDS
+            value: "25"
+        probes:
+          - type: Liveness
+            httpGet:
+              path: /healthz/ready
+              port: 8080
+            periodSeconds: 1
+            failureThreshold: 3
+    scale:
+      minReplicas: 0
+      maxReplicas: 10

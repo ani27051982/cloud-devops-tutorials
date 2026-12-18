@@ -1,0 +1,48 @@
+{
+  "output_changes": {
+    "instance_names": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    },
+    "summary_path": {
+      "actions": [
+        "create"
+      ],
+      "value": "./out/dev/summary.json"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.instance_config[0]",
+      "after": {
+        "filename": "./out/dev/instance-0.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.summary",
+      "after": {
+        "content": "{\"environment\":\"dev\",\"instance_size\":\"small\",\"log_level\":\"debug\",\"replicas\":1}",
+        "filename": "./out/dev/summary.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.random_pet.instance[0]",
+      "after": {
+        "length": 2,
+        "prefix": "dev-orders"
+      }
+    }
+  ],
+  "variables": {}
+}

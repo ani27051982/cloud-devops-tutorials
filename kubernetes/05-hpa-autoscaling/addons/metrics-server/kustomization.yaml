@@ -1,0 +1,17 @@
+# Lesson 05: metrics-server v0.9.1 (pinned release manifest) patched for kind.
+# Author: Animesh Kumar Dubey
+#
+# kind's kubelets serve self-signed certificates, so metrics-server must skip
+# verifying them (--kubelet-insecure-tls). Never use this flag on a real cluster:
+# there, kubelet serving certificates are signed by the cluster CA.
+# Install: kustomize build addons/metrics-server | kubectl apply -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml
+patches:
+  - path: kind-insecure-tls.yaml
+    target:
+      kind: Deployment
+      name: metrics-server
+      namespace: kube-system

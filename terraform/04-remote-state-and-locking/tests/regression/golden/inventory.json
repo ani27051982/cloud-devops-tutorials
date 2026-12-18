@@ -1,0 +1,71 @@
+{
+  "app": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "security_group_id",
+      "subnet_count",
+      "vpc_id"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [
+      "aws_security_group.app",
+      "data.terraform_remote_state.network",
+      "terraform_data.slow_step"
+    ],
+    "variables": [
+      "apply_delay_seconds: number",
+      "aws_endpoint: string",
+      "region: string",
+      "state_bucket: string"
+    ]
+  },
+  "bootstrap": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "state_bucket"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [
+      "aws_s3_bucket.state",
+      "aws_s3_bucket_public_access_block.state",
+      "aws_s3_bucket_server_side_encryption_configuration.state",
+      "aws_s3_bucket_versioning.state"
+    ],
+    "variables": [
+      "aws_endpoint: string",
+      "region: string",
+      "state_bucket: string"
+    ]
+  },
+  "network": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "subnet_ids",
+      "vpc_cidr",
+      "vpc_id"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [
+      "aws_subnet.private [for_each]",
+      "aws_vpc.main"
+    ],
+    "variables": [
+      "aws_endpoint: string",
+      "region: string",
+      "subnets: map(string)",
+      "vpc_cidr: string"
+    ]
+  }
+}

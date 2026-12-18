@@ -1,0 +1,90 @@
+# The cloud/gcp section: unit and regression checks, then integration tests against local emulators.
+# Author: Animesh Kumar Dubey
+#
+# No Google Cloud project and no secret. The test fixtures start each emulator with docker run
+# (the same pinned images as below): the gcloud emulators image for Pub/Sub and Firestore,
+# fake-gcs-server for Cloud Storage. Lesson 01 serves its own fake token endpoints over TLS,
+# lesson 03 runs the function with functions-framework, and lesson 06 runs orders:dev.
+name: Cloud GCP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloud/gcp/**"
+      - "cloud/_lib/**"
+      - "cloud/conftest.py"
+      - ".github/workflows/gcp.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  pull_request:
+    paths:
+      - "cloud/gcp/**"
+      - "cloud/_lib/**"
+      - "cloud/conftest.py"
+      - ".github/workflows/gcp.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gcp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Unit and regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            cloud/gcp/requirements.txt
+      - run: pip install -r requirements-dev.txt -r cloud/gcp/requirements.txt
+      - name: Unit and regression tests
+        env:
+          CI: "true"
+        run: python -m pytest -m "unit or regression" cloud/gcp
+
+  integration:
+    name: Integration against the Pub/Sub and Firestore emulators and fake-gcs-server
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            cloud/gcp/requirements.txt
+      - run: pip install -r requirements-dev.txt -r cloud/gcp/requirements.txt
+      - name: Pull the emulator images (the fixtures start them)
+        run: |
+          docker pull gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators
+          docker pull fsouza/fake-gcs-server:1.56.1
+      - name: Build orders:dev (lesson 06)
+        run: docker build -t orders:dev apps/orders/go
+      - name: Integration tests
+        env:
+          CI: "true"
+        run: python -m pytest -m integration cloud/gcp
+      - name: Docker state on failure
+        if: failure()
+        run: docker ps -a

@@ -1,0 +1,11 @@
+[
+  "cpu 256 / memory 4096 is not a Fargate size",
+  "execution role and task role must differ: the app must not be able to read every secret",
+  "runtimePlatform must name the OS and architecture the image was built for",
+  "orders: pin the image tag (or digest), never latest",
+  "orders: CMD-SHELL with curl/wget needs a shell and curl in the image (distroless has neither)",
+  "orders: DATABASE_URL in plain environment; use secrets with valueFrom",
+  "orders: readonlyRootFilesystem should be true",
+  "orders: run as a non-root user",
+  "orders: log mode should be non-blocking (a slow CloudWatch must not stall stdout)"
+]

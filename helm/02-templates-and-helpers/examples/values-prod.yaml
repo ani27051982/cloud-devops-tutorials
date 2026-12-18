@@ -1,0 +1,27 @@
+# Prod overrides: a registry, three replicas, two Ingress hosts, scheduling constraints.
+# Author: Animesh Kumar Dubey
+replicaCount: 3
+image:
+  registry: ghcr.io/ani27051982/
+  tag: "1.4.2"
+config:
+  greeting: "hello from {{ .Release.Name }} in {{ .Release.Namespace }}"
+extraEnv:
+  SHUTDOWN_GRACE_SECONDS: 20
+  DRAIN_DELAY_SECONDS: 5
+podAnnotations:
+  prometheus.io/scrape: "true"
+ingress:
+  enabled: true
+  hosts:
+    - host: orders.example.com
+      paths: ["/orders", "/version"]
+    - host: api.example.com
+      paths: ["/"]
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations:
+  - key: dedicated
+    operator: Equal
+    value: orders
+    effect: NoSchedule

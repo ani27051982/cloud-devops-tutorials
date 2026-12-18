@@ -1,0 +1,24 @@
+{
+  "Name": "orders",
+  "Protocol": "HTTP",
+  "Port": 8080,
+  "TargetType": "ip",
+  "HealthCheckPath": "/healthz/ready",
+  "HealthCheckIntervalSeconds": 10,
+  "HealthCheckTimeoutSeconds": 5,
+  "HealthyThresholdCount": 2,
+  "UnhealthyThresholdCount": 2,
+  "Matcher": {
+    "HttpCode": "200"
+  },
+  "Attributes": [
+    {
+      "Key": "deregistration_delay.timeout_seconds",
+      "Value": "15"
+    },
+    {
+      "Key": "slow_start.duration_seconds",
+      "Value": "30"
+    }
+  ]
+}

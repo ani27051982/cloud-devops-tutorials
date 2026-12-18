@@ -1,0 +1,30 @@
+# Diagram spec for cloud/gcp/02-cloud-storage (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Order exports in Cloud Storage
+subtitle: one bucket baseline, a lifecycle that cuts the bill, generations for safe writes, signed URLs for sharing
+columns:
+  - name: Writers and readers
+    color: gray
+    boxes:
+      - {id: worker, title: export job, lines: [if_generation_match=0, create only]}
+      - {id: fixer, title: re-run of a bad export, lines: [if_generation_match=n, replace what it read]}
+      - {id: partner, title: finance partner, lines: [V4 signed URL, 15 minutes, GET only]}
+  - name: Bucket orders-exports
+    color: blue
+    boxes:
+      - {id: access, title: access, lines: [uniform bucket-level access, public access prevention]}
+      - {id: gens, title: object generations, lines: [versioning on, noncurrent kept 30 days]}
+      - {id: sign, title: signature check, lines: [canonical request, RSA-SHA256, expiry]}
+  - name: Lifecycle by age
+    color: green
+    boxes:
+      - {id: std, title: STANDARD to NEARLINE, lines: [30 days]}
+      - {id: cold, title: COLDLINE then ARCHIVE, lines: [90 and 365 days]}
+      - {id: del, title: delete, lines: [after 7 years]}
+arrows:
+  - {from: worker, to: access}
+  - {from: fixer, to: gens}
+  - {from: partner, to: sign}
+  - {from: access, to: std}
+notes:
+  - "Without a lifecycle a year of exports costs $365.00 a month; with it $115.18 (illustrative prices, 50 GB a day)."

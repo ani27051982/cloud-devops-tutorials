@@ -1,0 +1,14 @@
+# The orders-worker application chart: its manifests come from the common library chart.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: orders-worker
+description: A background worker from the same orders:dev image (Deployment only), built from the common library.
+type: application
+version: 0.1.0
+appVersion: "dev"
+dependencies:
+  - name: common
+    version: 0.1.0
+    repository: file://../common
+maintainers:
+  - name: Animesh Kumar Dubey

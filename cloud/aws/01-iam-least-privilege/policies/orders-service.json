@@ -1,0 +1,49 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OrdersTableOwnTenant",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query"],
+      "Resource": [
+        "arn:aws:dynamodb:eu-west-1:123456789012:table/orders",
+        "arn:aws:dynamodb:eu-west-1:123456789012:table/orders/index/*"
+      ],
+      "Condition": {
+        "ForAllValues:StringLike": {"dynamodb:LeadingKeys": ["TENANT#${aws:PrincipalTag/tenant}#*"]},
+        "Null": {"dynamodb:LeadingKeys": "false"}
+      }
+    },
+    {
+      "Sid": "ExportsWriteEncrypted",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::orders-exports-123456789012/exports/*",
+      "Condition": {"StringEquals": {"s3:x-amz-server-side-encryption": "aws:kms"}}
+    },
+    {
+      "Sid": "ExportsRead",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::orders-exports-123456789012/exports/*"
+    },
+    {
+      "Sid": "PublishOrderEvents",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:eu-west-1:123456789012:orders-events"
+    },
+    {
+      "Sid": "ReadOwnConfig",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter", "ssm:GetParametersByPath"],
+      "Resource": "arn:aws:ssm:eu-west-1:123456789012:parameter/orders/*"
+    },
+    {
+      "Sid": "WhoAmI",
+      "Effect": "Allow",
+      "Action": "sts:GetCallerIdentity",
+      "Resource": "*"
+    }
+  ]
+}

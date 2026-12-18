@@ -1,0 +1,27 @@
+# Diagram spec for the healthchecks lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A HEALTHCHECK is a probe Docker runs inside the container
+subtitle: starting until the first success, unhealthy after 3 failures in a row; Docker never restarts it for you
+columns:
+  - name: image
+    color: blue
+    boxes:
+      - {id: hc, title: HEALTHCHECK, lines: ["interval 5s, timeout 3s", "start-period 30s, retries 3", "start-interval 1s"]}
+      - {id: probe, title: /probe (static Go), lines: ["GET /healthz/ready", "no curl, no shell"]}
+  - name: container
+    color: green
+    boxes:
+      - {id: app, title: orders, lines: ["ready 200 or 503", "DB_DOWN when postgres stops"]}
+  - name: consumers
+    color: amber
+    boxes:
+      - {id: status, title: docker inspect, lines: ["starting, healthy, unhealthy"]}
+      - {id: compose, title: compose depends_on, lines: ["condition service_healthy"]}
+      - {id: k8s, title: Kubernetes, lines: ["ignores HEALTHCHECK", "uses its own probes"]}
+arrows:
+  - {from: hc, to: probe, label: runs}
+  - {from: probe, to: app, label: HTTP}
+  - {from: app, to: status, label: exit code}
+  - {from: status, to: compose, label: gates start}
+notes:
+  - "kubernetes-probes.yaml expresses the same timings as startup, readiness and liveness probes."

@@ -1,0 +1,8 @@
+# Lesson 09: two versions of orders and the Ingress rules that route to them.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - orders-v1.yaml
+  - orders-v2.yaml
+  - ingress.yaml

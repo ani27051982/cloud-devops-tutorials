@@ -1,0 +1,32 @@
+# Diagram spec for lesson 12 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: An operator - a CRD for the API, a controller that makes the cluster match it
+subtitle: The user writes one OrderService; the controller creates and owns a Deployment and a Service, reverts drift, and reports status back.
+columns:
+  - name: User
+    color: gray
+    boxes:
+      - {id: user, title: kubectl apply / patch / scale, lines: [OrderService orders, "replicas 2, image, greeting"]}
+  - name: API server
+    color: purple
+    boxes:
+      - {id: cr, title: OrderService orders, lines: [spec from the user, status from the operator]}
+      - {id: crd, title: CRD OrderService, lines: [orderservices.cdt.example.com, "replicas 0-10, image required", status + scale subresources]}
+  - name: Operator
+    color: blue
+    boxes:
+      - {id: ctrl, title: OrderServiceReconciler, lines: [ns orders-operator, "For(OrderService)", "Owns(Deployment, Service)", CreateOrUpdate + owner refs]}
+  - name: Owned (user namespace)
+    color: green
+    boxes:
+      - {id: dep, title: Deployment orders, lines: [replicas from spec, GREETING from spec]}
+      - {id: svc, title: Service orders, lines: [port 80 to http]}
+arrows:
+  - {from: user, to: cr}
+  - {from: crd, to: cr, label: validates}
+  - {from: cr, to: ctrl, label: watch}
+  - {from: ctrl, to: dep, label: create / update}
+  - {from: ctrl, to: svc}
+notes:
+  - Deleting the OrderService deletes the Deployment and Service through owner references (garbage collector).
+  - Status (readyReplicas, Available, observedGeneration) is written through the status subresource only.

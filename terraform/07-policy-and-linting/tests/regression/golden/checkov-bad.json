@@ -1,0 +1,9 @@
+[
+  "CKV2_AWS_6 aws_s3_bucket.Reports",
+  "CKV_AWS_20 aws_s3_bucket.Reports",
+  "CKV_AWS_21 aws_s3_bucket.Reports",
+  "CKV_AWS_23 aws_security_group.bastion",
+  "CKV_AWS_24 aws_security_group.bastion",
+  "CKV_AWS_79 aws_instance.bastion",
+  "CKV_AWS_8 aws_instance.bastion"
+]

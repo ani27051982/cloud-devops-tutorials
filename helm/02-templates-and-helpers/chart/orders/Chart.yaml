@@ -1,0 +1,10 @@
+# Chart metadata for the templates-and-helpers lesson: the orders service with config-driven rollouts.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: orders
+description: The orders service with named templates, a ConfigMap whose checksum rolls the pods, and optional Ingress.
+type: application
+version: 0.2.0
+appVersion: "dev"
+maintainers:
+  - name: Animesh Kumar Dubey

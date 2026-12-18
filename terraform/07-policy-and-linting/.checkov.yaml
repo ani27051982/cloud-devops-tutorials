@@ -1,0 +1,16 @@
+# Lesson 07: the Checkov checks this lesson enforces (an explicit list, so a new Checkov release
+# cannot fail the build with a check nobody chose). Used for the .tf folders and for plan JSON.
+# Author: Animesh Kumar Dubey
+check:
+  - CKV_AWS_20   # S3 ACL allows public READ
+  - CKV_AWS_21   # S3 versioning enabled
+  - CKV2_AWS_6   # S3 has a public access block
+  - CKV_AWS_23   # every security group rule has a description
+  - CKV_AWS_24   # no SSH (22) from 0.0.0.0/0
+  - CKV_AWS_79   # instance metadata requires IMDSv2 tokens
+  - CKV_AWS_8    # launch configuration / instance root volume encrypted
+compact: true
+quiet: false
+framework:
+  - terraform
+  - terraform_plan

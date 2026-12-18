@@ -1,0 +1,36 @@
+[
+  {
+    "actions": [
+      "no-op"
+    ],
+    "address": "local_file.config[\"blue\"]",
+    "previous_address": "local_file.config[0]"
+  },
+  {
+    "actions": [
+      "no-op"
+    ],
+    "address": "local_file.config[\"green\"]",
+    "previous_address": "local_file.config[1]"
+  },
+  {
+    "actions": [
+      "forget"
+    ],
+    "address": "local_file.legacy_note"
+  },
+  {
+    "actions": [
+      "no-op"
+    ],
+    "address": "module.docs.local_file.this",
+    "previous_address": "local_file.readme"
+  },
+  {
+    "actions": [
+      "no-op"
+    ],
+    "address": "random_pet.service_name",
+    "previous_address": "random_pet.name"
+  }
+]

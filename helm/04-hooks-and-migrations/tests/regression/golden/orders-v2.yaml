@@ -1,0 +1,258 @@
+---
+# Source: orders/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    helm.sh/chart: orders-0.4.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+---
+# Source: orders/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels:
+    helm.sh/chart: orders-0.4.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: orders
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/component: api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: "orders:dev"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_VERSION
+              value: "v2"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: url
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+# Source: orders/templates/migrations-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-migrations
+  labels:
+    helm.sh/chart: orders-0.4.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  migrate.sh: |
+    #!/bin/sh
+    # Applies every *.sql file in $MIGRATIONS_DIR once, in name order, each in its own transaction,
+    # and records it in schema_migrations. Runs as a Helm pre-install/pre-upgrade hook (and in the tests).
+    # Author: Animesh Kumar Dubey
+    #
+    # Connection settings come from the standard libpq variables: PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE.
+    set -eu
+    
+    dir="${MIGRATIONS_DIR:-/migrations}"
+    
+    tries=0
+    until pg_isready -q; do
+      tries=$((tries + 1))
+      if [ "$tries" -ge 60 ]; then
+        echo "database ${PGHOST:-local}:${PGPORT:-5432} not ready after 120 s" >&2
+        exit 1
+      fi
+      sleep 2
+    done
+    
+    psql -v ON_ERROR_STOP=1 -q -c \
+      "CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+    
+    applied=0
+    present=0
+    for file in "$dir"/*.sql; do
+      [ -e "$file" ] || continue
+      version=$(basename "$file" .sql)
+      case "$version" in
+        *[!A-Za-z0-9_]*) echo "refusing migration name '$version' (letters, digits and _ only)" >&2; exit 1 ;;
+      esac
+      if [ "$(psql -tAq -c "SELECT 1 FROM schema_migrations WHERE version = '$version'")" = "1" ]; then
+        present=$((present + 1))
+        continue
+      fi
+      # One transaction for the file and its bookkeeping row: either both happen or neither does.
+      psql -v ON_ERROR_STOP=1 -q --single-transaction -f "$file" \
+        -c "INSERT INTO schema_migrations (version) VALUES ('$version')"
+      echo "applied $version"
+      applied=$((applied + 1))
+    done
+    
+    echo "migrations: $applied applied, $present already present"
+    
+  001_create_orders.sql: |
+    -- 001: the orders table, exactly as the service creates it (CREATE TABLE IF NOT EXISTS keeps both in step).
+    -- Author: Animesh Kumar Dubey
+    CREATE TABLE IF NOT EXISTS orders (
+        id BIGSERIAL PRIMARY KEY,
+        item TEXT NOT NULL,
+        quantity INT NOT NULL CHECK (quantity > 0),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    
+  002_orders_created_at_index.sql: |
+    -- 002: an index for "latest orders" queries. Additive, so the running version is unaffected.
+    -- Author: Animesh Kumar Dubey
+    CREATE INDEX IF NOT EXISTS orders_created_at_idx ON orders (created_at);
+    
+  003_orders_note.sql: |
+    -- 003: a note per order. NOT NULL with a default, so v1 inserts (which do not name it) still work.
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';
+    
+
+---
+# Source: orders/templates/migrate-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: orders-migrate
+  labels:
+    helm.sh/chart: orders-0.4.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: migration
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: postgres:17.12
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/migrations/migrate.sh"]
+          env:
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: database
+            - name: PGHOST
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: host
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: password
+            - name: PGPORT
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: port
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: db-postgres
+                  key: username
+            - name: MIGRATIONS_DIR
+              value: /migrations
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: migrations
+              mountPath: /migrations
+              readOnly: true
+      volumes:
+        - name: migrations
+          configMap:
+            name: orders-migrations
+

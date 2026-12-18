@@ -1,0 +1,54 @@
+# What each bad trust setting in this folder gets wrong: the linter message it must raise and the claims it admits.
+# Author: Animesh Kumar Dubey
+#
+# The good files in policies/ admit only claims/prod-deploy.json. Each case swaps one
+# file for a bad one; the unit tests check the message and the admitted set below.
+aws:
+  missing-sub.json:
+    message: no condition on sub
+    admits: [attacker-repo, main-no-environment, other-repo-same-org, prod-deploy, pull-request, staging]
+  wildcard-org.json:
+    message: spans repositories
+    admits: [main-no-environment, other-repo-same-org, prod-deploy, pull-request, staging]
+  wildcard-repo.json:
+    message: admits every branch, tag, pull request and environment
+    admits: [main-no-environment, prod-deploy, pull-request, staging]
+  pull-request.json:
+    message: admits pull_request tokens
+    admits: [prod-deploy, pull-request]
+  stringequals-with-wildcard.json:
+    message: StringEquals compares literally
+    admits: []
+  wrong-aud.json:
+    message: aud must be sts.amazonaws.com
+    admits: [default-audience]
+azure:
+  wildcard-subject.json:
+    message: Azure compares the subject exactly
+    admits: []
+  wrong-audience.json:
+    message: audiences must be [api://AzureADTokenExchange]
+    admits: []
+  branch-subject.json:
+    message: names a branch
+    admits: [main-no-environment]
+  wrong-issuer.json:
+    message: issuer must be https://token.actions.githubusercontent.com
+    admits: []
+gcp:
+  no-condition.yaml:
+    replaces: provider
+    message: no attributeCondition
+    admits: [main-no-environment, prod-deploy, pull-request, staging]
+  owner-only.yaml:
+    replaces: provider
+    message: does not pin assertion.repository
+    admits: [main-no-environment, prod-deploy, pull-request, staging]
+  no-environment.yaml:
+    replaces: provider
+    message: does not pin assertion.environment
+    admits: [main-no-environment, prod-deploy, pull-request, staging]
+  pool-wide-binding.yaml:
+    replaces: binding
+    message: every identity in the pool
+    admits: [prod-deploy]

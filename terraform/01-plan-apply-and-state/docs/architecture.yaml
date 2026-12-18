@@ -1,0 +1,28 @@
+# Lesson 01 diagram: configuration, plan, apply and the state file. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Plan, apply and the state file
+subtitle: the configuration says what should exist, the state remembers what does, the plan is the difference
+columns:
+  - name: Configuration (*.tf)
+    color: blue
+    boxes:
+      - {id: cfg, title: main.tf, lines: [random_pet.server, random_id.build, local_file.inventory]}
+      - {id: vars, title: variables.tf, lines: ["environment = dev (validated)", "name_prefix = orders"]}
+  - name: Terraform core
+    color: purple
+    boxes:
+      - {id: plan, title: terraform plan -out=tfplan, lines: ["refresh, diff, 3 to add", "saved plan = what apply does"]}
+      - {id: apply, title: terraform apply tfplan, lines: [calls providers in graph order, "random first, then the file"]}
+  - name: State and the world
+    color: green
+    boxes:
+      - {id: state, title: terraform.tfstate, lines: ["version 4, lineage, serial", "every attribute in clear text"]}
+      - {id: file, title: out/inventory.json, lines: [server and build from state]}
+arrows:
+  - {from: cfg, to: plan, label: desired}
+  - {from: plan, to: apply}
+  - {from: apply, to: state, label: serial + 1}
+  - {from: state, to: file}
+notes:
+  - "Lose terraform.tfstate and the next plan wants to create all 3 resources again: the state is Terraform's only memory."
+  - "Change environment and only local_file is replaced; the random values in state survive."

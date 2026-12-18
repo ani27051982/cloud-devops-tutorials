@@ -1,0 +1,27 @@
+# Lesson 07 diagram: three tools at three stages, good/ passes all, bad/ is caught by each. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Policy and linting - three tools, three moments, one deliberately bad config
+subtitle: tflint reads HCL, Checkov reads HCL or plan JSON, conftest (OPA) reads plan JSON; bad/ fails 5 + 1, 7 and 7 rules
+columns:
+  - name: Source (*.tf)
+    color: blue
+    boxes:
+      - {id: good, title: good/, lines: ["private versioned bucket", "SSH from 10.20.0.0/16 only", "IMDSv2, encrypted root"]}
+      - {id: bad, title: bad/, lines: ["public-read ACL, no tags", "SSH from 0.0.0.0/0", "t2.superlarge, IMDSv1"]}
+  - name: Static (no init)
+    color: purple
+    boxes:
+      - {id: tflint, title: tflint 0.66.0, lines: ["terraform ruleset: 5 issues", "aws 0.39.0: invalid type"]}
+      - {id: checkov, title: Checkov 3.4.15, lines: ["7 chosen checks", ".checkov.yaml"]}
+  - name: Plan (after init)
+    color: teal
+    boxes:
+      - {id: plan, title: terraform show -json, lines: ["resource_changes[*].after"]}
+      - {id: opa, title: conftest v0.71.1, lines: ["policy/terraform.rego", "6 deny rules, 9 Rego tests"]}
+arrows:
+  - {from: good, to: tflint}
+  - {from: bad, to: checkov}
+  - {from: checkov, to: plan, label: also on plan}
+  - {from: plan, to: opa}
+notes:
+  - "The real bad plan produces exactly the 7 deny messages of the hand-written fixture policy/testdata/bad-plan.json."

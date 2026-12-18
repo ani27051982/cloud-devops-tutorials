@@ -1,0 +1,8 @@
+# Lesson 04: the same orders container three times, one per QoS class.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - guaranteed.yaml
+  - burstable.yaml
+  - besteffort.yaml

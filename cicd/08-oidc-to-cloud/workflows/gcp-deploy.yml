@@ -1,0 +1,38 @@
+# Example workflow for the OIDC lesson: authenticate to Google Cloud through Workload Identity Federation, no key file.
+# Author: Animesh Kumar Dubey
+#
+# The pool provider is policies/gcp/provider.yaml (its attributeCondition admits only
+# example-org/orders in the production environment); policies/gcp/iam-binding.yaml lets
+# that repository impersonate the deploy service account.
+name: Deploy orders (GCP)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gcp-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exchange the job's OIDC token for Google credentials
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Show the active account
+        run: gcloud auth list --filter=status:ACTIVE --format="value(account)"

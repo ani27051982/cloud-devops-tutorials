@@ -1,0 +1,45 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "orders.tar",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "orders.tar (debian 12.12)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-0000-3001",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.0.17",
+          "Severity": "HIGH",
+          "Title": "fixture finding CVE-0000-3001",
+          "FixedVersion": "3.0.18",
+          "Status": "fixed"
+        },
+        {
+          "VulnerabilityID": "CVE-0000-3002",
+          "PkgName": "tzdata",
+          "InstalledVersion": "2025b",
+          "Severity": "MEDIUM",
+          "Title": "fixture finding CVE-0000-3002",
+          "FixedVersion": "2025c",
+          "Status": "fixed"
+        },
+        {
+          "VulnerabilityID": "CVE-0000-3003",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.36-9",
+          "Severity": "LOW",
+          "Title": "fixture finding CVE-0000-3003",
+          "Status": "affected"
+        }
+      ]
+    },
+    {
+      "Target": "orders",
+      "Class": "lang-pkgs",
+      "Type": "gobinary"
+    }
+  ]
+}

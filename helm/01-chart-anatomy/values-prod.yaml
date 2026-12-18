@@ -1,0 +1,12 @@
+# Production-like overrides: three replicas, more memory, and a pinned image tag.
+# Author: Animesh Kumar Dubey
+replicaCount: 3
+image:
+  tag: dev
+greeting: hello from prod
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

@@ -1,0 +1,42 @@
+# Lesson 10: pods labelled orders-client=true in this namespace may call orders on 8080.
+# Author: Animesh Kumar Dubey
+#
+# A connection needs both sides: ingress allowed on the orders pod AND egress
+# allowed on the client pod, because default-deny covers both directions.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-allow-clients
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:            # no namespaceSelector: this namespace only
+            matchLabels:
+              orders-client: "true"
+      ports:
+        - protocol: TCP
+          port: 8080              # the container port: policies see traffic after the Service's DNAT
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-clients-egress
+spec:
+  podSelector:
+    matchLabels:
+      orders-client: "true"
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: orders
+      ports:
+        - protocol: TCP
+          port: 8080

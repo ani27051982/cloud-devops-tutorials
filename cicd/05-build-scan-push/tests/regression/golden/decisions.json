@@ -1,0 +1,128 @@
+{
+  "clean": {
+    "critical": {
+      "accepted": [],
+      "blocking": [],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "UNKNOWN": 0
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [],
+      "passed": true
+    },
+    "critical+allowlist": true,
+    "critical,high": true
+  },
+  "critical-fixed": {
+    "critical": {
+      "accepted": [],
+      "blocking": [
+        {
+          "fixed": "1.27.5",
+          "id": "CVE-0000-1001",
+          "installed": "v1.27.4",
+          "package": "stdlib",
+          "severity": "CRITICAL"
+        }
+      ],
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 1,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "UNKNOWN": 0
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [],
+      "passed": false
+    },
+    "critical+allowlist": true,
+    "critical,high": false
+  },
+  "critical-in-two-binaries": {
+    "critical": {
+      "accepted": [],
+      "blocking": [
+        {
+          "fixed": "5.13.0",
+          "id": "CVE-0000-4001",
+          "installed": "v5.12.0",
+          "package": "github.com/jackc/pgx/v5",
+          "severity": "CRITICAL"
+        }
+      ],
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "UNKNOWN": 0
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [],
+      "passed": false
+    },
+    "critical+allowlist": false,
+    "critical,high": false
+  },
+  "critical-unfixed": {
+    "critical": {
+      "accepted": [],
+      "blocking": [],
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 1,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "UNKNOWN": 0
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [
+        "CVE-0000-2001"
+      ],
+      "passed": true
+    },
+    "critical+allowlist": true,
+    "critical,high": false
+  },
+  "high-only": {
+    "critical": {
+      "accepted": [],
+      "blocking": [],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "LOW": 1,
+        "MEDIUM": 1,
+        "UNKNOWN": 0
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [],
+      "passed": true
+    },
+    "critical+allowlist": true,
+    "critical,high": false
+  },
+  "unknown-severity": {
+    "critical": {
+      "accepted": [],
+      "blocking": [],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0,
+        "UNKNOWN": 1
+      },
+      "expired_allowlist": [],
+      "ignored_unfixed": [],
+      "passed": true
+    },
+    "critical+allowlist": true,
+    "critical,high": true
+  }
+}

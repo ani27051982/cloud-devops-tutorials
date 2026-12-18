@@ -1,0 +1,22 @@
+# Lesson 01: a stable virtual IP and DNS name (orders.<namespace>.svc) in front of the pods.
+# Author: Animesh Kumar Dubey
+#
+# The Service finds pods by label, not by name: every ready pod whose labels match
+# the selector becomes an endpoint in the Service's EndpointSlice.
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http    # the container port's name, so the number can change in one place
+      protocol: TCP

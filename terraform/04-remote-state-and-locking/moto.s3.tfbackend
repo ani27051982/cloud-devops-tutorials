@@ -1,0 +1,5 @@
+# Lesson 04: backend settings for Moto on localhost:5000 (`make moto-up`). Moto accepts any credentials.
+# Author: Animesh Kumar Dubey
+endpoints  = { s3 = "http://localhost:5000" }
+access_key = "test"
+secret_key = "test"

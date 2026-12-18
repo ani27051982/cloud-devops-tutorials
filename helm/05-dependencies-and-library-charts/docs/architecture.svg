@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="499" viewBox="0 0 1120 499" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="499" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">A library chart, two app charts and an umbrella</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">file:// dependencies are packaged leaves first; conditions and tags decide what the release contains</text>
+<rect x="40.0" y="99.0" width="300.0" height="317.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">library</text>
+<rect x="410.0" y="99.0" width="300.0" height="317.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">application charts</text>
+<rect x="780.0" y="99.0" width="300.0" height="317.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">umbrella</text>
+<rect x="65.0" y="143.0" width="250.0" height="153.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">common (type library)</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">common.fullname,</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">common.labels</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">common.deployment,</text>
+<text x="83.0" y="254.1" font-size="13" fill="#4a5565">common.service</text>
+<text x="83.0" y="273.1" font-size="13" fill="#4a5565">renders nothing on its own</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-api 0.1.0</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">component api, 2 replicas</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">Deployment + Service</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">orders-worker 0.1.0</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">component worker, 1 replica</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">Deployment only</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">platform 0.1.0</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">orders-api: condition + tags</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">orders-worker: condition + tags</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">global.environment</text>
+<rect x="805.0" y="284.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">release shop</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">tags.backend=false: nothing</text>
+<text x="823.0" y="357.1" font-size="13" fill="#4a5565">condition true beats tag false</text>
+<polyline points="315.0,219.5 375.0,219.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="195.5" width="38.4" height="20" fill="white"/>
+<text x="321.0" y="208.7" font-size="12" fill="#4a5565">file://</text>
+<polyline points="315.0,219.5 375.0,219.5 375.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<rect x="317.0" y="195.5" width="38.4" height="20" fill="white"/>
+<text x="321.0" y="208.7" font-size="12" fill="#4a5565">file://</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="38.4" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">file://</text>
+<polyline points="685.0,313.0 745.0,313.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="38.4" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">file://</text>
+<polyline points="930.0,258.0 930.0,284.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,284.0 925.0,274.0 935.0,274.0" fill="#3d4756"/>
+<rect x="934.0" y="261.0" width="77.7" height="20" fill="white"/>
+<text x="938.0" y="274.2" font-size="12" fill="#4a5565">helm install</text>
+<text x="40.0" y="453.9" font-size="15" fill="#4a5565">- helm dependency build: orders-api, orders-worker, then platform; the other way round fails to render.</text>
+</svg>

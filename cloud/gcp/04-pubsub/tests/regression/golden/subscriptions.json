@@ -1,0 +1,27 @@
+[
+  {
+    "ack_deadline_seconds": 30,
+    "dead_letter_policy": {
+      "dead_letter_topic": "projects/orders-prod/topics/order-created-dlq",
+      "max_delivery_attempts": 5
+    },
+    "enable_message_ordering": true,
+    "expiration_policy": {},
+    "filter": "attributes.type = \"order.created\"",
+    "message_retention_duration": "604800s",
+    "name": "projects/orders-prod/subscriptions/order-created-worker",
+    "retry_policy": {
+      "maximum_backoff": "600s",
+      "minimum_backoff": "10s"
+    },
+    "topic": "projects/orders-prod/topics/order-created"
+  },
+  {
+    "ack_deadline_seconds": 60,
+    "enable_message_ordering": false,
+    "expiration_policy": {},
+    "message_retention_duration": "604800s",
+    "name": "projects/orders-prod/subscriptions/order-created-dlq-inspect",
+    "topic": "projects/orders-prod/topics/order-created-dlq"
+  }
+]

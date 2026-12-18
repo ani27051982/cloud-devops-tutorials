@@ -1,0 +1,7 @@
+# Lesson 03: the orders Deployment with probes and a shutdown sequence that loses no request.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml

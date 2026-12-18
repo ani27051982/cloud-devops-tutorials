@@ -1,0 +1,19 @@
+# Lesson 07: PostgreSQL as a StatefulSet with its own volume, and orders using it.
+# Author: Animesh Kumar Dubey
+#
+# The credentials are generated here only because this is a self-contained demo
+# on a throw-away cluster. In a real repository they come from a secret manager
+# (External Secrets, Sealed Secrets) and never appear in Git.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - postgres-service.yaml
+  - postgres-statefulset.yaml
+  - orders-deployment.yaml
+  - orders-service.yaml
+secretGenerator:
+  - name: postgres-credentials
+    literals:
+      - POSTGRES_USER=orders
+      - POSTGRES_DB=orders
+      - POSTGRES_PASSWORD=orders-dev-only

@@ -1,0 +1,8 @@
+apiVersion: cdt.example.com/v1alpha1
+kind: OrderService
+metadata:
+  name: orders
+spec:
+  greeting: hello from the operator
+  image: orders:dev
+  replicas: 2

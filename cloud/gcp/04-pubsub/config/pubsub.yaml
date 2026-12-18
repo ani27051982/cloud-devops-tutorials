@@ -1,0 +1,26 @@
+# Topics and subscriptions for order events, in the shape of the Pub/Sub admin API.
+# Author: Animesh Kumar Dubey
+processing:
+  p99Seconds: 12            # measured handler time for one order.created
+iam:                        # grants the Pub/Sub service agent needs for dead-lettering
+  - {member: "serviceAccount:service-123456789012@gcp-sa-pubsub.iam.gserviceaccount.com", role: roles/pubsub.publisher, resource: order-created-dlq}
+  - {member: "serviceAccount:service-123456789012@gcp-sa-pubsub.iam.gserviceaccount.com", role: roles/pubsub.subscriber, resource: order-created-worker}
+topics:
+  - name: order-created
+    messageRetentionDuration: 604800s
+  - name: order-created-dlq
+subscriptions:
+  - name: order-created-worker
+    topic: order-created
+    ackDeadlineSeconds: 30
+    enableMessageOrdering: true
+    filter: attributes.type = "order.created"
+    deadLetterPolicy: {deadLetterTopic: order-created-dlq, maxDeliveryAttempts: 5}
+    retryPolicy: {minimumBackoff: 10s, maximumBackoff: 600s}
+    messageRetentionDuration: 604800s
+    expirationPolicy: {ttl: ""}
+  - name: order-created-dlq-inspect
+    topic: order-created-dlq
+    ackDeadlineSeconds: 60
+    messageRetentionDuration: 604800s
+    expirationPolicy: {ttl: ""}

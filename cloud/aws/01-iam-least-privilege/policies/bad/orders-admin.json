@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect": "Allow", "Action": "dynamodb:*", "Resource": "*"},
+    {"Sid": "S3Everything", "Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::orders-exports-123456789012", "arn:aws:s3:::orders-exports-123456789012/*"]},
+    {"Sid": "PassAnyRole", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "*"},
+    {"Sid": "EverythingButIam", "Effect": "Allow", "NotAction": "iam:*", "Resource": "*"}
+  ]
+}

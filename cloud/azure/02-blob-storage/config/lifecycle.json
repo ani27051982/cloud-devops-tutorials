@@ -1,0 +1,31 @@
+{
+  "rules": [
+    {
+      "enabled": true,
+      "name": "order-exports",
+      "type": "Lifecycle",
+      "definition": {
+        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["exports/"]},
+        "actions": {
+          "baseBlob": {
+            "tierToCool": {"daysAfterModificationGreaterThan": 30},
+            "tierToCold": {"daysAfterModificationGreaterThan": 90},
+            "tierToArchive": {"daysAfterModificationGreaterThan": 180},
+            "delete": {"daysAfterModificationGreaterThan": 2555}
+          },
+          "snapshot": {"delete": {"daysAfterCreationGreaterThan": 30}},
+          "version": {"delete": {"daysAfterCreationGreaterThan": 30}}
+        }
+      }
+    },
+    {
+      "enabled": true,
+      "name": "abandoned-uploads",
+      "type": "Lifecycle",
+      "definition": {
+        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["uploads/"]},
+        "actions": {"baseBlob": {"delete": {"daysAfterModificationGreaterThan": 7}}}
+      }
+    }
+  ]
+}

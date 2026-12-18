@@ -1,0 +1,6 @@
+# Staging with percentage rollout settings (int-or-percent, like the Kubernetes field).
+# Author: Animesh Kumar Dubey
+environment: staging
+strategy:
+  maxSurge: 25%
+  maxUnavailable: 0

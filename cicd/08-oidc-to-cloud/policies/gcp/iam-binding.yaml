@@ -1,0 +1,10 @@
+# IAM binding for the OIDC lesson: only identities from example-org/orders may impersonate the deploy service account.
+# Author: Animesh Kumar Dubey
+#
+# The IAM policy on the deploy service account (gcloud iam service-accounts get-iam-policy).
+# roles/iam.workloadIdentityUser lets the matching federated identities impersonate it.
+resource: projects/example-project/serviceAccounts/orders-deploy@example-project.iam.gserviceaccount.com
+bindings:
+  - role: roles/iam.workloadIdentityUser
+    members:
+      - principalSet://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/github/attribute.repository/example-org/orders

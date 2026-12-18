@@ -1,0 +1,145 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/name: bad-config
+  name: bad-config
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 6
+  podFailurePolicy:
+    rules:
+    - action: FailJob
+      onExitCodes:
+        containerName: check
+        operator: In
+        values:
+        - 42
+    - action: Ignore
+      onPodConditions:
+      - status: "True"
+        type: DisruptionTarget
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bad-config
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - command:
+        - sh
+        - -c
+        - 'echo ''config invalid: maxItemsPerOrder must be > 0''; exit 42'
+        image: busybox:1.37.0
+        imagePullPolicy: IfNotPresent
+        name: check
+        resources:
+          limits:
+            memory: 16Mi
+          requests:
+            cpu: 10m
+            memory: 8Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+  ttlSecondsAfterFinished: 600
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/name: doomed
+  name: doomed
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: doomed
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - command:
+        - sh
+        - -c
+        - 'echo "attempt on $(hostname): upstream unavailable"; exit 1'
+        image: busybox:1.37.0
+        imagePullPolicy: IfNotPresent
+        name: work
+        resources:
+          limits:
+            memory: 16Mi
+          requests:
+            cpu: 10m
+            memory: 8Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+  ttlSecondsAfterFinished: 600
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/name: seed-orders
+  name: seed-orders
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 3
+  completionMode: Indexed
+  completions: 6
+  parallelism: 3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: seed-orders
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - command:
+        - sh
+        - -c
+        - |
+          curl -sf --retry 10 --retry-connrefused --retry-delay 2 \
+            -X POST http://orders/orders -H 'Content-Type: application/json' \
+            -d "{\"item\": \"seed-${JOB_COMPLETION_INDEX}\", \"quantity\": 1}"
+        image: curlimages/curl:8.11.1
+        imagePullPolicy: IfNotPresent
+        name: seed
+        resources:
+          limits:
+            memory: 32Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+  ttlSecondsAfterFinished: 600

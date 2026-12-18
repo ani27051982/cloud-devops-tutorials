@@ -1,0 +1,127 @@
+# Example workflow for the actions-anatomy lesson: events, jobs, steps, contexts, expressions and job outputs.
+# Author: Animesh Kumar Dubey
+#
+# It lives in cicd/01-actions-anatomy/workflows/ so it never runs on this repository;
+# copy it to .github/workflows/ to use it. Job graph:
+#   meta ─┐
+#   lint ─┼─> build (only when meta says publish) ─> summary (always)
+#   test ─┘
+name: Orders CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "apps/orders/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/orders/**"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Build and push the image even from a branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run per ref; a new push to a pull request cancels the older run, a push to main never does.
+concurrency:
+  group: orders-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  APP_DIR: apps/orders/go
+
+jobs:
+  meta:
+    name: Version and publish decision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        name: Compute the version from the event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          FORCE_PUBLISH: ${{ inputs.publish || false }}
+        run: cicd/01-actions-anatomy/scripts/compute-version.sh
+
+  lint:
+    name: go vet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.APP_DIR }}/go.mod
+          cache-dependency-path: ${{ env.APP_DIR }}/go.sum
+      - run: go vet ./...
+        working-directory: ${{ env.APP_DIR }}
+
+  test:
+    name: go test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.APP_DIR }}/go.mod
+          cache-dependency-path: ${{ env.APP_DIR }}/go.sum
+      - run: go test -race -count=1 ./...
+        working-directory: ${{ env.APP_DIR }}
+
+  build:
+    name: Build and push ${{ needs.meta.outputs.version }}
+    needs: [meta, lint, test]
+    if: needs.meta.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/orders:${{ needs.meta.outputs.version }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          docker build --build-arg VERSION="$VERSION" -t "$IMAGE" "$APP_DIR"
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+  summary:
+    name: Summary
+    needs: [meta, lint, test, build]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the job table and fail if any job failed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 cicd/01-actions-anatomy/scripts/summarize.py >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,92 @@
+# The orders service and PostgreSQL on a laptop: one command up, data that survives restarts.
+# Author: Animesh Kumar Dubey
+#
+#   docker compose --env-file env/local.env up -d --wait            # db + orders (Go, PostgreSQL store)
+#   docker compose --env-file env/local.env --profile tools run --rm psql -c 'table orders'
+#   docker compose --env-file env/local.env --profile polyglot up -d --wait   # + Java and Python, in memory
+#   docker compose --env-file env/local.env down        # keep the data;  add -v to delete the volume
+name: cdt-orders
+
+services:
+  db:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: ${DB_USER:?set DB_USER, see env/local.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD, see env/local.env}
+      POSTGRES_DB: ${DB_NAME:-orders}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ is a literal $: the variable is expanded by the shell in the container, not by Compose.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  orders:
+    image: ${ORDERS_IMAGE:-orders:dev}
+    build:
+      context: ../../apps/orders/go
+    env_file:
+      - env/orders.env
+    environment:
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME:-orders}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy   # not just "started": PostgreSQL accepts connections
+        restart: true                # restart orders when db is restarted by Compose
+    ports:
+      - "127.0.0.1:${ORDERS_PORT:-8080}:8080"
+    # More than DRAIN_DELAY_SECONDS + SHUTDOWN_GRACE_SECONDS in env/orders.env (2 + 10).
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Optional services: started only with --profile.
+  psql:
+    image: postgres:17.12
+    profiles: [tools]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME:-orders}
+    entrypoint: ["psql", "-v", "ON_ERROR_STOP=1"]
+
+  orders-java:
+    image: ${ORDERS_JAVA_IMAGE:-cdt-docker/orders-java:02}
+    build:
+      context: ../../apps/orders/java
+      dockerfile: ../../../docker/02-multi-stage-builds/java/Dockerfile
+    profiles: [polyglot]
+    env_file:
+      - env/orders.env
+    ports:
+      - "127.0.0.1:${ORDERS_JAVA_PORT:-8081}:8080"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+
+  orders-python:
+    image: ${ORDERS_PYTHON_IMAGE:-cdt-docker/orders-python:02}
+    build:
+      context: ../../apps/orders/python
+      dockerfile: ../../../docker/02-multi-stage-builds/python/Dockerfile
+    profiles: [polyglot]
+    env_file:
+      - env/orders.env
+    ports:
+      - "127.0.0.1:${ORDERS_PYTHON_PORT:-8082}:8080"
+    read_only: true
+    cap_drop: [ALL]
+
+volumes:
+  pgdata:

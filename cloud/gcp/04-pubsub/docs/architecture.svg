@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="605" viewBox="0 0 1120 605" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="605" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Order events in Pub/Sub</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">ordering keys per customer, a filter, ack deadlines with lease extension, and a dead-letter topic</text>
+<rect x="40.0" y="99.0" width="300.0" height="423.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Publish</text>
+<rect x="410.0" y="99.0" width="300.0" height="423.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Topics and subscriptions</text>
+<rect x="780.0" y="99.0" width="300.0" height="423.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Consume</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">create_order</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">ordering_key = customerId</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">attributes type, orderId</text>
+<rect x="435.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">topic order-created</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">retention 7 days</text>
+<rect x="435.0" y="246.0" width="250.0" height="137.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">subscription</text>
+<text x="453.0" y="296.9" font-size="16" font-weight="bold" fill="#1d2430">order-created-worker</text>
+<text x="453.0" y="322.1" font-size="13" fill="#4a5565">filter type = order.created</text>
+<text x="453.0" y="341.1" font-size="13" fill="#4a5565">ack 30 s, ordering on</text>
+<text x="453.0" y="360.1" font-size="13" fill="#4a5565">backoff 10 s to 600 s</text>
+<rect x="435.0" y="409.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="437.9" font-size="16" font-weight="bold" fill="#1d2430">topic order-created-dlq</text>
+<text x="453.0" y="463.1" font-size="13" fill="#4a5565">after 5 delivery attempts</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">worker</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">ack after work</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">nack on failure</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">extend lease while busy</text>
+<rect x="805.0" y="284.0" width="250.0" height="118.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">dlq-inspect</text>
+<text x="823.0" y="334.9" font-size="16" font-weight="bold" fill="#1d2430">subscription</text>
+<text x="823.0" y="360.1" font-size="13" fill="#4a5565">alert on backlog</text>
+<text x="823.0" y="379.1" font-size="13" fill="#4a5565">replay after a fix</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
+<polyline points="685.0,314.5 745.0,314.5 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,447.5 745.0,447.5 745.0,343.0 805.0,343.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,343.0 795.0,348.0 795.0,338.0" fill="#3d4756"/>
+<text x="40.0" y="560.0" font-size="15" fill="#4a5565">- Delivery is at least once: the worker skips an order id it has already processed and acknowledges the copy.</text>
+</svg>

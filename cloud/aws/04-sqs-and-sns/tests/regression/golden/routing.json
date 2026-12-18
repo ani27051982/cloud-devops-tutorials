@@ -1,0 +1,58 @@
+[
+  {
+    "event": {
+      "channel": "web",
+      "quantity": 2,
+      "type": "order.created"
+    },
+    "queues": [
+      "billing",
+      "shipping",
+      "audit"
+    ]
+  },
+  {
+    "event": {
+      "channel": "test",
+      "quantity": 1,
+      "type": "order.created"
+    },
+    "queues": [
+      "billing",
+      "audit"
+    ]
+  },
+  {
+    "event": {
+      "channel": "web",
+      "quantity": 0,
+      "type": "order.created"
+    },
+    "queues": [
+      "billing",
+      "audit"
+    ]
+  },
+  {
+    "event": {
+      "channel": "web",
+      "quantity": 2,
+      "type": "order.cancelled"
+    },
+    "queues": [
+      "billing",
+      "audit"
+    ]
+  },
+  {
+    "event": {
+      "channel": "mobile",
+      "quantity": 2,
+      "type": "order.shipped"
+    },
+    "queues": [
+      "billing",
+      "audit"
+    ]
+  }
+]

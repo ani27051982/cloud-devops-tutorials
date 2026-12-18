@@ -1,0 +1,119 @@
+{
+  "Dockerfile.fast": [
+    {
+      "instruction": "ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "WORKDIR /app",
+      "rebuilt_when_changed": [
+        "env: PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE"
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "COPY requirements.txt .",
+      "rebuilt_when_changed": [
+        "env: PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE",
+        "files: requirements.txt"
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "RUN pip install -r requirements.txt",
+      "rebuilt_when_changed": [
+        "env: PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE",
+        "files: requirements.txt"
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "COPY orders/ ./orders/",
+      "rebuilt_when_changed": [
+        "env: PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE",
+        "files: requirements.txt",
+        "files: orders/"
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "ARG VERSION=dev",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "ENV APP_VERSION=${VERSION}",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "USER 65532:65532",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "EXPOSE 8080",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "ENTRYPOINT [\"python\", \"-m\", \"orders\"]",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    }
+  ],
+  "Dockerfile.slow": [
+    {
+      "instruction": "ARG VERSION=dev",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "ENV APP_VERSION=${VERSION} PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "WORKDIR /app",
+      "rebuilt_when_changed": [
+        "arg: VERSION",
+        "env: APP_VERSION, PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE"
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "COPY . .",
+      "rebuilt_when_changed": [
+        "arg: VERSION",
+        "env: APP_VERSION, PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE",
+        "files: ."
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "RUN pip install -r requirements.txt",
+      "rebuilt_when_changed": [
+        "arg: VERSION",
+        "env: APP_VERSION, PIP_DISABLE_PIP_VERSION_CHECK, PIP_NO_CACHE_DIR, PYTHONDONTWRITEBYTECODE",
+        "files: ."
+      ],
+      "writes_layer": true
+    },
+    {
+      "instruction": "USER 65532:65532",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "EXPOSE 8080",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    },
+    {
+      "instruction": "ENTRYPOINT [\"python\", \"-m\", \"orders\"]",
+      "rebuilt_when_changed": [],
+      "writes_layer": false
+    }
+  ]
+}

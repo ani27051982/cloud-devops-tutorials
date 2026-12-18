@@ -1,0 +1,23 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "orders.tar",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "orders",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "GHSA-0000-0000-0001",
+          "PkgName": "golang.org/x/net",
+          "InstalledVersion": "v0.40.0",
+          "Severity": "UNKNOWN",
+          "Title": "fixture finding GHSA-0000-0000-0001",
+          "FixedVersion": "0.41.0",
+          "Status": "fixed"
+        }
+      ]
+    }
+  ]
+}

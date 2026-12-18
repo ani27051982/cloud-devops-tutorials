@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="480" viewBox="0 0 1120 480" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="480" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">The whole stack with one command</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">docker compose --env-file env/local.env up --wait; data lives in a named volume</text>
+<rect x="40.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">configuration</text>
+<rect x="410.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">default services</text>
+<rect x="780.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">profiles</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">env/local.env</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">DB_USER, DB_PASSWORD</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">used for interpolation</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">env/orders.env</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">APP_VERSION, drain</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">passed into the container</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">db postgres:17.12</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">pg_isready healthcheck</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">volume pgdata</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">orders (Go)</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">127.0.0.1:8080</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">read-only, cap_drop ALL</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">tools</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">psql</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">polyglot</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">orders-java :8081</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">orders-python :8082</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="80.0" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">interpolates</text>
+<polyline points="315.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<rect x="317.0" y="289.0" width="54.4" height="20" fill="white"/>
+<text x="321.0" y="302.2" font-size="12" fill="#4a5565">env_file</text>
+<polyline points="560.0,239.0 560.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,265.0 555.0,255.0 565.0,255.0" fill="#3d4756"/>
+<rect x="564.0" y="242.0" width="102.1" height="20" fill="white"/>
+<text x="568.0" y="255.2" font-size="12" fill="#4a5565">service_healthy</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="102.1" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">service_healthy</text>
+<text x="40.0" y="434.9" font-size="15" fill="#4a5565">- Orders survive docker compose restart and down/up; only down --volumes removes them.</text>
+</svg>

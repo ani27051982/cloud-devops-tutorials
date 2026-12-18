@@ -1,0 +1,12 @@
+{
+  "Interval": 5000000000,
+  "Retries": 3,
+  "StartInterval": 1000000000,
+  "StartPeriod": 30000000000,
+  "Test": [
+    "CMD",
+    "/probe",
+    "/healthz/ready"
+  ],
+  "Timeout": 3000000000
+}

@@ -1,0 +1,77 @@
+# Blue/green for the progressive-delivery lesson: the new version starts in full behind a preview Service; promote switches the active one.
+# Author: Animesh Kumar Dubey
+#
+# The controller adds rollouts-pod-template-hash to both Services' selectors, so each
+# points at exactly one ReplicaSet.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: orders-bluegreen
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: orders-bluegreen
+  strategy:
+    blueGreen:
+      activeService: orders-active
+      previewService: orders-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30
+  template:
+    metadata:
+      labels:
+        app: orders-bluegreen
+    spec:
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GREETING
+              value: v1
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-active
+spec:
+  selector:
+    app: orders-bluegreen
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-preview
+spec:
+  selector:
+    app: orders-bluegreen
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

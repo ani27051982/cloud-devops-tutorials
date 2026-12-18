@@ -1,0 +1,14 @@
+# The orders-api application chart: its manifests come from the common library chart.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: orders-api
+description: The orders HTTP API (Deployment + Service) built from the common library.
+type: application
+version: 0.1.0
+appVersion: "dev"
+dependencies:
+  - name: common
+    version: 0.1.0
+    repository: file://../common
+maintainers:
+  - name: Animesh Kumar Dubey

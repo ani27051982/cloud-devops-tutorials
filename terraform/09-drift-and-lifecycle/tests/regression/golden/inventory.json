@@ -1,0 +1,30 @@
+{
+  ".": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "config_file",
+      "container_name",
+      "volume_name"
+    ],
+    "providers": {
+      "docker": "kreuzwerker/docker 3.6.2",
+      "local": "hashicorp/local 2.5.3"
+    },
+    "resources": [
+      "docker_container.orders lifecycle=['create_before_destroy', 'replace_triggered_by']",
+      "docker_volume.data lifecycle=['prevent_destroy']",
+      "local_file.motd lifecycle=['ignore_changes']",
+      "local_file.rendered_config",
+      "terraform_data.config_version"
+    ],
+    "variables": [
+      "app_version: string",
+      "config_version: string",
+      "image: string",
+      "instance: string",
+      "motd: string"
+    ]
+  }
+}

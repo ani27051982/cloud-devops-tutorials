@@ -1,0 +1,42 @@
+[
+  {
+    "action": "setWeight 20",
+    "exact": true,
+    "moves_on": "when the new pods are available",
+    "new_pods": 1,
+    "old_pods": 4,
+    "step": 0
+  },
+  {
+    "action": "pause",
+    "exact": true,
+    "moves_on": "on promote (a person)",
+    "new_pods": 1,
+    "old_pods": 4,
+    "step": 1
+  },
+  {
+    "action": "setWeight 60",
+    "exact": true,
+    "moves_on": "when the new pods are available",
+    "new_pods": 3,
+    "old_pods": 2,
+    "step": 2
+  },
+  {
+    "action": "pause",
+    "exact": true,
+    "moves_on": "after 15s",
+    "new_pods": 3,
+    "old_pods": 2,
+    "step": 3
+  },
+  {
+    "action": "promote to stable",
+    "exact": true,
+    "moves_on": "done",
+    "new_pods": 5,
+    "old_pods": 0,
+    "step": 4
+  }
+]

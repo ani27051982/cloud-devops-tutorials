@@ -1,0 +1,47 @@
+# Lesson 12: what the controller reads and writes, and nothing else.
+# Author: Animesh Kumar Dubey
+#
+# Cluster-wide because the operator watches OrderServices in every namespace.
+# Each rule maps to code: For(OrderService), Owns(Deployment), Owns(Service),
+# Status().Update, and blockOwnerDeletion on owner references (finalizers).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orders-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: orders-operator
+rules:
+  - apiGroups: ["cdt.example.com"]
+    resources: ["orderservices"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["cdt.example.com"]
+    resources: ["orderservices/status"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["cdt.example.com"]
+    resources: ["orderservices/finalizers"]
+    verbs: ["update"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["", "events.k8s.io"]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: orders-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: orders-operator
+subjects:
+  - kind: ServiceAccount
+    name: orders-operator
+    namespace: orders-operator

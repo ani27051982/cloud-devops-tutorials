@@ -1,0 +1,48 @@
+{
+  "lesson lifecycle, day 365": {
+    "gb": {
+      "COLDLINE": 13750,
+      "NEARLINE": 3000,
+      "STANDARD": 1500
+    },
+    "storage_usd": 115.0,
+    "total_usd": 115.18,
+    "transitions_usd": 0.18
+  },
+  "lesson lifecycle, day 730": {
+    "gb": {
+      "ARCHIVE": 18250,
+      "COLDLINE": 13750,
+      "NEARLINE": 3000,
+      "STANDARD": 1500
+    },
+    "storage_usd": 136.9,
+    "total_usd": 137.38,
+    "transitions_usd": 0.48
+  },
+  "nearline only, day 365": {
+    "gb": {
+      "NEARLINE": 16750,
+      "STANDARD": 1500
+    },
+    "storage_usd": 197.5,
+    "total_usd": 197.56,
+    "transitions_usd": 0.06
+  },
+  "no lifecycle, day 365": {
+    "gb": {
+      "STANDARD": 18250
+    },
+    "storage_usd": 365.0,
+    "total_usd": 365.0,
+    "transitions_usd": 0
+  },
+  "no lifecycle, day 730": {
+    "gb": {
+      "STANDARD": 36500
+    },
+    "storage_usd": 730.0,
+    "total_usd": 730.0,
+    "transitions_usd": 0
+  }
+}

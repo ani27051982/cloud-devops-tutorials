@@ -1,0 +1,2 @@
+# The function app's own dependencies (installed into the Functions image). Author: Animesh Kumar Dubey
+azure-functions==2.4.0

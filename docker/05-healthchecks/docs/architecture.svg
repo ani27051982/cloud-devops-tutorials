@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="564" viewBox="0 0 1120 564" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="564" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">A HEALTHCHECK is a probe Docker runs inside the container</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">starting until the first success, unhealthy after 3 failures in a row; Docker never restarts it for you</text>
+<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">image</text>
+<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">container</text>
+<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">consumers</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">HEALTHCHECK</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">interval 5s, timeout 3s</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">start-period 30s, retries 3</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">start-interval 1s</text>
+<rect x="65.0" y="284.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">/probe (static Go)</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">GET /healthz/ready</text>
+<text x="83.0" y="357.1" font-size="13" fill="#4a5565">no curl, no shell</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">ready 200 or 503</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">DB_DOWN when postgres stops</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">docker inspect</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">starting, healthy, unhealthy</text>
+<rect x="805.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">compose depends_on</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">condition service_healthy</text>
+<rect x="805.0" y="349.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="377.9" font-size="16" font-weight="bold" fill="#1d2430">Kubernetes</text>
+<text x="823.0" y="403.1" font-size="13" fill="#4a5565">ignores HEALTHCHECK</text>
+<text x="823.0" y="422.1" font-size="13" fill="#4a5565">uses its own probes</text>
+<polyline points="190.0,258.0 190.0,284.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,284.0 185.0,274.0 195.0,274.0" fill="#3d4756"/>
+<rect x="194.0" y="261.0" width="34.4" height="20" fill="white"/>
+<text x="198.0" y="274.2" font-size="12" fill="#4a5565">runs</text>
+<polyline points="315.0,332.0 375.0,332.0 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="308.0" width="38.7" height="20" fill="white"/>
+<text x="321.0" y="321.2" font-size="12" fill="#4a5565">HTTP</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="63.1" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">exit code</text>
+<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<rect x="934.0" y="223.0" width="73.1" height="20" fill="white"/>
+<text x="938.0" y="236.2" font-size="12" fill="#4a5565">gates start</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- kubernetes-probes.yaml expresses the same timings as startup, readiness and liveness probes.</text>
+</svg>

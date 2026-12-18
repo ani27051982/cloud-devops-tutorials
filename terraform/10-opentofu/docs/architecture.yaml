@@ -1,0 +1,27 @@
+# Lesson 10 diagram: one configuration, two tools, two registries, two kinds of state at rest. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: OpenTofu - the same configuration, a different state at rest
+subtitle: both tools read *.tf; only OpenTofu reads *.tofu, where state and plan encryption is configured
+columns:
+  - name: Configuration
+    color: blue
+    boxes:
+      - {id: tf, title: "*.tf", lines: ["random_pet, random_password", "local_file, local_sensitive_file"]}
+      - {id: tofu, title: encryption.tofu, lines: ["pbkdf2 key from a passphrase", "aes_gcm, enforced"]}
+  - name: Tool and registry
+    color: purple
+    boxes:
+      - {id: terraform, title: Terraform 1.17.3, lines: ["registry.terraform.io", "ignores *.tofu"]}
+      - {id: opentofu, title: OpenTofu 1.13.5, lines: ["registry.opentofu.org", "reads both"]}
+  - name: State at rest
+    color: teal
+    boxes:
+      - {id: plain, title: plain JSON, lines: ["password in clear text"]}
+      - {id: enc, title: encrypted_data, lines: ["unreadable without passphrase", "Terraform cannot read it"]}
+arrows:
+  - {from: tf, to: terraform}
+  - {from: tofu, to: opentofu}
+  - {from: terraform, to: plain}
+  - {from: opentofu, to: enc}
+notes:
+  - "The regression test checks that both tools produce the same normalised plan from the same *.tf files."

@@ -1,0 +1,11 @@
+# Argo CD v3.6.7 "core" for the GitOps lesson: controllers only, no API server or UI, images pinned by the release.
+# Author: Animesh Kumar Dubey
+#
+# The ApplicationSet CRD is larger than the 256 KiB a client-side apply can store, so apply server-side:
+#   kubectl apply --server-side --force-conflicts -k cicd/07-gitops-argocd/argocd
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/core-install.yaml

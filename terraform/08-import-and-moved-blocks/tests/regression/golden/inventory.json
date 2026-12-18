@@ -1,0 +1,90 @@
+{
+  "import": {
+    "import": 3,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "extra_volumes",
+      "legacy_volume",
+      "shard"
+    ],
+    "providers": {
+      "docker": "kreuzwerker/docker 3.6.2",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "docker_volume.extra [for_each]",
+      "docker_volume.legacy",
+      "random_integer.shard"
+    ],
+    "variables": [
+      "extra_volumes: map(string)",
+      "legacy_shard: number",
+      "legacy_volume_name: string"
+    ]
+  },
+  "refactor/v1": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "config_files",
+      "pet_name"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "local_file.config [count]",
+      "local_file.legacy_note",
+      "local_file.readme",
+      "random_pet.name"
+    ],
+    "variables": [
+      "colours: list(string)",
+      "service: string"
+    ]
+  },
+  "refactor/v2": {
+    "import": 0,
+    "modules": [
+      "docs <- ./modules/readme"
+    ],
+    "moved": 4,
+    "outputs": [
+      "config_files",
+      "pet_name"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "local_file.config [for_each]",
+      "random_pet.service_name"
+    ],
+    "variables": [
+      "colours: list(string)",
+      "service: string"
+    ]
+  },
+  "refactor/v2/modules/readme": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "path"
+    ],
+    "providers": {
+      "local": "hashicorp/local >= 2.5, < 3.0"
+    },
+    "resources": [
+      "local_file.this"
+    ],
+    "variables": [
+      "filename: string",
+      "service: string"
+    ]
+  }
+}

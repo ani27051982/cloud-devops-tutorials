@@ -1,0 +1,141 @@
+apiVersion: v1
+data:
+  GREETING: hello
+  SHUTDOWN_GRACE_SECONDS: "10"
+immutable: true
+kind: ConfigMap
+metadata:
+  name: orders-env-k4m8k7h6k2
+---
+apiVersion: v1
+data:
+  features.json: |
+    {"newCheckout": false, "maxItemsPerOrder": 50}
+immutable: true
+kind: ConfigMap
+metadata:
+  name: orders-files-6dm6h2h52d
+---
+apiVersion: v1
+data:
+  token: ZGV2LW9ubHktdG9rZW4tbm90LWEtc2VjcmV0
+immutable: true
+kind: Secret
+metadata:
+  name: orders-token-g8hdk5fb6h
+type: Opaque
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/name: orders
+  name: orders
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: orders
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: orders
+  name: orders
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: orders-env-k4m8k7h6k2
+        image: orders:dev
+        imagePullPolicy: IfNotPresent
+        name: orders
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz/ready
+            port: http
+          periodSeconds: 5
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 50m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /etc/orders
+          name: files
+          readOnly: true
+        - mountPath: /var/run/secrets/orders
+          name: token
+          readOnly: true
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - |
+          while true; do
+            echo "features=$(tr -d '\n' < /etc/orders/features.json)"
+            echo "token-bytes=$(wc -c < /var/run/secrets/orders/token | tr -d ' ')"
+            sleep 10
+          done
+        image: busybox:1.37.0
+        imagePullPolicy: IfNotPresent
+        name: config-reader
+        resources:
+          limits:
+            memory: 16Mi
+          requests:
+            cpu: 5m
+            memory: 8Mi
+        restartPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /etc/orders
+          name: files
+          readOnly: true
+        - mountPath: /var/run/secrets/orders
+          name: token
+          readOnly: true
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - configMap:
+          name: orders-files-6dm6h2h52d
+        name: files
+      - name: token
+        secret:
+          defaultMode: 288
+          secretName: orders-token-g8hdk5fb6h

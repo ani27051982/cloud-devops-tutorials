@@ -1,0 +1,22 @@
+# Values for the PostgreSQL chart.
+# Author: Animesh Kumar Dubey
+image:
+  repository: postgres
+  tag: "17.12"
+  pullPolicy: IfNotPresent
+
+auth:
+  username: orders
+  database: orders
+  # Required: there is no default password. Tests pass a random one with --set auth.password=...
+  password: ""
+
+storage:
+  size: 1Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

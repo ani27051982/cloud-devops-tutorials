@@ -1,0 +1,13 @@
+# The orders Service in the GitOps repository (GitOps lesson).
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+spec:
+  selector:
+    app: orders
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

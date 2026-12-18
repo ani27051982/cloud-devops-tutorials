@@ -1,0 +1,96 @@
+{
+  "output_changes": {
+    "instance_names": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    },
+    "summary_path": {
+      "actions": [
+        "create"
+      ],
+      "value": "./out/prod/summary.json"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.runbook",
+      "after": {
+        "content": "prod: page payments-oncall before any apply; change window Tue-Thu 10:00-16:00 UTC.",
+        "filename": "./out/prod/RUNBOOK.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.instance_config[0]",
+      "after": {
+        "filename": "./out/prod/instance-0.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.instance_config[1]",
+      "after": {
+        "filename": "./out/prod/instance-1.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.instance_config[2]",
+      "after": {
+        "filename": "./out/prod/instance-2.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.local_file.summary",
+      "after": {
+        "content": "{\"environment\":\"prod\",\"instance_size\":\"large\",\"log_level\":\"warn\",\"replicas\":3}",
+        "filename": "./out/prod/summary.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.random_pet.instance[0]",
+      "after": {
+        "length": 2,
+        "prefix": "prod-orders"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.random_pet.instance[1]",
+      "after": {
+        "length": 2,
+        "prefix": "prod-orders"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.service.random_pet.instance[2]",
+      "after": {
+        "length": 2,
+        "prefix": "prod-orders"
+      }
+    }
+  ],
+  "variables": {}
+}

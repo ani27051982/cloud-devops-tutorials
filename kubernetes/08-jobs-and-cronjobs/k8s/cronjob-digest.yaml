@@ -1,0 +1,55 @@
+# Lesson 08: a daily digest of the orders, as a CronJob that never overlaps itself.
+# Author: Animesh Kumar Dubey
+#
+# Trigger it by hand (what the test does):
+#   kubectl create job --from=cronjob/orders-digest digest-now
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: orders-digest
+  labels:
+    app.kubernetes.io/name: orders-digest
+spec:
+  schedule: "0 6 * * *"            # 06:00 every day ...
+  timeZone: Etc/UTC                # ... in this zone, not the controller manager's local time
+  concurrencyPolicy: Forbid        # skip a run while the previous one is still running
+  startingDeadlineSeconds: 300     # a run missed by more than 5 min (controller down) is skipped
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 120   # a hung run is killed instead of blocking the next ones (Forbid)
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: orders-digest
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: digest
+              image: curlimages/curl:8.11.1
+              imagePullPolicy: IfNotPresent
+              command:
+                - sh
+                - -c
+                - |
+                  body=$(curl -sf --retry 5 --retry-connrefused --retry-delay 2 http://orders/orders) || exit 1
+                  echo "orders=$(echo "$body" | grep -o '"id"' | wc -l | tr -d ' ')"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 32Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]

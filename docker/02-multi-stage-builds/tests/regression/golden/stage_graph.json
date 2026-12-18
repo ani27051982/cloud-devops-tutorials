@@ -1,0 +1,120 @@
+{
+  "go/Dockerfile": [
+    {
+      "base": "golang:1.27",
+      "copies_from": [],
+      "instructions": [
+        "WORKDIR",
+        "COPY",
+        "RUN",
+        "COPY",
+        "RUN"
+      ],
+      "stage": "build"
+    },
+    {
+      "base": "gcr.io/distroless/static-debian12:nonroot",
+      "copies_from": [
+        "build"
+      ],
+      "instructions": [
+        "COPY",
+        "ARG",
+        "ENV",
+        "EXPOSE",
+        "USER",
+        "ENTRYPOINT"
+      ],
+      "stage": "runtime"
+    }
+  ],
+  "go/Dockerfile.single-stage": [
+    {
+      "base": "golang:1.27",
+      "copies_from": [],
+      "instructions": [
+        "WORKDIR",
+        "COPY",
+        "RUN",
+        "COPY",
+        "RUN",
+        "EXPOSE",
+        "ENTRYPOINT"
+      ],
+      "stage": null
+    }
+  ],
+  "java/Dockerfile": [
+    {
+      "base": "maven:3.9.11-eclipse-temurin-21",
+      "copies_from": [],
+      "instructions": [
+        "WORKDIR",
+        "COPY",
+        "RUN",
+        "COPY",
+        "RUN"
+      ],
+      "stage": "build"
+    },
+    {
+      "base": "maven:3.9.11-eclipse-temurin-21",
+      "copies_from": [],
+      "instructions": [
+        "RUN"
+      ],
+      "stage": "jre"
+    },
+    {
+      "base": "gcr.io/distroless/base-debian12:nonroot",
+      "copies_from": [
+        "build",
+        "jre"
+      ],
+      "instructions": [
+        "COPY",
+        "WORKDIR",
+        "COPY",
+        "COPY",
+        "COPY",
+        "COPY",
+        "ARG",
+        "ENV",
+        "EXPOSE",
+        "USER",
+        "ENTRYPOINT"
+      ],
+      "stage": "runtime"
+    }
+  ],
+  "python/Dockerfile": [
+    {
+      "base": "python:3.13.18-slim-trixie",
+      "copies_from": [],
+      "instructions": [
+        "ENV",
+        "RUN",
+        "COPY",
+        "RUN"
+      ],
+      "stage": "build"
+    },
+    {
+      "base": "python:3.13.18-slim-trixie",
+      "copies_from": [
+        "build"
+      ],
+      "instructions": [
+        "COPY",
+        "WORKDIR",
+        "COPY",
+        "ARG",
+        "ENV",
+        "EXPOSE",
+        "USER",
+        "ENTRYPOINT"
+      ],
+      "stage": "runtime"
+    }
+  ]
+}

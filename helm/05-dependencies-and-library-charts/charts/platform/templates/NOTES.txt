@@ -1,0 +1,3 @@
+{{- /* What the umbrella installed: disabled subcharts are removed from .Chart.Dependencies. Author: Animesh Kumar Dubey */ -}}
+orders platform {{ .Chart.Version }} in {{ .Release.Namespace }} ({{ .Values.global.environment }}).
+Enabled subcharts:{{ range .Chart.Dependencies }} {{ .Name }}-{{ .Version }}{{ else }} none{{ end }}

@@ -1,0 +1,32 @@
+# Diagram spec for the buildkit-cache-and-secrets lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: What BuildKit keeps out of the image
+subtitle: secrets and caches are mounted for one RUN, then gone; cross-compiling avoids emulation
+columns:
+  - name: inputs
+    color: gray
+    boxes:
+      - {id: secret, title: --secret id=index_token, lines: ["file outside the context", "not part of the cache key"]}
+      - {id: arg, title: --build-arg (wrong way), lines: ["INDEX_TOKEN=..."]}
+      - {id: src, title: Go source, lines: ["one context, two CPUs"]}
+  - name: build
+    color: blue
+    boxes:
+      - {id: run, title: RUN --mount secret + cache, lines: ["sees $INDEX_TOKEN", "pip cache: 14 x Using cached"]}
+      - {id: argrun, title: "ARG, COPY, ENV", lines: ["value written to history,", "a layer and the config"]}
+      - {id: cross, title: cross-compile stage, lines: ["FROM --platform=", "$BUILDPLATFORM", "GOARCH from TARGETARCH"]}
+  - name: outputs
+    color: green
+    boxes:
+      - {id: image, title: orders-python:07, lines: ["token found in 0 places"]}
+      - {id: leaky, title: leaky:07, lines: ["token in config blob and", "a deleted /root/.netrc"]}
+      - {id: oci, title: OCI index, lines: ["linux/amd64 + linux/arm64"]}
+arrows:
+  - {from: secret, to: run, label: tmpfs}
+  - {from: run, to: image, label: layers only}
+  - {from: arg, to: argrun, label: recorded}
+  - {from: argrun, to: leaky, label: shipped}
+  - {from: src, to: cross, label: native}
+  - {from: cross, to: oci, label: one build}
+notes:
+  - "scan_image.py searches the config, manifests and every file of every layer of docker save output."

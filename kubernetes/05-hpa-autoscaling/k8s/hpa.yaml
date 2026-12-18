@@ -1,0 +1,43 @@
+# Lesson 05: HorizontalPodAutoscaler on average CPU utilization, with tuned behavior.
+# Author: Animesh Kumar Dubey
+#
+# desired = ceil(current * currentUtilization / 50), skipped within 10% of target,
+# then limited by the policies below and clamped to [1, 5].
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0      # react to the first high reading
+      selectPolicy: Max                  # the policy that allows the bigger step wins
+      policies:
+        - type: Percent
+          value: 100                     # at most double every 15 s ...
+          periodSeconds: 15
+        - type: Pods
+          value: 2                       # ... or add 2 pods, whichever is more
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 60     # default 300; use the highest recommendation of the last 60 s
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 50                      # remove at most half every 30 s
+          periodSeconds: 30

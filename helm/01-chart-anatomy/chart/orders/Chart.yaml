@@ -1,0 +1,17 @@
+# Chart metadata for the orders service: the smallest chart that is still production-shaped.
+# Author: Animesh Kumar Dubey
+#
+# apiVersion v2 is the Helm 3+ chart format (dependencies live here, not in requirements.yaml).
+# version is the chart's own SemVer; appVersion is the image tag the chart deploys by default.
+apiVersion: v2
+name: orders
+description: The orders service (Go) from the shared orders:dev image, with probes, limits and a Service.
+type: application
+version: 0.1.0
+appVersion: "dev"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - orders
+  - tutorial
+maintainers:
+  - name: Animesh Kumar Dubey

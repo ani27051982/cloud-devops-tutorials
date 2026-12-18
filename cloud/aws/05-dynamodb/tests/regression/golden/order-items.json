@@ -1,0 +1,40 @@
+[
+  {
+    "GSI1PK": "STATUS#NEW",
+    "GSI1SK": "2026-12-18T09:00:00.000000Z#o-1001",
+    "PK": "ORDER#o-1001",
+    "SK": "#META",
+    "createdAt": "2026-12-18T09:00:00.000000Z",
+    "customerId": "c-42",
+    "orderId": "o-1001",
+    "status": "NEW",
+    "total": "28.6",
+    "type": "order",
+    "version": 1
+  },
+  {
+    "PK": "ORDER#o-1001",
+    "SK": "LINE#001",
+    "item": "book",
+    "price": "12.5",
+    "quantity": 2,
+    "type": "line"
+  },
+  {
+    "PK": "ORDER#o-1001",
+    "SK": "LINE#002",
+    "item": "pen",
+    "price": "1.2",
+    "quantity": 3,
+    "type": "line"
+  },
+  {
+    "PK": "CUSTOMER#c-42",
+    "SK": "ORDER#2026-12-18T09:00:00.000000Z#o-1001",
+    "lines": 2,
+    "orderId": "o-1001",
+    "status": "NEW",
+    "total": "28.6",
+    "type": "orderSummary"
+  }
+]

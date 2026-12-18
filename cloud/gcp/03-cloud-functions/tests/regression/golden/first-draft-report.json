@@ -1,0 +1,10 @@
+[
+  "GF001 create-order: 1st gen; deploy 2nd gen (Cloud Run based: concurrency, longer timeouts, Eventarc)",
+  "GF002 create-order: runtime python39 is not a current Python runtime",
+  "GF003 create-order: runs as the default service account; give it a dedicated one",
+  "GF004 create-order: public and unauthenticated; require IAM (run.invoker) or put it behind a load balancer",
+  "GF005 create-order: no maxInstances; a spike scales until the database or quota gives out",
+  "GF007 create-order: timeout 540 s, longer than callers wait (60 s)",
+  "GF008 create-order: concurrency 80 needs at least 1 CPU",
+  "GF009 create-order: INVENTORY_TOKEN in plain environment variables; use a Secret Manager reference"
+]

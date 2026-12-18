@@ -1,0 +1,37 @@
+# Diagram spec for lesson 02 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Generated, immutable ConfigMaps turn a configuration change into a rollout
+subtitle: kustomize names every ConfigMap and Secret after a hash of its content, so a new value means a new name, a new pod template and new pods.
+columns:
+  - name: Git
+    color: gray
+    boxes:
+      - {id: env, title: config/orders.env, lines: [GREETING=hello, SHUTDOWN_GRACE_SECONDS=10]}
+      - {id: files, title: config/features.json, lines: [maxItemsPerOrder 50]}
+      - {id: tok, title: secrets/api-token.txt, lines: [27 bytes, demo value only]}
+  - name: kustomize build
+    color: amber
+    boxes:
+      - {id: cm1, title: orders-env-<hash>, lines: [immutable, envFrom]}
+      - {id: cm2, title: orders-files-<hash>, lines: [immutable, volume /etc/orders]}
+      - {id: sec, title: orders-token-<hash>, lines: [immutable Secret, "mode 0440, fsGroup 65532"]}
+  - name: Pod
+    color: green
+    boxes:
+      - {id: app, title: orders container, lines: [GREETING read once at start, /version shows it]}
+      - {id: side, title: config-reader sidecar, lines: [native sidecar (busybox), prints features and token size]}
+  - name: On change
+    color: purple
+    boxes:
+      - {id: roll, title: New ReplicaSet, lines: [new name in the template, old ConfigMap kept for undo]}
+      - {id: plain, title: Plain ConfigMap edit, lines: [accepted by the API, pods keep the old value]}
+arrows:
+  - {from: env, to: cm1, label: hash}
+  - {from: files, to: cm2, label: hash}
+  - {from: tok, to: sec, label: hash}
+  - {from: cm1, to: app, label: envFrom}
+  - {from: cm2, to: side, label: files}
+  - {from: app, to: roll, label: new hash}
+notes:
+  - The integration test changes GREETING to hola and checks that every pod is replaced and /version says hola.
+  - The broken variant edits a plain ConfigMap; 20 seconds later the pods are unchanged and still say hello.

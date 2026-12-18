@@ -1,0 +1,16 @@
+# Lesson 06: ClusterIP Service for the spread pods.
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+spec:
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: pdb-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

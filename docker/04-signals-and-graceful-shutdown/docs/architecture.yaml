@@ -1,0 +1,29 @@
+# Diagram spec for the signals-and-graceful-shutdown lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Who is PID 1 decides whether docker stop is graceful
+subtitle: SIGTERM goes to PID 1 only; after the grace period Docker sends SIGKILL (exit 137)
+columns:
+  - name: docker stop
+    color: gray
+    boxes:
+      - {id: stop, title: docker stop -t 3, lines: ["SIGTERM to PID 1", "SIGKILL after 3 s"]}
+  - name: PID 1
+    color: amber
+    boxes:
+      - {id: shell, title: "sh -c 'orders | tee'", lines: ["shell ignores SIGTERM"]}
+      - {id: exec, title: exec form / exec in script, lines: ["the app is PID 1"]}
+      - {id: tini, title: tini (or --init), lines: ["forwards, reaps zombies"]}
+  - name: outcome
+    color: green
+    boxes:
+      - {id: killed, title: exit 137 after 3 s, lines: ["requests cut, no drain log"]}
+      - {id: clean, title: exit 0 in 0.1-0.4 s, lines: ["ready 503, drain, finish", "in-flight requests"]}
+arrows:
+  - {from: stop, to: shell, label: SIGTERM}
+  - {from: stop, to: exec, label: SIGTERM}
+  - {from: stop, to: tini, label: SIGTERM}
+  - {from: shell, to: killed, label: never forwarded}
+  - {from: exec, to: clean, label: handled}
+  - {from: tini, to: clean, label: forwarded}
+notes:
+  - "Measured: Go 0.13 s, Java 0.20 s, Python 0.34 s from docker stop to exit 0 (default 0 s drain delay)."

@@ -1,0 +1,5 @@
+# Lesson 09: JSON patch that schedules the controller on the node labelled ingress-ready=true.
+# Author: Animesh Kumar Dubey
+- op: add
+  path: /spec/template/spec/nodeSelector/ingress-ready
+  value: "true"

@@ -1,0 +1,88 @@
+{
+  "create_order": {
+    "bindings": [
+      {
+        "connection": "AzureWebJobsStorage",
+        "direction": "OUT",
+        "name": "events",
+        "queueName": "order-events",
+        "type": "queue"
+      },
+      {
+        "authLevel": "FUNCTION",
+        "direction": "IN",
+        "methods": [
+          "POST"
+        ],
+        "name": "req",
+        "route": "orders",
+        "type": "httpTrigger"
+      },
+      {
+        "direction": "OUT",
+        "name": "$return",
+        "type": "http"
+      }
+    ],
+    "scriptFile": "function_app.py"
+  },
+  "get_order": {
+    "bindings": [
+      {
+        "connection": "AzureWebJobsStorage",
+        "direction": "IN",
+        "name": "doc",
+        "path": "orders/{id}.json",
+        "type": "blob"
+      },
+      {
+        "authLevel": "FUNCTION",
+        "direction": "IN",
+        "methods": [
+          "GET"
+        ],
+        "name": "req",
+        "route": "orders/{id}",
+        "type": "httpTrigger"
+      },
+      {
+        "direction": "OUT",
+        "name": "$return",
+        "type": "http"
+      }
+    ],
+    "scriptFile": "function_app.py"
+  },
+  "nightly_report": {
+    "bindings": [
+      {
+        "direction": "IN",
+        "name": "timer",
+        "runOnStartup": false,
+        "schedule": "0 0 2 * * *",
+        "type": "timerTrigger",
+        "useMonitor": true
+      }
+    ],
+    "scriptFile": "function_app.py"
+  },
+  "store_order": {
+    "bindings": [
+      {
+        "connection": "AzureWebJobsStorage",
+        "direction": "OUT",
+        "name": "doc",
+        "path": "orders/{id}.json",
+        "type": "blob"
+      },
+      {
+        "connection": "AzureWebJobsStorage",
+        "direction": "IN",
+        "name": "msg",
+        "queueName": "order-events",
+        "type": "queueTrigger"
+      }
+    ],
+    "scriptFile": "function_app.py"
+  }
+}

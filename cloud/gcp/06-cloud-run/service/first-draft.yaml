@@ -1,0 +1,41 @@
+# The first draft of the Cloud Run service, kept to show what the checks catch.
+# Author: Animesh Kumar Dubey
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: orders
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - name: orders
+          image: europe-west1-docker.pkg.dev/orders-prod/apps/orders:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DRAIN_DELAY_SECONDS
+              value: "10"
+            - name: SHUTDOWN_GRACE_SECONDS
+              value: "15"
+            - name: DATABASE_URL
+              value: postgres://orders:example@10.0.0.5:5432/orders
+          resources:
+            limits:
+              cpu: "0.5"
+              memory: 8Gi
+          livenessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 8080
+  traffic:
+    - latestRevision: true
+      percent: 90

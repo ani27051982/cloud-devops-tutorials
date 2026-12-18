@@ -1,0 +1,15 @@
+# Argo Rollouts v1.10.2 for the progressive-delivery lesson: the upstream manifest at the release tag, image pinned.
+# Author: Animesh Kumar Dubey
+#
+# The manifest in the repository at a tag names the controller image :latest; the
+# images entry pins it to the same release. Apply with server-side apply (the CRDs are large):
+#   kubectl apply --server-side -k cicd/06-progressive-delivery/argo-rollouts
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argo-rollouts
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-rollouts/v1.10.2/manifests/install.yaml
+images:
+  - name: quay.io/argoproj/argo-rollouts
+    newTag: v1.10.2

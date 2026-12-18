@@ -1,0 +1,3 @@
+# A dev release: the chart defaults plus a different greeting.
+# Author: Animesh Kumar Dubey
+greeting: hello from dev

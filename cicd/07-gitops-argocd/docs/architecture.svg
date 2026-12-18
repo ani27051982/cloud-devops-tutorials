@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="602" viewBox="0 0 1120 602" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="602" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Git is the source of truth; Argo CD keeps the cluster equal to it</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">Argo CD core on kind reads an in-cluster Git server and syncs c07-orders, undoing drift and pruning</text>
+<rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Git (c07-git)</text>
+<rect x="410.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Argo CD v3.6.7 core (argocd)</text>
+<rect x="780.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">namespace c07-orders</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">gitops-repo/apps/orders</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">kustomization, Deployment,</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">Service: first commit on main</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">git daemon :9418</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">orders.git, read-only</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">commits via git-commit.sh</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">repo-server</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">ls-remote, fetch</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">kustomize build</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">application-controller</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">diff live vs Git</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">automated: prune, selfHeal</text>
+<rect x="435.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">AppProject orders</text>
+<text x="453.0" y="441.1" font-size="13" fill="#4a5565">one repo, one namespace</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">Deployment and Service only</text>
+<rect x="805.0" y="143.0" width="250.0" height="99.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders Deployment +</text>
+<text x="823.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">Service</text>
+<text x="823.0" y="219.1" font-size="13" fill="#4a5565">2 replicas, then 3 from Git</text>
+<rect x="805.0" y="268.0" width="250.0" height="99.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="296.9" font-size="16" font-weight="bold" fill="#1d2430">kubectl scale</text>
+<text x="823.0" y="318.9" font-size="16" font-weight="bold" fill="#1d2430">--replicas=0</text>
+<text x="823.0" y="344.1" font-size="13" fill="#4a5565">drift: undone by self-heal</text>
+<polyline points="190.0,239.0 190.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,265.0 185.0,255.0 195.0,255.0" fill="#3d4756"/>
+<polyline points="315.0,313.0 375.0,313.0 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="289.0" width="35.8" height="20" fill="white"/>
+<text x="321.0" y="302.2" font-size="12" fill="#4a5565">git://</text>
+<polyline points="560.0,239.0 560.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,265.0 555.0,255.0 565.0,255.0" fill="#3d4756"/>
+<polyline points="560.0,387.0 560.0,361.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,361.0 565.0,371.0 555.0,371.0" fill="#3d4756"/>
+<polyline points="685.0,313.0 745.0,313.0 745.0,192.5 805.0,192.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,192.5 795.0,197.5 795.0,187.5" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="35.6" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">sync</text>
+<polyline points="930.0,268.0 930.0,242.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,242.0 935.0,252.0 925.0,252.0" fill="#3d4756"/>
+<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- The refresh annotation makes Argo CD read Git now instead of at its next 3-minute poll.</text>
+</svg>

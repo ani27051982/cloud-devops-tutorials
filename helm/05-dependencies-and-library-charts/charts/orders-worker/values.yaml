@@ -1,0 +1,17 @@
+# Values for orders-worker. Same contract as orders-api, different component and settings.
+# Author: Animesh Kumar Dubey
+component: worker
+replicaCount: 1
+image:
+  repository: orders
+  tag: dev
+  pullPolicy: IfNotPresent
+env:
+  GREETING: hello from the worker
+  SHUTDOWN_GRACE_SECONDS: 30
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

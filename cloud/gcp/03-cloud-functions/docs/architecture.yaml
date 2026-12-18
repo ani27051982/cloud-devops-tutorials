@@ -1,0 +1,27 @@
+# Diagram spec for cloud/gcp/03-cloud-functions (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders as Cloud Functions (2nd gen)
+subtitle: an HTTP function that accepts and publishes, an event function that processes at least once
+columns:
+  - name: Callers
+    color: gray
+    boxes:
+      - {id: client, title: API client, lines: [POST with Idempotency-Key, IAM-authenticated]}
+      - {id: lb, title: load balancer, lines: [ingress internal-and-gclb]}
+  - name: Functions
+    color: blue
+    boxes:
+      - {id: http, title: create_order, lines: [validate, 202 + Location, publish order.created]}
+      - {id: ev, title: on_order_created, lines: [CloudEvent from Pub/Sub, dedupe by message id]}
+  - name: Messaging
+    color: green
+    boxes:
+      - {id: topic, title: topic order-created, lines: [attribute orderId]}
+      - {id: trig, title: Eventarc trigger, lines: [retry on, 500 means redeliver]}
+arrows:
+  - {from: client, to: lb}
+  - {from: lb, to: http}
+  - {from: http, to: topic}
+  - {from: trig, to: ev}
+notes:
+  - "Malformed events are acknowledged and logged as rejected; only a transient failure returns an error, so retries are spent only where they can succeed."

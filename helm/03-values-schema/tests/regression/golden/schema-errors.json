@@ -1,0 +1,32 @@
+{
+  "latest-tag": [
+    "- at '/image/tag': 'not' failed"
+  ],
+  "memory-units": [
+    "- at '/resources/limits/memory': '64M' does not match pattern '^[0-9]+(Mi|Gi)$'"
+  ],
+  "port-range": [
+    "- at '/service/port': maximum: got 70,000, want 65,535"
+  ],
+  "prod-rules": [
+    "- at '': 'allOf' failed",
+    "  - at '': validation failed",
+    "    - at '/image/tag': minLength: got 0, want 1",
+    "    - at '/replicaCount': minimum: got 2, want 3"
+  ],
+  "replicas-as-string": [
+    "- at '/replicaCount': got string, want integer"
+  ],
+  "typo-replicas": [
+    "- at '': additional properties 'replicas' not allowed"
+  ],
+  "unknown-environment": [
+    "- at '/environment': value must be one of 'dev', 'staging', 'prod'"
+  ],
+  "uppercase-repository": [
+    "- at '/image/repository': 'Orders' does not match pattern '^[a-z0-9]+([._/-][a-z0-9]+)*$'"
+  ],
+  "zero-replicas": [
+    "- at '/replicaCount': minimum: got 0, want 1"
+  ]
+}

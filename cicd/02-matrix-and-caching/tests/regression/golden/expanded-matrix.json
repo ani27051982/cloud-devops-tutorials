@@ -1,0 +1,58 @@
+[
+  {
+    "cache_key": "go-Linux-X64-1.27-<sha256 of go.sum>",
+    "matrix": {
+      "go": "1.27",
+      "os": "ubuntu-24.04",
+      "store": "memory"
+    },
+    "name": "go 1.27 / ubuntu-24.04 / memory"
+  },
+  {
+    "cache_key": "go-Linux-X64-1.27-<sha256 of go.sum>",
+    "matrix": {
+      "go": "1.27",
+      "os": "ubuntu-24.04",
+      "race": true,
+      "store": "postgres"
+    },
+    "name": "go 1.27 / ubuntu-24.04 / postgres"
+  },
+  {
+    "cache_key": "go-Linux-ARM64-1.27-<sha256 of go.sum>",
+    "matrix": {
+      "go": "1.27",
+      "os": "ubuntu-24.04-arm",
+      "store": "memory"
+    },
+    "name": "go 1.27 / ubuntu-24.04-arm / memory"
+  },
+  {
+    "cache_key": "go-Linux-ARM64-1.27-<sha256 of go.sum>",
+    "matrix": {
+      "go": "1.27",
+      "os": "ubuntu-24.04-arm",
+      "store": "postgres"
+    },
+    "name": "go 1.27 / ubuntu-24.04-arm / postgres"
+  },
+  {
+    "cache_key": "go-macOS-ARM64-1.27-<sha256 of go.sum>",
+    "matrix": {
+      "go": "1.27",
+      "os": "macos-15",
+      "store": "memory"
+    },
+    "name": "go 1.27 / macos-15 / memory"
+  },
+  {
+    "cache_key": "go-Linux-X64-stable-<sha256 of go.sum>",
+    "matrix": {
+      "experimental": true,
+      "go": "stable",
+      "os": "ubuntu-24.04",
+      "store": "memory"
+    },
+    "name": "go stable / ubuntu-24.04 / memory"
+  }
+]

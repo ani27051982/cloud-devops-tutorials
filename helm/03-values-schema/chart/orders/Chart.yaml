@@ -1,0 +1,11 @@
+# Chart metadata for the values-schema lesson: the orders chart plus a values.schema.json that rejects bad input.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: orders
+description: The orders service; values.schema.json makes helm lint, template, install and upgrade refuse bad values.
+type: application
+version: 0.3.0
+appVersion: "dev"
+kubeVersion: ">=1.30.0-0"
+maintainers:
+  - name: Animesh Kumar Dubey

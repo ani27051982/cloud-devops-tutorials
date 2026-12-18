@@ -1,0 +1,27 @@
+# Diagram spec for the dependencies-and-library-charts lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A library chart, two app charts and an umbrella
+subtitle: file:// dependencies are packaged leaves first; conditions and tags decide what the release contains
+columns:
+  - name: library
+    color: purple
+    boxes:
+      - {id: common, title: common (type library), lines: ["common.fullname, common.labels", "common.deployment, common.service", "renders nothing on its own"]}
+  - name: application charts
+    color: blue
+    boxes:
+      - {id: api, title: orders-api 0.1.0, lines: ["component api, 2 replicas", "Deployment + Service"]}
+      - {id: worker, title: orders-worker 0.1.0, lines: ["component worker, 1 replica", "Deployment only"]}
+  - name: umbrella
+    color: green
+    boxes:
+      - {id: platform, title: platform 0.1.0, lines: ["orders-api: condition + tags", "orders-worker: condition + tags", "global.environment"]}
+      - {id: release, title: release shop, lines: ["tags.backend=false: nothing", "condition true beats tag false"]}
+arrows:
+  - {from: common, to: api, label: file://}
+  - {from: common, to: worker, label: file://}
+  - {from: api, to: platform, label: file://}
+  - {from: worker, to: platform, label: file://}
+  - {from: platform, to: release, label: helm install}
+notes:
+  - "helm dependency build: orders-api, orders-worker, then platform; the other way round fails to render."

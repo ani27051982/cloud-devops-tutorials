@@ -1,0 +1,28 @@
+# Lesson 11: config-reader may get one named ConfigMap, nothing else.
+# Author: Animesh Kumar Dubey
+#
+# resourceNames limits get, update, patch and delete to the listed objects; it
+# cannot limit list or watch (those return every object), so they are not granted.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: config-reader
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["orders-config"]
+    verbs: ["get"]
+---
+# A ServiceAccount subject without a namespace means "in this RoleBinding's
+# namespace", so the binding works whichever namespace it is applied to.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: config-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: config-reader
+subjects:
+  - kind: ServiceAccount
+    name: config-reader

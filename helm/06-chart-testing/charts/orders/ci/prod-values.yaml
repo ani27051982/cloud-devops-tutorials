@@ -1,0 +1,10 @@
+# Extra values set that ct lint (and ct install) also checks: every ci/*-values.yaml is one more lint run.
+# Author: Animesh Kumar Dubey
+replicaCount: 3
+greeting: hello from prod
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

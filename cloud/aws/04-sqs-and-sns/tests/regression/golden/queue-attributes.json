@@ -1,0 +1,23 @@
+{
+  "audit": {
+    "MessageRetentionPeriod": "1209600",
+    "ReceiveMessageWaitTimeSeconds": "20",
+    "RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:eu-west-1:123456789012:audit-dlq\", \"maxReceiveCount\": 10}",
+    "SqsManagedSseEnabled": "true",
+    "VisibilityTimeout": "12"
+  },
+  "billing": {
+    "MessageRetentionPeriod": "345600",
+    "ReceiveMessageWaitTimeSeconds": "20",
+    "RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:eu-west-1:123456789012:billing-dlq\", \"maxReceiveCount\": 3}",
+    "SqsManagedSseEnabled": "true",
+    "VisibilityTimeout": "30"
+  },
+  "shipping": {
+    "MessageRetentionPeriod": "345600",
+    "ReceiveMessageWaitTimeSeconds": "20",
+    "RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:eu-west-1:123456789012:shipping-dlq\", \"maxReceiveCount\": 5}",
+    "SqsManagedSseEnabled": "true",
+    "VisibilityTimeout": "60"
+  }
+}

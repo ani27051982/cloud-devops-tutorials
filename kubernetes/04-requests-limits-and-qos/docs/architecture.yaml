@@ -1,0 +1,38 @@
+# Diagram spec for lesson 04 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Requests schedule, limits enforce - three QoS classes, CPU throttling and an OOMKill
+subtitle: The same orders container with three resource blocks; /burn load shows CFS throttling, a stress pod shows what a memory limit does.
+columns:
+  - name: Load (in the cluster)
+    color: gray
+    boxes:
+      - {id: load, title: curl loops x4, lines: ["GET /burn?ms=200", 40 s per target]}
+      - {id: hog, title: memory-hog pod, lines: [polinux/stress:1.0.4, allocates 128 MB]}
+  - name: Pods by QoS class
+    color: blue
+    boxes:
+      - {id: g, title: Guaranteed, lines: [cpu 250m = 250m, memory 64Mi = 64Mi]}
+      - {id: b, title: Burstable, lines: [requests cpu 100m, no CPU limit, memory limit 64Mi]}
+      - {id: be, title: BestEffort, lines: [no requests, no limits, evicted first]}
+      - {id: m, title: memory-hog (Guaranteed), lines: [memory limit 64Mi]}
+  - name: Kernel (cgroup v2)
+    color: amber
+    boxes:
+      - {id: cfs, title: cpu.max 25000 100000, lines: [25 ms of CPU per 100 ms, then paused]}
+      - {id: w, title: cpu.weight only, lines: [uses idle CPU freely, share by request]}
+      - {id: oom, title: memory.max 64Mi, lines: [OOM killer, reason OOMKilled]}
+  - name: What the test reads
+    color: green
+    boxes:
+      - {id: met, title: cAdvisor via API proxy, lines: [throttled/periods > 0.2, burstable throttled = 0]}
+      - {id: st, title: pod status, lines: ["qosClass per pod", "terminated.reason OOMKilled"]}
+arrows:
+  - {from: load, to: g, label: /burn}
+  - {from: hog, to: m, label: 128 MB}
+  - {from: g, to: cfs}
+  - {from: b, to: w}
+  - {from: m, to: oom}
+  - {from: cfs, to: met, label: nr_throttled}
+  - {from: oom, to: st, label: OOM event}
+notes:
+  - CPU is compressible (over the limit you wait); memory is not (over the limit you die).

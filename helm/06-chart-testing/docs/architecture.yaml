@@ -1,0 +1,28 @@
+# Diagram spec for the chart-testing lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Three layers of chart tests
+subtitle: unit tests without a cluster, ct lint on every values set, helm test inside the cluster
+columns:
+  - name: no cluster (seconds)
+    color: purple
+    boxes:
+      - {id: ut, title: helm-unittest 1.3.0, lines: ["4 suites, 15 tests", "values in, fields out"]}
+      - {id: ct, title: ct lint v3.13.0, lines: ["Chart.yaml schema (yamale)", "yamllint, helm lint per ci/"]}
+  - name: chart
+    color: gray
+    boxes:
+      - {id: chart, title: charts/orders 0.6.0, lines: ["templates/ + tests/*_test.yaml", "ci/prod-values.yaml"]}
+      - {id: hook, title: templates/tests/, lines: ["Pod, helm.sh/hook: test", "curl ready, greeting, order"]}
+  - name: kind cluster (minutes)
+    color: green
+    boxes:
+      - {id: release, title: helm install --wait, lines: ["2 pods, Service orders"]}
+      - {id: htest, title: helm test --logs, lines: ["Succeeded: test passed", "wrong greeting: Failed, pod kept"]}
+arrows:
+  - {from: ut, to: chart}
+  - {from: ct, to: chart}
+  - {from: chart, to: release}
+  - {from: hook, to: htest, label: runs as}
+  - {from: release, to: htest}
+notes:
+  - "Every template has a unit-test suite (checked), and deleting a test changes a golden file."

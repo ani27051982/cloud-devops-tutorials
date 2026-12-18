@@ -1,0 +1,17 @@
+# Bad caller fixture for the reusable-workflows lesson: a string where the callee wants a number
+# Author: Animesh Kumar Dubey
+# expect: job orders: input coverage-threshold must be a number, got string 'fifty'
+# actionlint: string value cannot be assigned
+name: Bad caller
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: bad-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      working-directory: apps/orders/go
+      coverage-threshold: fifty

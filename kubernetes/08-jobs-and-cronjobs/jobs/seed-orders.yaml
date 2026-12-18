@@ -1,0 +1,52 @@
+# Lesson 08: create 6 orders with an Indexed Job, 3 pods at a time.
+# Author: Animesh Kumar Dubey
+#
+# completionMode Indexed gives every pod JOB_COMPLETION_INDEX (0..5); the Job is
+# complete when each index has succeeded once. curl retries connection errors
+# itself, so a pod that starts before orders is ready does not burn a Job retry.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-orders
+  labels:
+    app.kubernetes.io/name: seed-orders
+spec:
+  completions: 6
+  parallelism: 3
+  completionMode: Indexed
+  backoffLimit: 3                  # at most 3 failed pods in total, then the Job fails
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 600     # the Job and its pods are garbage-collected 10 min after finishing
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: seed-orders
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seed
+          image: curlimages/curl:8.11.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              curl -sf --retry 10 --retry-connrefused --retry-delay 2 \
+                -X POST http://orders/orders -H 'Content-Type: application/json' \
+                -d "{\"item\": \"seed-${JOB_COMPLETION_INDEX}\", \"quantity\": 1}"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

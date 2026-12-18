@@ -1,0 +1,34 @@
+# Diagram spec for cloud/azure/01-managed-identity (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Managed identity for the orders API
+subtitle: no secret in the app; a token from the platform's identity endpoint; data roles scoped to the resource
+columns:
+  - name: Orders API
+    color: gray
+    boxes:
+      - {id: app, title: in Azure, lines: [ManagedIdentityCredential, "AZURE_CLIENT_ID: user-assigned"]}
+      - {id: local, title: laptop and tests, lines: [connection string set, no token at all]}
+  - name: Credential
+    color: purple
+    boxes:
+      - {id: mi, title: identity endpoint, lines: [IDENTITY_ENDPOINT + header, token from Entra ID, cached]}
+      - {id: cs, title: connection string, lines: [Azurite development key, never in Azure]}
+  - name: Authorization
+    color: blue
+    boxes:
+      - {id: roles, title: role assignments, lines: [Blob Data Contributor on exports, Service Bus Data Sender on orders, Key Vault Secrets User on one secret]}
+      - {id: key, title: Shared Key, lines: [account key signs each request]}
+  - name: Resources
+    color: green
+    boxes:
+      - {id: st, title: stordersexports, lines: [Entra auth only, shared keys disabled]}
+      - {id: azurite, title: Azurite, lines: [devstoreaccount1]}
+arrows:
+  - {from: app, to: mi, label: get_token}
+  - {from: mi, to: roles, label: Bearer}
+  - {from: roles, to: st}
+  - {from: local, to: cs}
+  - {from: cs, to: key}
+  - {from: key, to: azurite}
+notes:
+  - roles.py checks that every need is granted at the narrowest scope and that nothing privileged is assigned.

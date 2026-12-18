@@ -1,0 +1,6 @@
+# Lesson 05: an in-cluster load generator that keeps /burn busy until it is deleted.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - load.yaml

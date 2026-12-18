@@ -1,0 +1,11 @@
+# Lesson 01: the orders Deployment and its ClusterIP Service, rendered with kustomize.
+# Author: Animesh Kumar Dubey
+#
+# No namespace here on purpose: `kubectl apply -n <ns> -k k8s` (or the tests' overlay)
+# decides where it goes. No commonLabels either: they would also rewrite the
+# Deployment's selector, which is immutable once the Deployment exists.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml

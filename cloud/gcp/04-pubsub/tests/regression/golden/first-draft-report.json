@@ -1,0 +1,10 @@
+[
+  "PS003 order-created-worker: maxDeliveryAttempts 200 outside 5..100",
+  "PS004 order-created-worker: nothing subscribes to order-created-dlq; dead-lettered messages are dropped",
+  "PS005 order-created-worker: the Pub/Sub service agent needs publisher on order-created-dlq and subscriber on order-created-worker",
+  "PS006 order-created-worker: ack deadline 10 s < 2 x p99 processing (12 s): slow messages are redelivered while still in work",
+  "PS007 order-created-worker: no retry policy; a nacked message comes back immediately",
+  "PS008 order-created-worker: expires after 31 days without subscribers (set expirationPolicy.ttl to \"\")",
+  "PS009 order-created-worker: keeps unacked messages less than a day; a weekend outage loses orders",
+  "PS010 order-created-worker: filter 'attributes.type == \"order.created\"' is not valid filter syntax"
+]

@@ -1,0 +1,32 @@
+# Diagram spec for lesson 06 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Topology spread keeps 2 pods per zone; the PodDisruptionBudget stops a drain from emptying one
+subtitle: Draining the zone-a worker evicts one pod; its replacement cannot go to zone-b (skew 2), so it waits, and the PDB refuses the second eviction.
+columns:
+  - name: Operator
+    color: gray
+    boxes:
+      - {id: drain, title: kubectl drain worker (zone-a), lines: [cordon, then evict pod by pod, retries every 5 s]}
+  - name: Eviction API
+    color: red
+    boxes:
+      - {id: pdb, title: PDB maxUnavailable 1, lines: [healthy 4 -> allowed 1, healthy 3 -> allowed 0, HTTP 429 on the second]}
+  - name: zone-a
+    color: amber
+    boxes:
+      - {id: a1, title: pod 1, lines: [evicted (first)]}
+      - {id: pend, title: its replacement, lines: [Pending, zone-a cordoned, zone-b would be skew 2]}
+      - {id: a2, title: pod 2, lines: [eviction refused (429)]}
+  - name: zone-b
+    color: green
+    boxes:
+      - {id: b1, title: pod 3, lines: [serving]}
+      - {id: b2, title: pod 4, lines: [serving]}
+arrows:
+  - {from: drain, to: pdb, label: evict}
+  - {from: pdb, to: a1}
+  - {from: pdb, to: a2}
+  - {from: a1, to: pend}
+notes:
+  - "Zone constraint: maxSkew 1, DoNotSchedule. Host constraint: maxSkew 1, ScheduleAnyway."
+  - kubectl uncordon lets the replacement land in zone-a again; the test then sees 2 and 2 and disruptionsAllowed 1.

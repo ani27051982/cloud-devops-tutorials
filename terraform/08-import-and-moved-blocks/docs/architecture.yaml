@@ -1,0 +1,26 @@
+# Lesson 08 diagram: import blocks adopt hand-made objects; moved/removed blocks rename addresses. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Import and moved blocks - adopt and refactor without recreating
+subtitle: import adopts objects made outside Terraform; moved renames addresses in state; removed forgets without destroying
+columns:
+  - name: Outside Terraform
+    color: gray
+    boxes:
+      - {id: shard, title: hand-made objects, lines: ["volumes cdt-legacy-data, extras", "shard = 15 from a script"]}
+      - {id: vols, title: one more volume, lines: ["no resource block yet"]}
+  - name: import/
+    color: blue
+    boxes:
+      - {id: imp, title: import blocks, lines: ["docker_volume.legacy", "docker_volume.extra (for_each)", "random_integer.shard (15,1,50)"]}
+      - {id: gen, title: plan -generate-config-out, lines: ["writes the resource block"]}
+  - name: refactor/ (v1 -> v2)
+    color: teal
+    boxes:
+      - {id: v1, title: v1 state, lines: ["random_pet.name", "local_file.config[0], [1]", "local_file.readme, legacy_note"]}
+      - {id: v2, title: v2 + refactor.tf, lines: ["random_pet.service_name", "config[\"blue\"], [\"green\"]", "module.docs.local_file.this", "removed: legacy_note"]}
+arrows:
+  - {from: shard, to: imp, label: 4 to import}
+  - {from: vols, to: gen}
+  - {from: v1, to: v2, label: 4 moved + 1 forget}
+notes:
+  - "Both plans have 0 to add and 0 to destroy; the integration test also checks that volume data and file timestamps are unchanged."

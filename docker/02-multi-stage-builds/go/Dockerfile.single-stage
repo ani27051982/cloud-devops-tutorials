@@ -1,0 +1,12 @@
+# The single-stage build this lesson replaces: it works, and it ships the whole Go toolchain.
+# Author: Animesh Kumar Dubey
+#
+#   docker build -f docker/02-multi-stage-builds/go/Dockerfile.single-stage -t cdt-docker/orders-go:single apps/orders/go
+FROM golang:1.27
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -o /usr/local/bin/orders .
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/orders"]

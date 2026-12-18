@@ -1,0 +1,96 @@
+[
+  {
+    "body": [],
+    "event": "apigw-http-get-orders.json",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "statusCode": 200
+  },
+  {
+    "body": {
+      "createdAt": "<time>",
+      "id": 1,
+      "item": "book",
+      "quantity": 2
+    },
+    "event": "apigw-http-post-order.json",
+    "headers": {
+      "content-type": "application/json",
+      "location": "/orders/1"
+    },
+    "statusCode": 201
+  },
+  {
+    "body": {
+      "createdAt": "<time>",
+      "id": 1,
+      "item": "book",
+      "quantity": 2
+    },
+    "event": "apigw-http-post-order.json",
+    "headers": {
+      "content-type": "application/json",
+      "location": "/orders/1"
+    },
+    "statusCode": 200
+  },
+  {
+    "body": {
+      "createdAt": "<time>",
+      "id": 2,
+      "item": "pen",
+      "quantity": 10
+    },
+    "event": "apigw-http-post-base64.json",
+    "headers": {
+      "content-type": "application/json",
+      "location": "/orders/2"
+    },
+    "statusCode": 201
+  },
+  {
+    "body": {
+      "error": "unknown fields: price"
+    },
+    "event": "apigw-http-post-invalid.json",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "statusCode": 400
+  },
+  {
+    "body": {
+      "createdAt": "<time>",
+      "id": 1,
+      "item": "book",
+      "quantity": 2
+    },
+    "event": "apigw-http-get-order.json",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "statusCode": 200
+  },
+  {
+    "body": [
+      {
+        "createdAt": "<time>",
+        "id": 1,
+        "item": "book",
+        "quantity": 2
+      },
+      {
+        "createdAt": "<time>",
+        "id": 2,
+        "item": "pen",
+        "quantity": 10
+      }
+    ],
+    "event": "apigw-rest-get-orders.json",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "statusCode": 200
+  }
+]

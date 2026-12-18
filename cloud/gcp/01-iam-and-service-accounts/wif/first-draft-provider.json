@@ -1,0 +1,7 @@
+{
+  "_comment": "The first draft of the provider: no attribute condition, no repository attribute. Author: Animesh Kumar Dubey",
+  "name": "projects/123456789012/locations/global/workloadIdentityPools/github/providers/github-actions",
+  "displayName": "GitHub Actions",
+  "oidc": {"issuerUri": "https://token.actions.githubusercontent.com"},
+  "attributeMapping": {"google.subject": "assertion.sub"}
+}

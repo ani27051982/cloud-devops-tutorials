@@ -1,0 +1,11 @@
+# Lesson 11: three ServiceAccounts with least-privilege Roles, and orders running with no API token.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - serviceaccounts.yaml
+  - configmaps.yaml
+  - role-config-reader.yaml
+  - role-deployer.yaml
+  - orders.yaml
+  - config-check-job.yaml

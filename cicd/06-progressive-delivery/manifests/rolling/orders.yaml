@@ -1,0 +1,61 @@
+# Rolling update for the progressive-delivery lesson: a plain Deployment, one extra pod at a time, never fewer than 5 ready.
+# Author: Animesh Kumar Dubey
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-rolling
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: orders-rolling
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: orders-rolling
+    spec:
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GREETING
+              value: v1
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-rolling
+spec:
+  selector:
+    app: orders-rolling
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

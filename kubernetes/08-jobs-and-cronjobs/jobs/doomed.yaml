@@ -1,0 +1,43 @@
+# Lesson 08: a Job that always fails, to show backoffLimit and the retry backoff.
+# Author: Animesh Kumar Dubey
+#
+# backoffLimit 2: the first pod and 2 retries (after about 10 s and 20 s of
+# backoff), then condition Failed with reason BackoffLimitExceeded: 3 pods total.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: doomed
+  labels:
+    app.kubernetes.io/name: doomed
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: doomed
+    spec:
+      restartPolicy: Never         # a new pod per attempt, so every failure stays visible
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: work
+          image: busybox:1.37.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "echo \"attempt on $(hostname): upstream unavailable\"; exit 1"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+            limits:
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

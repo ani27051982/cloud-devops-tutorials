@@ -1,0 +1,20 @@
+{
+  "id": "orders",
+  "partitionKey": {"paths": ["/customerId"], "kind": "Hash", "version": 2},
+  "indexingPolicy": {
+    "indexingMode": "consistent",
+    "automatic": true,
+    "includedPaths": [{"path": "/*"}],
+    "excludedPaths": [{"path": "/lines/*"}, {"path": "/\"_etag\"/?"}],
+    "compositeIndexes": [
+      [{"path": "/status", "order": "ascending"}, {"path": "/createdAt", "order": "descending"}],
+      [{"path": "/customerId", "order": "ascending"}, {"path": "/createdAt", "order": "descending"}]
+    ]
+  },
+  "defaultTtl": -1,
+  "queries": {
+    "a customer's orders, newest first": "SELECT * FROM c WHERE c.customerId = @customer AND c.type = 'order' ORDER BY c.customerId ASC, c.createdAt DESC",
+    "orders in a status, newest first": "SELECT * FROM c WHERE c.status = @status ORDER BY c.status ASC, c.createdAt DESC",
+    "one order": "point read: id + partition key"
+  }
+}

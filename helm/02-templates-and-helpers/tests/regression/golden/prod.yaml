@@ -1,0 +1,164 @@
+---
+# Source: orders/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-orders-config
+  labels:
+    helm.sh/chart: orders-0.2.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/version: "1.4.2"
+    app.kubernetes.io/managed-by: Helm
+data:
+  greeting: "hello from shop in prod"
+  feature.fastCheckout: "true"
+  feature.newPricing: "false"
+
+---
+# Source: orders/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-orders
+  labels:
+    helm.sh/chart: orders-0.2.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/version: "1.4.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: shop
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+---
+# Source: orders/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-orders
+  labels:
+    helm.sh/chart: orders-0.2.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/version: "1.4.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: shop
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: shop
+      annotations:
+        checksum/config: c777c7ea62ce90106c652ba630ab01256486d97711d5387b6a4c8438f99d05e5
+        prometheus.io/scrape: "true"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: "ghcr.io/ani27051982/orders:1.4.2"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_VERSION
+              value: "1.4.2"
+            - name: GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-orders-config
+                  key: greeting
+            - name: DRAIN_DELAY_SECONDS
+              value: "5"
+            - name: SHUTDOWN_GRACE_SECONDS
+              value: "20"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - effect: NoSchedule
+          key: dedicated
+          operator: Equal
+          value: orders
+
+---
+# Source: orders/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop-orders
+  labels:
+    helm.sh/chart: orders-0.2.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/version: "1.4.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "orders.example.com"
+      http:
+        paths:
+          - path: /orders
+            pathType: Prefix
+            backend:
+              service:
+                name: shop-orders
+                port:
+                  name: http
+          - path: /version
+            pathType: Prefix
+            backend:
+              service:
+                name: shop-orders
+                port:
+                  name: http
+    - host: "api.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop-orders
+                port:
+                  name: http

@@ -1,0 +1,5 @@
+# The latest tag: different nodes run different code and rollback does nothing.
+# Author: Animesh Kumar Dubey
+# expect: at '/image/tag': 'not' failed
+image:
+  tag: latest

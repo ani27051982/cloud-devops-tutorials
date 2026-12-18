@@ -1,0 +1,45 @@
+{
+  "deployment": {
+    "templates": [
+      "templates/deployment.yaml"
+    ],
+    "tests": [
+      "renders one Deployment named after the release",
+      "uses appVersion as the default image tag",
+      "uses image.tag when it is set",
+      "takes replicas and greeting from values",
+      "probes the contract's health endpoints",
+      "runs as non-root with a read-only root filesystem and no CPU limit",
+      "never puts the version into the selector"
+    ]
+  },
+  "helm test hook": {
+    "templates": [
+      "templates/tests/test-connection.yaml"
+    ],
+    "tests": [
+      "is a test hook that is kept until the next run (for its logs)",
+      "calls the release's Service and expects the installed greeting",
+      "can be told to expect another greeting",
+      "uses a pinned curl image"
+    ]
+  },
+  "notes": {
+    "templates": [
+      "templates/NOTES.txt"
+    ],
+    "tests": [
+      "explains how to reach and roll back the release"
+    ]
+  },
+  "service": {
+    "templates": [
+      "templates/service.yaml"
+    ],
+    "tests": [
+      "is a ClusterIP Service on port 80 to the named port http",
+      "selects the release's pods only",
+      "follows service.port"
+    ]
+  }
+}

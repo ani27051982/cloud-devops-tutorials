@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="785" viewBox="0 0 1120 785" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="785" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Remote state in S3 with a lock file, read across configurations</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">bootstrap creates the bucket; network and app keep state in it; a second apply waits or fails on the .tflock object</text>
+<rect x="40.0" y="99.0" width="300.0" height="580.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Configurations</text>
+<rect x="410.0" y="99.0" width="300.0" height="580.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">Moto S3 (cdt-tfstate)</text>
+<rect x="780.0" y="99.0" width="300.0" height="580.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Moto EC2</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">bootstrap/</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">local state (chicken and egg)</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">bucket: versioned, AES256,</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">private</text>
+<rect x="65.0" y="284.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">network/</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">VPC + subnet per zone</text>
+<text x="83.0" y="357.1" font-size="13" fill="#4a5565">outputs vpc_id, vpc_cidr,</text>
+<text x="83.0" y="376.1" font-size="13" fill="#4a5565">subnet_ids</text>
+<rect x="65.0" y="425.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="453.9" font-size="16" font-weight="bold" fill="#1d2430">app/ (engineer A)</text>
+<text x="83.0" y="479.1" font-size="13" fill="#4a5565">security group in that VPC</text>
+<text x="83.0" y="498.1" font-size="13" fill="#4a5565">slow step holds the lock 45 s</text>
+<rect x="65.0" y="547.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="575.9" font-size="16" font-weight="bold" fill="#1d2430">app/ (engineer B)</text>
+<text x="83.0" y="601.1" font-size="13" fill="#4a5565">-lock-timeout=0s: refused</text>
+<text x="83.0" y="620.1" font-size="13" fill="#4a5565">-lock-timeout=180s: waits</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">network state</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">key network/terraform.tfstate</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">one object version per write</text>
+<rect x="435.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">app state</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">key app/terraform.tfstate</text>
+<rect x="435.0" y="368.0" width="250.0" height="115.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">app lock file</text>
+<text x="453.0" y="422.1" font-size="13" fill="#4a5565">key + .tflock suffix</text>
+<text x="453.0" y="441.1" font-size="13" fill="#4a5565">PutObject If-None-Match: *</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">exists only while A applies</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">aws_vpc + aws_subnet</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">10.40.0.0/16</text>
+<rect x="805.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">aws_security_group</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">8080 from the VPC CIDR</text>
+<polyline points="315.0,341.5 375.0,341.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="317.5" width="38.4" height="20" fill="white"/>
+<text x="321.0" y="330.7" font-size="12" fill="#4a5565">state</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="65.4" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">describes</text>
+<polyline points="315.0,473.0 375.0,473.0 375.0,425.5 435.0,425.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,425.5 425.0,430.5 425.0,420.5" fill="#3d4756"/>
+<rect x="317.0" y="449.0" width="52.6" height="20" fill="white"/>
+<text x="321.0" y="462.2" font-size="12" fill="#4a5565">acquire</text>
+<polyline points="315.0,595.0 375.0,595.0 375.0,425.5 435.0,425.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,425.5 425.0,430.5 425.0,420.5" fill="#3d4756"/>
+<rect x="317.0" y="571.0" width="64.7" height="20" fill="white"/>
+<text x="321.0" y="584.2" font-size="12" fill="#4a5565">412: held</text>
+<polyline points="685.0,303.5 745.0,303.5 745.0,284.5 805.0,284.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,284.5 795.0,289.5 795.0,279.5" fill="#3d4756"/>
+<rect x="687.0" y="279.5" width="65.4" height="20" fill="white"/>
+<text x="691.0" y="292.7" font-size="12" fill="#4a5565">describes</text>
+<text x="40.0" y="717.0" font-size="15" fill="#4a5565">- app reads network's outputs with data.terraform_remote_state (read access to the whole network state object).</text>
+<text x="40.0" y="740.0" font-size="15" fill="#4a5565">- The lock is an S3 conditional write: a second PutObject with If-None-Match fails with 412 PreconditionFailed.</text>
+</svg>

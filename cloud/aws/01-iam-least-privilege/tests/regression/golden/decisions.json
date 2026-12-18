@@ -1,0 +1,157 @@
+[
+  {
+    "action": "dynamodb:Query",
+    "allowed": true,
+    "by": [
+      "orders-service/OrdersTableOwnTenant"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "query own tenant"
+  },
+  {
+    "action": "dynamodb:Query",
+    "allowed": true,
+    "by": [
+      "orders-service/OrdersTableOwnTenant"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "query own tenant via GSI"
+  },
+  {
+    "action": "dynamodb:Query",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "query another tenant"
+  },
+  {
+    "action": "dynamodb:Scan",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "scan the whole table"
+  },
+  {
+    "action": "dynamodb:GetItem",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "get item without a key (Null guard)"
+  },
+  {
+    "action": "dynamodb:DeleteTable",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "delete the table"
+  },
+  {
+    "action": "s3:PutObject",
+    "allowed": true,
+    "by": [
+      "orders-service/ExportsWriteEncrypted"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "upload export with KMS"
+  },
+  {
+    "action": "s3:PutObject",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "upload export with SSE-S3"
+  },
+  {
+    "action": "s3:PutObject",
+    "allowed": false,
+    "by": [
+      "guardrails/DenyUnencryptedUploads"
+    ],
+    "reason": "explicit deny",
+    "scenario": "upload export unencrypted"
+  },
+  {
+    "action": "s3:PutObject",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "upload outside exports/"
+  },
+  {
+    "action": "s3:GetObject",
+    "allowed": true,
+    "by": [
+      "orders-service/ExportsRead"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "read an export"
+  },
+  {
+    "action": "s3:GetObject",
+    "allowed": false,
+    "by": [
+      "guardrails/DenyPlainHttp"
+    ],
+    "reason": "explicit deny",
+    "scenario": "read an export over plain http"
+  },
+  {
+    "action": "s3:GetObject",
+    "allowed": false,
+    "by": [
+      "guardrails/DenyOutsideEuRegions"
+    ],
+    "reason": "explicit deny",
+    "scenario": "read an export from us-east-1"
+  },
+  {
+    "action": "sns:Publish",
+    "allowed": true,
+    "by": [
+      "orders-service/PublishOrderEvents"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "publish an order event"
+  },
+  {
+    "action": "sns:Publish",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "publish to another topic"
+  },
+  {
+    "action": "ssm:GetParameter",
+    "allowed": true,
+    "by": [
+      "orders-service/ReadOwnConfig"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "read own parameter"
+  },
+  {
+    "action": "ssm:GetParameter",
+    "allowed": false,
+    "by": [],
+    "reason": "implicit deny: no identity policy allows it",
+    "scenario": "read another service's parameter"
+  },
+  {
+    "action": "sts:GetCallerIdentity",
+    "allowed": true,
+    "by": [
+      "orders-service/WhoAmI"
+    ],
+    "reason": "allowed by identity policy",
+    "scenario": "who am I"
+  },
+  {
+    "action": "iam:CreateUser",
+    "allowed": false,
+    "by": [
+      "permissions-boundary/NeverIdentityAdmin"
+    ],
+    "reason": "explicit deny",
+    "scenario": "create an IAM user"
+  }
+]

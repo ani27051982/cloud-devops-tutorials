@@ -1,0 +1,33 @@
+# Diagram spec for cloud/aws/04-sqs-and-sns (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Fan-out with SNS and SQS, dead-letter queues and an idempotent consumer
+subtitle: one publish, three queues; filters at the subscription; retries with backoff; poison to the DLQ
+columns:
+  - name: Producer
+    color: gray
+    boxes:
+      - {id: orders, title: orders service, lines: [publish order events, attributes type/channel/quantity]}
+  - name: SNS
+    color: purple
+    boxes:
+      - {id: topic, title: orders-events, lines: [filter policies per subscription]}
+  - name: SQS queues
+    color: blue
+    boxes:
+      - {id: billing, title: billing, lines: [all events, visibility 30 s, maxReceiveCount 3]}
+      - {id: shipping, title: shipping, lines: [created, quantity > 0, not test, maxReceiveCount 5]}
+      - {id: audit, title: audit, lines: [all events, SNS envelope kept]}
+  - name: Consumers
+    color: green
+    boxes:
+      - {id: consumer, title: idempotent consumer, lines: [claim eventId, handle, mark done, delete]}
+      - {id: dlq, title: "<queue>-dlq", lines: [14 days retention, redrive back by hand]}
+arrows:
+  - {from: orders, to: topic, label: Publish}
+  - {from: topic, to: billing}
+  - {from: topic, to: shipping}
+  - {from: topic, to: audit}
+  - {from: billing, to: consumer, label: long poll 20 s}
+  - {from: billing, to: dlq, label: after 3 receives}
+notes:
+  - Backoff on failure - 5 s, 10 s, 20 s via ChangeMessageVisibility, then the redrive policy moves it.

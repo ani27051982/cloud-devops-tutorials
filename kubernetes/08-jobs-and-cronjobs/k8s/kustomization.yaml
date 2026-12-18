@@ -1,0 +1,7 @@
+# Lesson 08: orders (the thing the jobs talk to) and a daily CronJob that reports on it.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - orders.yaml
+  - cronjob-digest.yaml

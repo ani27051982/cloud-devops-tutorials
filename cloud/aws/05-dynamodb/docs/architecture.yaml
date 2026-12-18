@@ -1,0 +1,31 @@
+# Diagram spec for cloud/aws/05-dynamodb (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Single-table design for orders
+subtitle: one table, two GSIs (one sparse), transactions for multi-item writes, versions for concurrency
+columns:
+  - name: Access patterns
+    color: gray
+    boxes:
+      - {id: ap1, title: customer and orders, lines: [newest first, paginated]}
+      - {id: ap2, title: one order and lines, lines: [one Query]}
+      - {id: ap3, title: orders by status, lines: [oldest first, since a time]}
+      - {id: ap4, title: flagged orders, lines: [a few out of millions]}
+  - name: Table orders
+    color: blue
+    boxes:
+      - {id: cust, title: "PK CUSTOMER#c", lines: ["SK #PROFILE", "SK ORDER#time#id"]}
+      - {id: ord, title: "PK ORDER#id", lines: ["SK #META (version)", "SK LINE#001..."]}
+  - name: Indexes
+    color: green
+    boxes:
+      - {id: gsi1, title: GSI1 by status, lines: ["STATUS#s / time#id", INCLUDE 5 attributes]}
+      - {id: gsi2, title: GSI2 sparse, lines: [only items with GSI2PK, KEYS_ONLY]}
+arrows:
+  - {from: ap1, to: cust, label: Query}
+  - {from: ap2, to: ord, label: Query}
+  - {from: ap3, to: gsi1, label: Query}
+  - {from: ap4, to: gsi2, label: Query}
+  - {from: ord, to: gsi1}
+  - {from: ord, to: gsi2}
+notes:
+  - place_order is one TransactWriteItems (header, lines, summary, orderCount); update_status checks version.

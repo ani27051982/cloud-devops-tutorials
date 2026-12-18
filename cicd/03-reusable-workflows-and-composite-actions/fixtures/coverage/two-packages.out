@@ -1,0 +1,6 @@
+mode: atomic
+example.com/shop/orders/store.go:10.2,12.3 4 3
+example.com/shop/orders/store.go:14.2,15.10 2 0
+example.com/shop/orders/store.go:14.2,15.10 2 1
+example.com/shop/orders/app.go:20.1,25.2 3 0
+example.com/shop/pricing/tax.go:5.1,9.2 1 7

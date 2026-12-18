@@ -1,0 +1,33 @@
+# Diagram spec for lesson 01 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A Deployment, its ReplicaSets and a ClusterIP Service, joined only by labels
+subtitle: The Deployment owns one ReplicaSet per pod template; the Service sends traffic to every ready pod whose labels match its selector.
+columns:
+  - name: Client
+    color: gray
+    boxes:
+      - {id: client, title: kubectl port-forward, lines: [svc/orders 8080:80, "or any pod: orders.<ns>.svc"]}
+  - name: Service
+    color: blue
+    boxes:
+      - {id: svc, title: Service orders, lines: [ClusterIP, port 80 to targetPort http, "selector: name=orders, component=api"]}
+      - {id: eps, title: EndpointSlice, lines: [one entry per ready pod, 2 then 3 after scaling]}
+  - name: Pods
+    color: teal
+    boxes:
+      - {id: pods, title: orders pods, lines: ["labels: name, component, version", "readiness: /healthz/ready", orders:dev on port 8080]}
+  - name: Workload
+    color: green
+    boxes:
+      - {id: dep, title: Deployment orders, lines: [replicas 2, maxSurge 1, maxUnavailable 0, revisionHistoryLimit 5]}
+      - {id: rs1, title: ReplicaSet (1.0.0), lines: [revision 1, back as revision 3 on undo]}
+      - {id: rs2, title: ReplicaSet (1.1.0), lines: [revision 2, scaled to 0 on undo]}
+arrows:
+  - {from: client, to: svc, label: GET /version}
+  - {from: svc, to: eps}
+  - {from: dep, to: rs1, label: owns}
+  - {from: eps, to: pods, label: ready + label}
+  - {from: rs1, to: pods, label: creates}
+notes:
+  - Labels in the selector never change; the version label is informational only.
+  - kubectl apply resets replicas to the file's value; kubectl scale is not durable.

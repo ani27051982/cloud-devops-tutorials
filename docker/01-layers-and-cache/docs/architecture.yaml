@@ -1,0 +1,30 @@
+# Diagram spec for the layers-and-cache lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Order the layers by how often they change
+subtitle: a one-line code change rebuilds from the first layer whose input changed (fast 0.3 s, slow 7.0 s)
+columns:
+  - name: build context
+    color: gray
+    boxes:
+      - {id: req, title: requirements.txt, lines: ["changes a few times a month"]}
+      - {id: code, title: orders/*.py, lines: ["changes on every commit"]}
+      - {id: ignored, title: .dockerignore, lines: ["tests, caches, README", "never reach the daemon"]}
+  - name: Dockerfile.slow
+    color: red
+    boxes:
+      - {id: s_copy, title: COPY . ., lines: ["checksum of every file"]}
+      - {id: s_pip, title: RUN pip install, lines: ["re-runs on any change", "about 7 s each time"]}
+  - name: Dockerfile.fast
+    color: green
+    boxes:
+      - {id: f_req, title: COPY requirements.txt, lines: ["only this file's checksum"]}
+      - {id: f_pip, title: RUN pip install, lines: ["CACHED after a code change"]}
+      - {id: f_code, title: COPY orders/, lines: ["the only step that re-runs"]}
+arrows:
+  - {from: code, to: s_copy, label: busts}
+  - {from: s_copy, to: s_pip, label: busts}
+  - {from: req, to: f_req, label: key}
+  - {from: f_req, to: f_pip, label: cached}
+  - {from: code, to: f_code, label: busts}
+notes:
+  - "A late ARG VERSION only busts the steps after it; an early one busts the whole build."

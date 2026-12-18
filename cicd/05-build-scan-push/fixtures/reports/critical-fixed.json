@@ -1,0 +1,39 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "orders.tar",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "orders.tar (debian 12.12)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-0000-1002",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.36-9",
+          "Severity": "HIGH",
+          "Title": "fixture finding CVE-0000-1002",
+          "FixedVersion": "2.36-10",
+          "Status": "fixed"
+        }
+      ]
+    },
+    {
+      "Target": "orders",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-0000-1001",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.4",
+          "Severity": "CRITICAL",
+          "Title": "fixture finding CVE-0000-1001",
+          "FixedVersion": "1.27.5",
+          "Status": "fixed"
+        }
+      ]
+    }
+  ]
+}

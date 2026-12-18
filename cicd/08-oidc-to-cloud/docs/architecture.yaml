@@ -1,0 +1,32 @@
+# Diagram spec for the OIDC-to-cloud lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: "OIDC to cloud: short-lived credentials, no stored keys"
+subtitle: the deploy job asks GitHub for a signed token; each cloud checks its claims before issuing credentials
+columns:
+  - name: GitHub Actions
+    color: blue
+    boxes:
+      - {id: job, title: job deploy, lines: ["environment: production", "permissions: id-token write"]}
+      - {id: tok, title: OIDC token (JWT), lines: ["iss: GitHub issuer", "sub: repo + environment", "aud: set per cloud"]}
+  - name: trust settings
+    color: amber
+    boxes:
+      - {id: aws, title: AWS role trust policy, lines: ["StringEquals aud, sub"]}
+      - {id: az, title: Azure federated credential, lines: ["subject equals sub", "one fixed audience"]}
+      - {id: gcp, title: GCP pool provider, lines: ["attributeCondition (CEL)", "IAM binding on the SA"]}
+  - name: short-lived credentials
+    color: green
+    boxes:
+      - {id: sts, title: STS session, lines: ["about one hour"]}
+      - {id: entra, title: Entra ID access token}
+      - {id: gsa, title: service account token}
+arrows:
+  - {from: job, to: tok, label: request}
+  - {from: tok, to: aws}
+  - {from: tok, to: az}
+  - {from: tok, to: gcp}
+  - {from: aws, to: sts, label: allow}
+  - {from: az, to: entra, label: allow}
+  - {from: gcp, to: gsa, label: allow}
+notes:
+  - "Tests: oidc_policy.py models each cloud's matching rules; good settings admit only the production deploy token."

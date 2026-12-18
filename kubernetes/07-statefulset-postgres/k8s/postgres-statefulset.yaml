@@ -1,0 +1,97 @@
+# Lesson 07: one PostgreSQL 17 pod with a stable name (postgres-0) and its own 1Gi volume.
+# Author: Animesh Kumar Dubey
+#
+# volumeClaimTemplates create PVC data-postgres-0 once; when the pod is deleted,
+# the StatefulSet controller re-creates postgres-0 and mounts the same claim, so
+# the data survives. kind's default StorageClass "standard" (local-path) stores
+# it on the node's disk.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain        # deleting the StatefulSet keeps the data
+    whenScaled: Retain         # so does scaling to 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30        # time for a clean checkpoint on SIGTERM
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70                          # the postgres user of the alpine image
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:17.12-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: postgres-credentials
+          env:
+            - name: PGDATA                     # a sub-directory: the volume root may hold lost+found
+              value: /var/lib/postgresql/data/pgdata
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-U", "orders", "-d", "orders", "-h", "127.0.0.1"]
+            periodSeconds: 2
+            failureThreshold: 60               # first start runs initdb
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "orders", "-d", "orders", "-h", "127.0.0.1"]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "orders", "-d", "orders", "-h", "127.0.0.1"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 1Gi

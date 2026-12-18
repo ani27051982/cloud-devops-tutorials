@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="624" viewBox="0 0 1120 624" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="624" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">IAM for the orders project on Google Cloud</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">deny policies first, then inherited allow bindings with conditions; GitHub deploys with no key</text>
+<rect x="40.0" y="99.0" width="300.0" height="442.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Who</text>
+<rect x="410.0" y="99.0" width="300.0" height="442.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Exchange and decide</text>
+<rect x="780.0" y="99.0" width="300.0" height="442.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Resources</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">GitHub Actions job</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">OIDC token of acme/orders</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">ref refs/heads/main</text>
+<rect x="65.0" y="265.0" width="250.0" height="118.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">attached service</text>
+<text x="83.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">accounts</text>
+<text x="83.0" y="341.1" font-size="13" fill="#4a5565">orders-api on Cloud Run</text>
+<text x="83.0" y="360.1" font-size="13" fill="#4a5565">orders-worker on a job</text>
+<rect x="65.0" y="409.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="437.9" font-size="16" font-weight="bold" fill="#1d2430">groups</text>
+<text x="83.0" y="463.1" font-size="13" fill="#4a5565">orders-oncall</text>
+<text x="83.0" y="482.1" font-size="13" fill="#4a5565">finance-analysts</text>
+<rect x="435.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">STS + provider</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">attributeCondition on owner and</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">ref</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">maps attribute.repository</text>
+<rect x="435.0" y="284.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">deny policy</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">no export deletes</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">no service account keys</text>
+<rect x="435.0" y="406.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">allow bindings</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">project, bucket, service account</text>
+<text x="453.0" y="479.1" font-size="13" fill="#4a5565">conditions on name and time</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-deployer</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">workloadIdentityUser for one</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">repo</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">actAs orders-api</text>
+<rect x="805.0" y="284.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">topics order-*</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">publisher with a condition</text>
+<rect x="805.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">orders-exports bucket</text>
+<text x="823.0" y="441.1" font-size="13" fill="#4a5565">creator for the worker</text>
+<text x="823.0" y="460.1" font-size="13" fill="#4a5565">finance/ prefix for analysts</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="315.0,324.0 375.0,324.0 375.0,332.0 435.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,332.0 425.0,337.0 425.0,327.0" fill="#3d4756"/>
+<polyline points="315.0,457.0 375.0,457.0 375.0,454.0 435.0,454.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,454.0 425.0,459.0 425.0,449.0" fill="#3d4756"/>
+<polyline points="685.0,454.0 745.0,454.0 745.0,435.0 805.0,435.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,435.0 795.0,440.0 795.0,430.0" fill="#3d4756"/>
+<text x="40.0" y="579.0" font-size="15" fill="#4a5565">- A deny rule wins over any allow; a condition that cannot be evaluated never grants and still denies.</text>
+</svg>

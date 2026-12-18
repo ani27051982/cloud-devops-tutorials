@@ -1,0 +1,6 @@
+# Lesson 12: the OrderService CustomResourceDefinition (cluster-scoped, install once).
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - orderservices.yaml

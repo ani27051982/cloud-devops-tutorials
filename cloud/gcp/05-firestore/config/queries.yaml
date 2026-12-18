@@ -1,0 +1,31 @@
+# Every query the orders service runs, in a form the index checker reads.
+# Author: Animesh Kumar Dubey
+# where: [field, op, value-kind]; orderBy: [field, ASCENDING|DESCENDING]
+queries:
+  - name: one order
+    collection: orders
+    get: true
+  - name: "a customer's orders, newest first"
+    collection: orders
+    where: [[customerId, "==", string]]
+    orderBy: [[createdAt, DESCENDING]]
+  - name: orders in a status, newest first
+    collection: orders
+    where: [[status, "==", string]]
+    orderBy: [[createdAt, DESCENDING]]
+  - name: "a customer's paid orders, largest first"
+    collection: orders
+    where: [[customerId, "==", string], [status, "==", string]]
+    orderBy: [[totalCents, DESCENDING]]
+  - name: "a customer's orders in a status"
+    collection: orders
+    where: [[customerId, "==", string], [status, "==", string]]
+  - name: orders since a time
+    collection: orders
+    where: [[createdAt, ">=", timestamp]]
+    orderBy: [[createdAt, ASCENDING]]
+  - name: unpublished outbox events, oldest first
+    collection: outbox
+    scope: COLLECTION_GROUP
+    where: [[published, "==", bool]]
+    orderBy: [[createdAt, ASCENDING]]

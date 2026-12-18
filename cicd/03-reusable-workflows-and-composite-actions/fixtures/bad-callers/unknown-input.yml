@@ -1,0 +1,17 @@
+# Bad caller fixture for the reusable-workflows lesson: an input the callee does not declare
+# Author: Animesh Kumar Dubey
+# expect: job orders: input threshold is not declared by the callee
+# actionlint: input "threshold" is not defined
+name: Bad caller
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: bad-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      working-directory: apps/orders/go
+      threshold: 50

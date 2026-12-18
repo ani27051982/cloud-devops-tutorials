@@ -1,0 +1,16 @@
+# Chart metadata for the chart-testing lesson: the orders chart with unit tests, a helm test hook and ct lint.
+# Author: Animesh Kumar Dubey
+#
+# apiVersion v2 is the Helm 3+ chart format (dependencies live here, not in requirements.yaml).
+# version is the chart's own SemVer; appVersion is the image tag the chart deploys by default.
+apiVersion: v2
+name: orders
+description: The orders service (Go) from the shared orders:dev image, with probes, limits and a Service.
+type: application
+version: 0.6.0
+appVersion: "dev"
+keywords:
+  - orders
+  - tutorial
+maintainers:
+  - name: Animesh Kumar Dubey

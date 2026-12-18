@@ -1,0 +1,9 @@
+# Lesson 10: orders behind a default-deny namespace with two explicit allow rules.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - orders.yaml
+  - default-deny.yaml
+  - allow-dns.yaml
+  - allow-orders-clients.yaml

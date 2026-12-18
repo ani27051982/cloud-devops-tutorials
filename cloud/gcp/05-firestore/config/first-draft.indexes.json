@@ -1,0 +1,14 @@
+{
+  "_comment": "The first draft of the index file, kept to show what the checks catch. Author: Animesh Kumar Dubey",
+  "indexes": [
+    {"collectionGroup": "orders", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "customerId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "ASCENDING"}]},
+    {"collectionGroup": "orders", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "totalCents", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "ASCENDING"}]},
+    {"collectionGroup": "outbox", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "published", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "ASCENDING"}]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup": "orders", "fieldPath": "status", "indexes": []}
+  ]
+}

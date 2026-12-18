@@ -1,0 +1,9 @@
+[
+  "RA001 id-orders-api (first draft) needs blob:write on stordersexports/exports: no assignment grants it",
+  "RA001 id-orders-api (first draft) needs servicebus:send on sb-orders/orders: no assignment grants it",
+  "RA002 Contributor for an application identity at resource group scope",
+  "RA004 Azure Service Bus Data Receiver grants servicebus:receive, which nothing needs",
+  "RA006 Azure Service Bus Data Receiver: set principalType (ServicePrincipal for a managed identity)",
+  "RA003 Key Vault Secrets User at subscription scope: scope data roles to the resource (/subscriptions/00000000-0000-0000-0000-000000000000)",
+  "RA005 Storage Blob Data Reader: a condition needs conditionVersion 2.0"
+]

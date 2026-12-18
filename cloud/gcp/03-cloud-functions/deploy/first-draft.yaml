@@ -1,0 +1,20 @@
+# The first draft of the HTTP function's settings, kept to show what the checks catch.
+# Author: Animesh Kumar Dubey
+name: create-order
+gen2: false
+region: europe-west1
+runtime: python39
+source: function
+entryPoint: create_order
+trigger: {http: true}
+ingress: all
+allowUnauthenticated: true
+timeoutSeconds: 540
+memory: 256Mi
+cpu: 0.167
+concurrency: 80
+minInstances: 0
+envVars:
+  ORDERS_TOPIC: order-created
+  INVENTORY_TOKEN: example-token-in-plain-text
+secrets: {}

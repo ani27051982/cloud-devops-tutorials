@@ -1,0 +1,6 @@
+# Only the app goes into the image. Author: Animesh Kumar Dubey
+tests
+docs
+Makefile
+README.md
+**/__pycache__

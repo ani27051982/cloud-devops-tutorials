@@ -1,0 +1,40 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyPlainHttp",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": ["arn:aws:s3:::${bucket}", "arn:aws:s3:::${bucket}/*"],
+      "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+    },
+    {
+      "Sid": "DenyOldTls",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": ["arn:aws:s3:::${bucket}", "arn:aws:s3:::${bucket}/*"],
+      "Condition": {"NumericLessThan": {"s3:TlsVersion": "1.2"}}
+    },
+    {
+      "Sid": "DenyOtherKmsKeys",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::${bucket}/*",
+      "Condition": {
+        "StringNotEquals": {"s3:x-amz-server-side-encryption-aws-kms-key-id": "${kms_key_arn}"},
+        "Null": {"s3:x-amz-server-side-encryption-aws-kms-key-id": "false"}
+      }
+    },
+    {
+      "Sid": "DenyPresignedUrlsOlderThan10Minutes",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::${bucket}/*",
+      "Condition": {"NumericGreaterThan": {"s3:signatureAge": "600000"}}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "dispatch": {
+    "build": "skipped",
+    "lint": "success",
+    "meta": "success",
+    "summary": "success",
+    "test": "success"
+  },
+  "pull-request": {
+    "build": "skipped",
+    "lint": "success",
+    "meta": "success",
+    "summary": "success",
+    "test": "success"
+  },
+  "push-main": {
+    "build": "success",
+    "lint": "success",
+    "meta": "success",
+    "summary": "success",
+    "test": "success"
+  },
+  "push-tag": {
+    "build": "success",
+    "lint": "success",
+    "meta": "success",
+    "summary": "success",
+    "test": "success"
+  }
+}

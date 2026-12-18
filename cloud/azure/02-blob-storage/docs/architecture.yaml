@@ -1,0 +1,33 @@
+# Diagram spec for cloud/azure/02-blob-storage (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Order exports in Blob Storage
+subtitle: private container, short SAS for one blob, etags and leases for writers, lifecycle tiers by age
+columns:
+  - name: Clients
+    color: gray
+    boxes:
+      - {id: job, title: export job, lines: [writes exports/day.csv, etag or lease]}
+      - {id: partner, title: partner download, lines: [read SAS, one blob, 15 min]}
+      - {id: upload, title: client upload, lines: [create SAS, uploads/ only]}
+  - name: Container orders (private)
+    color: blue
+    boxes:
+      - {id: exports, title: "exports/", lines: [metadata day and rows, snapshots before overwrite]}
+      - {id: sas, title: SAS check, lines: ["sr=b, sp=r, spr=https", st and se, signature]}
+      - {id: uploads, title: "uploads/", lines: [deleted after 7 days]}
+  - name: Lifecycle (by age)
+    color: green
+    boxes:
+      - {id: hot, title: "Hot: 0-30 days", lines: ["$0.0230 per GB-month"]}
+      - {id: cool, title: "Cool: 31-90, Cold: 91-180", lines: ["$0.0125 and $0.0045"]}
+      - {id: archive, title: "Archive: 181 days to 7 years", lines: ["$0.0012, offline: rehydrate first"]}
+arrows:
+  - {from: job, to: exports, label: PUT}
+  - {from: partner, to: sas, label: GET}
+  - {from: sas, to: exports}
+  - {from: upload, to: uploads, label: "PUT with SAS"}
+  - {from: exports, to: hot}
+  - {from: hot, to: cool}
+  - {from: cool, to: archive}
+notes:
+  - "One year of 50 GB daily exports: $419.75 a month all Hot, $104.67 with the lifecycle policy (model in tiers.py)."

@@ -1,0 +1,18 @@
+# Lesson 09: ingress-nginx controller v1.15.1 for kind (pinned release manifest), pinned to the control plane.
+# Author: Animesh Kumar Dubey
+#
+# The kind provider manifest runs the controller with hostPort 80/443. Only the
+# control-plane node has those ports mapped to the host (8080/8443, see
+# tools/kind/cluster.yaml) and the label ingress-ready=true, so the patch adds that
+# nodeSelector; recent manifests no longer carry it.
+# Install: kustomize build addons/ingress-nginx | kubectl apply -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
+patches:
+  - path: on-ingress-ready-node.yaml
+    target:
+      kind: Deployment
+      name: ingress-nginx-controller
+      namespace: ingress-nginx

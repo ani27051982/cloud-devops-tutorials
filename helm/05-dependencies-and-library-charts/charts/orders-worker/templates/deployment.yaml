@@ -1,0 +1,2 @@
+{{/* The whole Deployment is the library's common.deployment. Author: Animesh Kumar Dubey */}}
+{{ include "common.deployment" . }}

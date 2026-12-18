@@ -1,0 +1,10 @@
+# Lesson 12: two orders pods with a greeting, declared as one OrderService.
+# Author: Animesh Kumar Dubey
+apiVersion: cdt.example.com/v1alpha1
+kind: OrderService
+metadata:
+  name: orders
+spec:
+  replicas: 2
+  image: orders:dev
+  greeting: hello from the operator

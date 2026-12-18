@@ -1,0 +1,144 @@
+# The CI/CD section: lint every example workflow, test the scripts they call, and run the Docker and kind lessons.
+# Author: Animesh Kumar Dubey
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cicd/**"
+      - ".github/workflows/cicd.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  pull_request:
+    paths:
+      - "cicd/**"
+      - ".github/workflows/cicd.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ACTIONLINT_VERSION: "1.7.10"
+  KUBECONFORM_VERSION: v0.7.0
+  KUSTOMIZE_VERSION: v5.8.3
+
+jobs:
+  checks:
+    name: Unit and regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Install actionlint, kubeconform and kustomize
+        run: |
+          bin="$HOME/.local/bin"
+          mkdir -p "$bin"
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$bin" actionlint
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C "$bin" kubeconform
+          curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$bin" kustomize
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/actionlint" -version
+          "$bin/kubeconform" -v
+          "$bin/kustomize" version
+          shellcheck --version
+      - name: Unit and regression tests
+        env:
+          CI: "true"
+        run: python -m pytest -m "unit or regression" cicd
+
+  integration-docker:
+    name: Integration (Go and Docker)
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/orders/go/go.mod
+          cache-dependency-path: apps/orders/go/go.sum
+      - name: Build orders:dev
+        run: docker build -t orders:dev apps/orders/go
+      - name: Pull the pinned images the tests use
+        run: |
+          for image in postgres:17.12 golang:1.27.5-bookworm registry:3.1.4 aquasec/trivy:0.77.0 anchore/syft:v1.58.0; do
+            docker pull -q "$image"
+          done
+      - name: Integration tests (lessons 01 to 05)
+        env:
+          CI: "true"
+        run: |
+          python -m pytest -m integration \
+            cicd/01-actions-anatomy cicd/02-matrix-and-caching \
+            cicd/03-reusable-workflows-and-composite-actions \
+            cicd/04-service-containers cicd/05-build-scan-push
+      - name: Containers on failure
+        if: failure()
+        run: docker ps -a
+
+  integration-kind:
+    name: Integration on kind (Argo Rollouts, Argo CD)
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - uses: helm/kind-action@v1
+        with:
+          version: v0.33.0
+          config: tools/kind/cluster.yaml
+          cluster_name: cdt
+      - name: Build orders:dev and load it into kind
+        run: |
+          docker build -t orders:dev apps/orders/go
+          kind load docker-image orders:dev --name cdt
+      - name: Preload the Git server image (lesson 07)
+        run: |
+          docker pull -q golang:1.27.5-bookworm
+          kind load docker-image golang:1.27.5-bookworm --name cdt
+      - name: Integration tests (lessons 06 and 07)
+        env:
+          CI: "true"
+          KIND_CLUSTER: cdt
+        run: python -m pytest -m integration cicd/06-progressive-delivery cicd/07-gitops-argocd
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl get rollouts.argoproj.io,applications.argoproj.io -A -o wide || true
+          kubectl get all -A -o wide
+          kubectl get events -A --sort-by=.lastTimestamp | tail -n 80

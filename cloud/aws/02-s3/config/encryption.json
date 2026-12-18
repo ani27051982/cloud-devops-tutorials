@@ -1,0 +1,8 @@
+{
+  "Rules": [
+    {
+      "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": "alias/orders-exports"},
+      "BucketKeyEnabled": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  "FX002 a customer's orders, newest first: needs a composite index on orders (customerId, createdAt DESCENDING)",
+  "FX001 orders in a status, newest first: uses status, which is exempt from indexing",
+  "FX002 orders in a status, newest first: needs a composite index on orders (status, createdAt DESCENDING)",
+  "FX001 a customer's paid orders, largest first: uses status, which is exempt from indexing",
+  "FX002 a customer's paid orders, largest first: needs a composite index on orders (customerId, status, totalCents DESCENDING)",
+  "FX001 a customer's orders in a status: uses status, which is exempt from indexing",
+  "FX002 unpublished outbox events, oldest first: needs a composite index on outbox (published, createdAt ASCENDING)",
+  "FX003 index orders (customerId ASCENDING, createdAt ASCENDING) serves no query: it only costs writes",
+  "FX003 index orders (totalCents ASCENDING, createdAt ASCENDING) serves no query: it only costs writes",
+  "FX003 index outbox (published ASCENDING, createdAt ASCENDING) serves no query: it only costs writes"
+]

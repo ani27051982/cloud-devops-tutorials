@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="663" viewBox="0 0 1490 663" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="663" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">A Deployment, its ReplicaSets and a ClusterIP Service, joined only by labels</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">The Deployment owns one ReplicaSet per pod template; the Service sends traffic to every ready pod whose labels match its selector.</text>
+<rect x="40.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Client</text>
+<rect x="410.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Service</text>
+<rect x="780.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#127a7a">Pods</text>
+<rect x="1150.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Workload</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">kubectl port-forward</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">svc/orders 8080:80</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">or any pod: orders.&lt;ns&gt;.svc</text>
+<rect x="435.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Service orders</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">ClusterIP</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">port 80 to targetPort http</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">selector: name=orders,</text>
+<text x="453.0" y="254.1" font-size="13" fill="#4a5565">component=api</text>
+<rect x="435.0" y="303.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="331.9" font-size="16" font-weight="bold" fill="#1d2430">EndpointSlice</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">one entry per ready pod</text>
+<text x="453.0" y="376.1" font-size="13" fill="#4a5565">2 then 3 after scaling</text>
+<rect x="805.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders pods</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">labels: name, component,</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">version</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">readiness: /healthz/ready</text>
+<text x="823.0" y="254.1" font-size="13" fill="#4a5565">orders:dev on port 8080</text>
+<rect x="1175.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Deployment orders</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">replicas 2</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">maxSurge 1</text>
+<text x="1193.0" y="235.1" font-size="13" fill="#4a5565">maxUnavailable 0</text>
+<text x="1193.0" y="254.1" font-size="13" fill="#4a5565">revisionHistoryLimit 5</text>
+<rect x="1175.0" y="303.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="331.9" font-size="16" font-weight="bold" fill="#1d2430">ReplicaSet (1.0.0)</text>
+<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">revision 1</text>
+<text x="1193.0" y="376.1" font-size="13" fill="#4a5565">back as revision 3 on undo</text>
+<rect x="1175.0" y="425.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="453.9" font-size="16" font-weight="bold" fill="#1d2430">ReplicaSet (1.1.0)</text>
+<text x="1193.0" y="479.1" font-size="13" fill="#4a5565">revision 2</text>
+<text x="1193.0" y="498.1" font-size="13" fill="#4a5565">scaled to 0 on undo</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,210.0 435.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,210.0 425.0,215.0 425.0,205.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="84.0" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">GET /version</text>
+<polyline points="560.0,277.0 560.0,303.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,303.0 555.0,293.0 565.0,293.0" fill="#3d4756"/>
+<polyline points="1300.0,277.0 1300.0,303.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1300.0,303.0 1295.0,293.0 1305.0,293.0" fill="#3d4756"/>
+<rect x="1304.0" y="280.0" width="39.0" height="20" fill="white"/>
+<text x="1308.0" y="293.2" font-size="12" fill="#4a5565">owns</text>
+<polyline points="685.0,351.0 745.0,351.0 745.0,210.0 805.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,210.0 795.0,215.0 795.0,205.0" fill="#3d4756"/>
+<rect x="687.0" y="327.0" width="88.9" height="20" fill="white"/>
+<text x="691.0" y="340.2" font-size="12" fill="#4a5565">ready + label</text>
+<polyline points="1175.0,351.0 1115.0,351.0 1115.0,210.0 1055.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1055.0,210.0 1065.0,205.0 1065.0,215.0" fill="#3d4756"/>
+<rect x="1057.0" y="327.0" width="52.4" height="20" fill="white"/>
+<text x="1061.0" y="340.2" font-size="12" fill="#4a5565">creates</text>
+<text x="40.0" y="595.0" font-size="15" fill="#4a5565">- Labels in the selector never change; the version label is informational only.</text>
+<text x="40.0" y="618.0" font-size="15" fill="#4a5565">- kubectl apply resets replicas to the file's value; kubectl scale is not durable.</text>
+</svg>

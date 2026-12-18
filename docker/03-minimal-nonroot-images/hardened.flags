@@ -1,0 +1,13 @@
+# docker run flags for a hardened orders container, one per line (the Makefile and the tests read this file).
+# Author: Animesh Kumar Dubey
+#
+# The root filesystem is read-only; /tmp is a small RAM disk without exec (the JVM needs it for Tomcat).
+--read-only
+--tmpfs=/tmp:rw,noexec,nosuid,size=64m
+# No Linux capabilities at all (Docker's default keeps 14, CAP_CHOWN and CAP_NET_RAW among them).
+--cap-drop=ALL
+# setuid binaries and file capabilities cannot raise privileges inside the container.
+--security-opt=no-new-privileges
+# A fork bomb or a thread leak hits a limit instead of the host.
+--pids-limit=256
+--memory=512m

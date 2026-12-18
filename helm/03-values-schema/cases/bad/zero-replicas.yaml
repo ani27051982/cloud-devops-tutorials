@@ -1,0 +1,4 @@
+# Zero replicas is an outage, not a deployment.
+# Author: Animesh Kumar Dubey
+# expect: at '/replicaCount': minimum: got 0, want 1
+replicaCount: 0

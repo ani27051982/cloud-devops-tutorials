@@ -1,0 +1,8 @@
+# Revision 2 of the orders release: version v2 and one more migration (expand: an additive column).
+# Author: Animesh Kumar Dubey
+version: v2
+migrations:
+  extra:
+    003_orders_note.sql: |
+      -- 003: a note per order. NOT NULL with a default, so v1 inserts (which do not name it) still work.
+      ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT '';

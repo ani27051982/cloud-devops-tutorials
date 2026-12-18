@@ -1,0 +1,10 @@
+# Test settings shared by every lesson. Author: Animesh Kumar Dubey
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: fast offline checks of the lesson's files (linters, parsed manifests, the app's unit tests)",
+    "integration: runs the real thing (Docker, a kind cluster, a cloud emulator)",
+    "regression: compares rendered output with tests/regression/golden",
+]
+testpaths = ["."]
+norecursedirs = [".git", "node_modules", ".terraform", "target", "build", "dist", ".venv", "apps"]

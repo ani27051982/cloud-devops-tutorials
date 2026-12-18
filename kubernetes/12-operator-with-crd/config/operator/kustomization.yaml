@@ -1,0 +1,9 @@
+# Lesson 12: the operator itself (namespace, identity, RBAC, Deployment). Apply after config/crd.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: orders-operator
+resources:
+  - namespace.yaml
+  - rbac.yaml
+  - deployment.yaml

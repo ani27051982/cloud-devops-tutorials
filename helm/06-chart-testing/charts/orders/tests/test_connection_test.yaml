@@ -1,0 +1,43 @@
+# helm-unittest suite for the helm test hook pod.
+# Author: Animesh Kumar Dubey
+suite: helm test hook
+templates:
+  - templates/tests/test-connection.yaml
+release:
+  name: orders
+tests:
+  - it: is a test hook that is kept until the next run (for its logs)
+    asserts:
+      - isKind:
+          of: Pod
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: test
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation
+      - equal:
+          path: spec.restartPolicy
+          value: Never
+  - it: calls the release's Service and expects the installed greeting
+    set:
+      greeting: bonjour
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'http://orders:80/healthz/ready'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: '"greeting":"bonjour"'
+  - it: can be told to expect another greeting
+    set:
+      tests.expectedGreeting: hola
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: '"greeting":"hola"'
+  - it: uses a pinned curl image
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].image
+          pattern: '^curlimages/curl:\d+\.\d+\.\d+$'

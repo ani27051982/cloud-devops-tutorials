@@ -1,0 +1,15 @@
+{
+  "autoscale_max_ru_per_second": 9100,
+  "autoscale_usd_month_if_peak_2h_a_day": 139.5,
+  "peak_ru_per_second": 7575.0,
+  "provisioned_ru_per_second": 9100,
+  "provisioned_usd_month": 531.44,
+  "ru_per_second_by_operation": {
+    "create order (2 KB, batch with outbox)": 4000.0,
+    "customer's orders (1 partition, 20 items)": 1300.0,
+    "orders in a status (fan-out, 10 partitions)": 175.0,
+    "read one order": 600,
+    "status change (replace with etag)": 1500.0
+  },
+  "serverless_usd_month_at_this_average": 497.68
+}

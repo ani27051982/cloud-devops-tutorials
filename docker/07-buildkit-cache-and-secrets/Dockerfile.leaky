@@ -1,0 +1,17 @@
+# How NOT to pass a build secret: three ways the token ends up in the image, for the tests to find.
+# Author: Animesh Kumar Dubey
+#
+#   docker build -f docker/07-buildkit-cache-and-secrets/Dockerfile.leaky \
+#     --build-arg INDEX_TOKEN=... -t cdt-docker/leaky:07 docker/07-buildkit-cache-and-secrets
+FROM busybox:1.37.0
+# Leak 1: a build argument used by RUN is recorded in the image history ("RUN |1 INDEX_TOKEN=...").
+ARG INDEX_TOKEN
+RUN echo "index token present: ${#INDEX_TOKEN} bytes"
+# Leak 2: a file deleted in a later layer is still in the layer that added it.
+COPY <<EOF /root/.netrc
+machine pkgs.example.com login __token__ password ${INDEX_TOKEN}
+EOF
+RUN rm /root/.netrc
+# Leak 3: ENV is stored in the image config and in every container's environment.
+ENV INDEX_TOKEN=${INDEX_TOKEN}
+CMD ["true"]

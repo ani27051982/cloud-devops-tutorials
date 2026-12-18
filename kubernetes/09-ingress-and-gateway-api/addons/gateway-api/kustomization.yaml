@@ -1,0 +1,11 @@
+# Lesson 09: Gateway API standard-channel CRDs v1.7.0 (pinned release manifest).
+# Author: Animesh Kumar Dubey
+#
+# CRDs only: GatewayClass, Gateway, HTTPRoute, GRPCRoute, ReferenceGrant, ... No
+# controller is installed, so routes are validated and stored but nothing serves them.
+# Install (server-side: the CRDs are too large for the last-applied annotation):
+#   kustomize build addons/gateway-api | kubectl apply --server-side -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml

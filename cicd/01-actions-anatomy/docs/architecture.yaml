@@ -1,0 +1,33 @@
+# Diagram spec for the actions-anatomy lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: One workflow run, from event to summary
+subtitle: the event picks the jobs, needs orders them, outputs carry the decision forward
+columns:
+  - name: event
+    color: gray
+    boxes:
+      - {id: ev, title: "push, pull_request, dispatch", lines: ["github.event_name, github.ref", "inputs.publish"]}
+  - name: wave 1 (parallel)
+    color: blue
+    boxes:
+      - {id: meta, title: meta, lines: ["compute-version.sh", "outputs: version, publish"]}
+      - {id: lint, title: lint, lines: ["go vet ./..."]}
+      - {id: test, title: test, lines: ["go test -race ./..."]}
+  - name: wave 2
+    color: purple
+    boxes:
+      - {id: build, title: build, lines: ["if: publish == 'true'", "packages: write, push image"]}
+  - name: wave 3
+    color: green
+    boxes:
+      - {id: sum, title: summary, lines: ["if: always()", "toJSON(needs) table"]}
+arrows:
+  - {from: ev, to: meta, label: context}
+  - {from: ev, to: lint}
+  - {from: ev, to: test}
+  - {from: meta, to: build, label: needs.meta}
+  - {from: lint, to: build}
+  - {from: test, to: build}
+  - {from: build, to: sum, label: result}
+notes:
+  - "A pull request runs meta, lint, test and summary; build is skipped and summary still passes."

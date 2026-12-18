@@ -1,0 +1,89 @@
+{
+  "dir-per-env/envs/dev": {
+    "import": 0,
+    "modules": [
+      "service <- ../../modules/service"
+    ],
+    "moved": 0,
+    "outputs": [
+      "instance_names",
+      "summary_path"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [],
+    "variables": []
+  },
+  "dir-per-env/envs/prod": {
+    "import": 0,
+    "modules": [
+      "service <- ../../modules/service"
+    ],
+    "moved": 0,
+    "outputs": [
+      "instance_names",
+      "summary_path"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "local_file.runbook"
+    ],
+    "variables": []
+  },
+  "dir-per-env/modules/service": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "instance_names",
+      "summary_path"
+    ],
+    "providers": {
+      "local": "hashicorp/local >= 2.5, < 3.0",
+      "random": "hashicorp/random >= 3.6, < 4.0"
+    },
+    "resources": [
+      "local_file.instance_config [count]",
+      "local_file.summary",
+      "random_pet.instance [count]"
+    ],
+    "variables": [
+      "environment: string",
+      "instance_size: string",
+      "log_level: string",
+      "output_dir: string",
+      "replicas: number"
+    ]
+  },
+  "workspaces": {
+    "import": 0,
+    "modules": [
+      "service <- ../dir-per-env/modules/service"
+    ],
+    "moved": 0,
+    "outputs": [
+      "instance_names",
+      "summary_path",
+      "workspace"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "local_file.runbook [count]",
+      "terraform_data.workspace_guard lifecycle=['precondition']"
+    ],
+    "variables": [
+      "environment: string",
+      "instance_size: string",
+      "log_level: string",
+      "replicas: number"
+    ]
+  }
+}

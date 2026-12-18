@@ -1,0 +1,26 @@
+# Diagram spec for cloud/gcp/04-pubsub (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Order events in Pub/Sub
+subtitle: ordering keys per customer, a filter, ack deadlines with lease extension, and a dead-letter topic
+columns:
+  - name: Publish
+    color: gray
+    boxes:
+      - {id: api, title: create_order, lines: [ordering_key = customerId, "attributes type, orderId"]}
+  - name: Topics and subscriptions
+    color: blue
+    boxes:
+      - {id: topic, title: topic order-created, lines: [retention 7 days]}
+      - {id: sub, title: subscription order-created-worker, lines: ["filter type = order.created", "ack 30 s, ordering on", "backoff 10 s to 600 s"]}
+      - {id: dlq, title: topic order-created-dlq, lines: [after 5 delivery attempts]}
+  - name: Consume
+    color: green
+    boxes:
+      - {id: worker, title: worker, lines: [ack after work, nack on failure, extend lease while busy]}
+      - {id: inspect, title: dlq-inspect subscription, lines: [alert on backlog, replay after a fix]}
+arrows:
+  - {from: api, to: topic}
+  - {from: sub, to: worker}
+  - {from: dlq, to: inspect}
+notes:
+  - "Delivery is at least once: the worker skips an order id it has already processed and acknowledges the copy."

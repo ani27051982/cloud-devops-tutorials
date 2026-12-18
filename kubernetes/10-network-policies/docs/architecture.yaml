@@ -1,0 +1,35 @@
+# Diagram spec for lesson 10 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: NetworkPolicy - deny everything, then allow one labelled client on one port
+subtitle: A connection needs egress allowed on the client and ingress allowed on orders; DNS to kube-dns is the only other way out.
+columns:
+  - name: Callers
+    color: gray
+    boxes:
+      - {id: client, title: "client pod", lines: ["orders-client=true", same namespace]}
+      - {id: stranger, title: unlabelled pod, lines: [same namespace]}
+      - {id: foreign, title: "client pod, other namespace", lines: ["orders-client=true"]}
+  - name: Client side (egress)
+    color: purple
+    boxes:
+      - {id: egress, title: orders-clients-egress, lines: ["orders-client=true may", "connect to orders :8080"]}
+      - {id: deny, title: default-deny, lines: ["podSelector {}", Ingress + Egress, no rules]}
+      - {id: dns, title: allow-dns-egress, lines: ["every pod to kube-dns", "UDP and TCP 53"]}
+  - name: Orders side (ingress)
+    color: blue
+    boxes:
+      - {id: ingress, title: orders-allow-clients, lines: ["accepts :8080 from", "orders-client=true", "in this namespace only"]}
+  - name: Destinations
+    color: green
+    boxes:
+      - {id: orders, title: orders, lines: [2 pods, Service :80 to pod :8080]}
+      - {id: coredns, title: CoreDNS, lines: [kube-system]}
+arrows:
+  - {from: client, to: egress, label: allowed}
+  - {from: egress, to: ingress}
+  - {from: ingress, to: orders, label: "200"}
+  - {from: stranger, to: deny, label: dropped}
+  - {from: foreign, to: deny, label: dropped at orders}
+  - {from: dns, to: coredns}
+notes:
+  - Policies are additive allow-lists; the integration test first proves the CNI enforces them and skips with a message if it does not.

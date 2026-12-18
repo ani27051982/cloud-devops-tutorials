@@ -1,0 +1,45 @@
+{
+  "bad": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [
+      "aws_instance.bastion",
+      "aws_s3_bucket.Reports",
+      "aws_s3_bucket_acl.reports",
+      "aws_s3_bucket_ownership_controls.reports",
+      "aws_security_group.bastion"
+    ],
+    "variables": [
+      "aws_endpoint: None",
+      "unused: string"
+    ]
+  },
+  "good": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "bucket"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [
+      "aws_instance.bastion",
+      "aws_s3_bucket.reports",
+      "aws_s3_bucket_public_access_block.reports",
+      "aws_s3_bucket_versioning.reports",
+      "aws_security_group.bastion"
+    ],
+    "variables": [
+      "admin_cidr: string",
+      "ami_id: string",
+      "aws_endpoint: string"
+    ]
+  }
+}

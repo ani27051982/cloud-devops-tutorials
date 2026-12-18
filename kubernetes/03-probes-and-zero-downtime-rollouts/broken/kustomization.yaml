@@ -1,0 +1,17 @@
+# Lesson 03, the broken variant: the same Deployment without probes, preStop and drain delay.
+# Author: Animesh Kumar Dubey
+#
+# An overlay of ../k8s, so the difference is exactly the patch below. Every old
+# pod now closes its listener the moment it gets SIGTERM, while kube-proxy on some
+# nodes still sends it new connections: those requests fail with "connection
+# refused" (curl prints 000). Without readiness, a new pod also counts as ready
+# the instant its container starts.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+patches:
+  - path: remove-safety.yaml
+    target:
+      kind: Deployment
+      name: orders

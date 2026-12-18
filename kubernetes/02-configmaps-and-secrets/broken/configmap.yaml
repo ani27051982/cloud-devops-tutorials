@@ -1,0 +1,8 @@
+# Lesson 02, the anti-pattern: a fixed name and no immutability.
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-plain
+data:
+  GREETING: hello

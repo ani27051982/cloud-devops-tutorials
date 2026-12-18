@@ -1,0 +1,29 @@
+# Lesson 05 diagram: directory per environment versus workspaces. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Environments - a folder per environment or a workspace per environment
+subtitle: the same service module, dev with 1 replica and prod with 3, one state per environment either way
+columns:
+  - name: Folder per environment
+    color: blue
+    boxes:
+      - {id: fdev, title: envs/dev/main.tf, lines: ["replicas 1, small, debug", "own terraform.tfstate"]}
+      - {id: fprod, title: envs/prod/main.tf, lines: ["replicas 3, large, warn", "+ runbook (plain resource)"]}
+  - name: Shared module
+    color: purple
+    boxes:
+      - {id: mod, title: modules/service, lines: ["random_pet x replicas", "config file per replica", "rules: prod >= 2 replicas, no debug"]}
+  - name: Workspaces
+    color: teal
+    boxes:
+      - {id: ws, title: workspaces/main.tf, lines: ["terraform workspace select", "-var-file=env/<ws>.tfvars"]}
+      - {id: guard, title: workspace_guard, lines: ["precondition: workspace == environment", "default workspace refused"]}
+      - {id: states, title: terraform.tfstate.d/, lines: ["dev/terraform.tfstate", "prod/terraform.tfstate"]}
+arrows:
+  - {from: fdev, to: mod}
+  - {from: fprod, to: mod}
+  - {from: ws, to: mod}
+  - {from: ws, to: guard}
+  - {from: guard, to: states}
+notes:
+  - "Folders: values are code, every environment reviewed on its own; workspaces: one code path, values in tfvars."
+  - "Both produce the identical module plan for the same environment (regression test)."

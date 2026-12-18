@@ -1,0 +1,21 @@
+# Lesson 03, the broken variant: JSON patch that removes every safety net.
+# Author: Animesh Kumar Dubey
+- op: remove
+  path: /spec/template/spec/containers/0/startupProbe
+- op: remove
+  path: /spec/template/spec/containers/0/readinessProbe
+- op: remove
+  path: /spec/template/spec/containers/0/livenessProbe
+- op: remove
+  path: /spec/template/spec/containers/0/lifecycle
+- op: test
+  path: /spec/template/spec/containers/0/env/1/name
+  value: DRAIN_DELAY_SECONDS
+- op: replace
+  path: /spec/template/spec/containers/0/env/1/value
+  value: "0"
+- op: replace
+  path: /spec/strategy/rollingUpdate/maxUnavailable
+  value: 1
+- op: remove
+  path: /spec/minReadySeconds

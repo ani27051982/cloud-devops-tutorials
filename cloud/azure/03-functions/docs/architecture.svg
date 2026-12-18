@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="587" viewBox="0 0 1490 587" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="587" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">The orders API as an Azure Functions app</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">Python v2 model; bindings move data, plain functions decide; the queue decouples accept from store</text>
+<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Caller</text>
+<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">HTTP functions</text>
+<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Storage (Azurite locally)</text>
+<rect x="1150.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Background functions</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">client</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">x-functions-key</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">Idempotency-Key</text>
+<rect x="65.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">client</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">GET by id</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">create_order</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">POST /api/orders</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">202 + Location</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">get_order</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">blob input</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">404 if missing</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">queue order-events</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">base64 messages</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">visibility 10 s</text>
+<rect x="805.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">container orders</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">id.json, one per order</text>
+<rect x="805.0" y="368.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">order-events-poison</text>
+<text x="823.0" y="422.1" font-size="13" fill="#4a5565">after 5 failed dequeues</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">store_order</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">queue trigger</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">blob output orders/{id}.json</text>
+<rect x="1175.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">nightly_report</text>
+<text x="1193.0" y="319.1" font-size="13" fill="#4a5565">timer 02:00 UTC</text>
+<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">use_monitor</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="39.6" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">POST</text>
+<polyline points="685.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="89.0" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">queue output</text>
+<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="167.0" width="48.5" height="20" fill="white"/>
+<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">trigger</text>
+<polyline points="315.0,303.5 375.0,303.5 375.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<rect x="317.0" y="279.5" width="32.2" height="20" fill="white"/>
+<text x="321.0" y="292.7" font-size="12" fill="#4a5565">GET</text>
+<polyline points="685.0,313.0 745.0,313.0 745.0,303.5 805.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,303.5 795.0,308.5 795.0,298.5" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="68.6" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">blob input</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- store_order writes orders/{id}.json with its blob output binding; the id comes from the queue message.</text>
+<text x="40.0" y="542.0" font-size="15" fill="#4a5565">- Unit tests call each function with stand-in bindings; the integration test runs the same app in the Functions host image.</text>
+</svg>

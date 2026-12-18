@@ -1,0 +1,29 @@
+# Diagram spec for cloud/aws/03-lambda-and-api-gateway (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders API on API Gateway (HTTP API) and Lambda
+subtitle: payload 2.0 events in, proxy responses out; idempotent POST; tested in-process and against Moto
+columns:
+  - name: Client
+    color: gray
+    boxes:
+      - {id: client, title: client, lines: [POST /orders, Idempotency-Key header]}
+  - name: API Gateway
+    color: purple
+    boxes:
+      - {id: api, title: HTTP API, lines: [3 routes, 100 rps / 200 burst, timeout 12 s]}
+  - name: Lambda
+    color: blue
+    boxes:
+      - {id: fn, title: orders-api, lines: [python3.13 arm64, 512 MB, timeout 10 s, reserved 50]}
+      - {id: local, title: local_api.py, lines: [same events, no Docker]}
+  - name: DynamoDB
+    color: green
+    boxes:
+      - {id: ddb, title: orders table, lines: ["ORDER#id items", COUNTER, "IDEMPOTENCY#key (TTL 24 h)"]}
+arrows:
+  - {from: client, to: api, label: HTTPS}
+  - {from: api, to: fn, label: event 2.0}
+  - {from: local, to: fn, label: tests}
+  - {from: fn, to: ddb, label: transaction}
+notes:
+  - Timeouts nest - Lambda 10 s < integration 12 s < HTTP API limit 30 s.

@@ -1,0 +1,15 @@
+# helm-unittest suite for templates/NOTES.txt.
+# Author: Animesh Kumar Dubey
+suite: notes
+templates:
+  - templates/NOTES.txt
+release:
+  name: orders
+  namespace: shop
+tests:
+  - it: explains how to reach and roll back the release
+    asserts:
+      - matchRegexRaw:
+          pattern: 'kubectl -n shop port-forward svc/orders 8080:80'
+      - matchRegexRaw:
+          pattern: 'helm rollback orders <revision> -n shop --wait'

@@ -1,0 +1,46 @@
+# Default values for the templates-and-helpers chart.
+# Author: Animesh Kumar Dubey
+
+replicaCount: 2
+
+image:
+  # Empty registry: the image name is just repository:tag (orders:dev, loaded into kind).
+  registry: ""
+  # Required: the chart refuses to render without it (see orders.image in _helpers.tpl).
+  repository: orders
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Application configuration, rendered into a ConfigMap. A change here changes the
+# checksum/config annotation on the pod template, and that rolls the pods.
+config:
+  # Passed through `tpl`, so it may itself contain template expressions.
+  greeting: "hello from {{ .Release.Name }}"
+  featureFlags:
+    fastCheckout: true
+    newPricing: false
+
+# Extra environment variables, rendered sorted by name (a map ranges in key order).
+extraEnv: {}
+
+podAnnotations: {}
+
+service:
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  hosts: []
+  #  - host: orders.example.com
+  #    paths: ["/"]
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []

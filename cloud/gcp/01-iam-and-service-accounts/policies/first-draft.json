@@ -1,0 +1,39 @@
+{
+  "_comment": "The first draft of the same policies, kept to show what the checks catch. Author: Animesh Kumar Dubey",
+  "attachments": {
+    "projects/orders-prod": {
+      "version": 1,
+      "bindings": [
+        {"role": "roles/editor", "members": ["serviceAccount:orders-api@orders-prod.iam.gserviceaccount.com", "serviceAccount:123456789012-compute@developer.gserviceaccount.com"]},
+        {"role": "roles/owner", "members": ["user:dana@acme.example"]},
+        {"role": "roles/pubsub.publisher", "members": ["serviceAccount:orders-api@orders-prod.iam.gserviceaccount.com"],
+         "condition": {"expression": "resource.name.startsWith(\"projects/orders-prod/topics/order-\")"}},
+        {"role": "roles/pubsub.subscriber", "members": ["serviceAccount:orders-worker@orders-prod.iam.gserviceaccount.com"]},
+        {"role": "roles/pubsub.subscriber", "members": ["serviceAccount:orders-api@orders-prod.iam.gserviceaccount.com"]},
+        {"role": "roles/iam.serviceAccountTokenCreator", "members": ["serviceAccount:orders-deployer@orders-prod.iam.gserviceaccount.com"]},
+        {"role": "roles/iam.workloadIdentityUser", "members": ["principalSet://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/github/*"]}
+      ]
+    },
+    "projects/_/buckets/orders-exports": {
+      "version": 1,
+      "bindings": [
+        {"role": "roles/storage.objectViewer", "members": ["allAuthenticatedUsers"]},
+        {"role": "roles/storage.objectReader", "members": ["group:finance-analysts@acme.example"]}
+      ]
+    }
+  },
+  "deny": [
+    {"description": "exports are deleted by lifecycle rules, not by people or services",
+     "deniedPrincipals": ["principalSet://goog/public:all"],
+     "exceptionPrincipals": ["principalSet://goog/group/orders-oncall@acme.example"],
+     "deniedPermissions": ["storage.googleapis.com/objects.delete"],
+     "denialCondition": {"title": "export bucket", "expression": "resource.name.startsWith(\"projects/_/buckets/orders-exports/\")"}},
+    {"description": "no service account keys, for anyone",
+     "deniedPrincipals": ["principalSet://goog/public:all"],
+     "deniedPermissions": ["iam.googleapis.com/serviceAccountKeys.create"]}
+  ],
+  "groups": {
+    "orders-oncall@acme.example": ["user:dana@acme.example"],
+    "finance-analysts@acme.example": ["user:lee@acme.example"]
+  }
+}

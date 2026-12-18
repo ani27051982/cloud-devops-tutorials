@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="564" viewBox="0 0 1490 564" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="564" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">One workflow run, from event to summary</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">the event picks the jobs, needs orders them, outputs carry the decision forward</text>
+<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">event</text>
+<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">wave 1 (parallel)</text>
+<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">wave 2</text>
+<rect x="1150.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">wave 3</text>
+<rect x="65.0" y="143.0" width="250.0" height="118.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">push, pull_request,</text>
+<text x="83.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">dispatch</text>
+<text x="83.0" y="219.1" font-size="13" fill="#4a5565">github.event_name, github.ref</text>
+<text x="83.0" y="238.1" font-size="13" fill="#4a5565">inputs.publish</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">meta</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">compute-version.sh</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">outputs: version, publish</text>
+<rect x="435.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">lint</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">go vet ./...</text>
+<rect x="435.0" y="368.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">test</text>
+<text x="453.0" y="422.1" font-size="13" fill="#4a5565">go test -race ./...</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">build</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">if: publish == 'true'</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">packages: write, push image</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">summary</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">if: always()</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">toJSON(needs) table</text>
+<polyline points="315.0,202.0 375.0,202.0 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="178.0" width="53.2" height="20" fill="white"/>
+<text x="321.0" y="191.2" font-size="12" fill="#4a5565">context</text>
+<polyline points="315.0,202.0 375.0,202.0 375.0,303.5 435.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,303.5 425.0,308.5 425.0,298.5" fill="#3d4756"/>
+<polyline points="315.0,202.0 375.0,202.0 375.0,406.5 435.0,406.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,406.5 425.0,411.5 425.0,401.5" fill="#3d4756"/>
+<polyline points="685.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="79.2" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">needs.meta</text>
+<polyline points="685.0,303.5 745.0,303.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<polyline points="685.0,406.5 745.0,406.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="167.0" width="42.0" height="20" fill="white"/>
+<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">result</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- A pull request runs meta, lint, test and summary; build is skipped and summary still passes.</text>
+</svg>

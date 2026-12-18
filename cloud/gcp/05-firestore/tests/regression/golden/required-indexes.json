@@ -1,0 +1,58 @@
+{
+  "a customer's orders in a status": null,
+  "a customer's orders, newest first": {
+    "collectionGroup": "orders",
+    "eq": [
+      "customerId"
+    ],
+    "queryScope": "COLLECTION",
+    "then": [
+      [
+        "createdAt",
+        "DESCENDING"
+      ]
+    ]
+  },
+  "a customer's paid orders, largest first": {
+    "collectionGroup": "orders",
+    "eq": [
+      "customerId",
+      "status"
+    ],
+    "queryScope": "COLLECTION",
+    "then": [
+      [
+        "totalCents",
+        "DESCENDING"
+      ]
+    ]
+  },
+  "one order": null,
+  "orders in a status, newest first": {
+    "collectionGroup": "orders",
+    "eq": [
+      "status"
+    ],
+    "queryScope": "COLLECTION",
+    "then": [
+      [
+        "createdAt",
+        "DESCENDING"
+      ]
+    ]
+  },
+  "orders since a time": null,
+  "unpublished outbox events, oldest first": {
+    "collectionGroup": "outbox",
+    "eq": [
+      "published"
+    ],
+    "queryScope": "COLLECTION_GROUP",
+    "then": [
+      [
+        "createdAt",
+        "ASCENDING"
+      ]
+    ]
+  }
+}

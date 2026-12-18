@@ -1,0 +1,78 @@
+# The orders service as an Azure Container App (the YAML `az containerapp create --yaml` takes).
+# Author: Animesh Kumar Dubey
+location: westeurope
+name: orders
+type: Microsoft.App/containerApps
+identity:
+  type: UserAssigned
+  userAssignedIdentities:
+    /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-orders-api: {}
+properties:
+  managedEnvironmentId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.App/managedEnvironments/cae-shop
+  workloadProfileName: Consumption
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: auto
+      allowInsecure: false
+      traffic:
+        - latestRevision: true
+          weight: 100
+    registries:
+      - server: crshop.azurecr.io
+        identity: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-orders-api
+    secrets:
+      - name: database-url
+        keyVaultUrl: https://kv-orders.vault.azure.net/secrets/database-url
+        identity: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-orders-api
+  template:
+    terminationGracePeriodSeconds: 35
+    containers:
+      - name: orders
+        image: crshop.azurecr.io/orders:1.4.2
+        resources:
+          cpu: 0.5
+          memory: 1Gi
+        env:
+          - name: PORT
+            value: "8080"
+          - name: DATABASE_URL
+            secretRef: database-url
+          - name: DRAIN_DELAY_SECONDS
+            value: "10"
+          - name: SHUTDOWN_GRACE_SECONDS
+            value: "15"
+          - name: AZURE_CLIENT_ID
+            value: 11111111-2222-3333-4444-555555555555
+        probes:
+          - type: Startup
+            httpGet:
+              path: /healthz/ready
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
+            timeoutSeconds: 2
+          - type: Liveness
+            httpGet:
+              path: /healthz/live
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          - type: Readiness
+            httpGet:
+              path: /healthz/ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 2
+            timeoutSeconds: 2
+    scale:
+      minReplicas: 2
+      maxReplicas: 10
+      rules:
+        - name: http-concurrency
+          http:
+            metadata:
+              concurrentRequests: "50"

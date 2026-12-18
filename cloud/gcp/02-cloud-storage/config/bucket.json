@@ -1,0 +1,25 @@
+{
+  "_comment": "The export bucket as the Cloud Storage JSON API describes it (gcloud storage buckets describe --format=json). Author: Animesh Kumar Dubey",
+  "name": "orders-exports",
+  "location": "EUROPE-WEST1",
+  "locationType": "region",
+  "storageClass": "STANDARD",
+  "iamConfiguration": {
+    "uniformBucketLevelAccess": {"enabled": true},
+    "publicAccessPrevention": "enforced"
+  },
+  "versioning": {"enabled": true},
+  "softDeletePolicy": {"retentionDurationSeconds": "604800"},
+  "encryption": {"defaultKmsKeyName": "projects/orders-prod/locations/europe-west1/keyRings/orders/cryptoKeys/exports"},
+  "lifecycle": {
+    "rule": [
+      {"action": {"type": "SetStorageClass", "storageClass": "NEARLINE"}, "condition": {"age": 30, "matchesStorageClass": ["STANDARD"], "matchesPrefix": ["exports/"]}},
+      {"action": {"type": "SetStorageClass", "storageClass": "COLDLINE"}, "condition": {"age": 90, "matchesStorageClass": ["NEARLINE"], "matchesPrefix": ["exports/"]}},
+      {"action": {"type": "SetStorageClass", "storageClass": "ARCHIVE"}, "condition": {"age": 365, "matchesStorageClass": ["COLDLINE"], "matchesPrefix": ["exports/"]}},
+      {"action": {"type": "Delete"}, "condition": {"age": 2555, "matchesPrefix": ["exports/"]}},
+      {"action": {"type": "Delete"}, "condition": {"isLive": false, "daysSinceNoncurrentTime": 30}},
+      {"action": {"type": "Delete"}, "condition": {"isLive": false, "numNewerVersions": 3}},
+      {"action": {"type": "AbortIncompleteMultipartUpload"}, "condition": {"age": 7}}
+    ]
+  }
+}

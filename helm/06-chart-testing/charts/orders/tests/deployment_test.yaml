@@ -1,0 +1,76 @@
+# helm-unittest suite for templates/deployment.yaml: values in, fields out, no cluster needed.
+# Author: Animesh Kumar Dubey
+suite: deployment
+templates:
+  - templates/deployment.yaml
+release:
+  name: orders
+  namespace: shop
+tests:
+  - it: renders one Deployment named after the release
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: orders
+  - it: uses appVersion as the default image tag
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: orders:dev
+      - equal:
+          path: spec.template.spec.containers[0].env[0]
+          value:
+            name: APP_VERSION
+            value: dev
+  - it: uses image.tag when it is set
+    set:
+      image.tag: 1.2.3
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: orders:1.2.3
+  - it: takes replicas and greeting from values
+    set:
+      replicaCount: 5
+      greeting: bonjour
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 5
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GREETING
+            value: bonjour
+  - it: probes the contract's health endpoints
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /healthz/ready
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz/live
+  - it: runs as non-root with a read-only root filesystem and no CPU limit
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - isNull:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 64Mi
+  - it: never puts the version into the selector
+    asserts:
+      - notExists:
+          path: spec.selector.matchLabels["app.kubernetes.io/version"]
+      - equal:
+          path: spec.strategy.rollingUpdate.maxUnavailable
+          value: 0

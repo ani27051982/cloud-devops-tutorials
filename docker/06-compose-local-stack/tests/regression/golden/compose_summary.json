@@ -1,0 +1,97 @@
+{
+  "name": "cdt-orders",
+  "orders_database_url": "postgres://orders:<DB_PASSWORD>@db:5432/orders?sslmode=disable",
+  "services": {
+    "db": {
+      "builds_from": null,
+      "depends_on": {},
+      "env_file": [],
+      "environment": [
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_USER"
+      ],
+      "healthcheck": true,
+      "image": "postgres:17.12",
+      "ports": [],
+      "profiles": [],
+      "read_only": false
+    },
+    "orders": {
+      "builds_from": "../../apps/orders/go",
+      "depends_on": {
+        "db": "service_healthy"
+      },
+      "env_file": [
+        "env/orders.env"
+      ],
+      "environment": [
+        "DATABASE_URL"
+      ],
+      "healthcheck": false,
+      "image": "orders:dev",
+      "ports": [
+        "127.0.0.1:8080:8080"
+      ],
+      "profiles": [],
+      "read_only": true
+    },
+    "orders-java": {
+      "builds_from": "../../apps/orders/java",
+      "depends_on": {},
+      "env_file": [
+        "env/orders.env"
+      ],
+      "environment": [],
+      "healthcheck": false,
+      "image": "cdt-docker/orders-java:02",
+      "ports": [
+        "127.0.0.1:8081:8080"
+      ],
+      "profiles": [
+        "polyglot"
+      ],
+      "read_only": true
+    },
+    "orders-python": {
+      "builds_from": "../../apps/orders/python",
+      "depends_on": {},
+      "env_file": [
+        "env/orders.env"
+      ],
+      "environment": [],
+      "healthcheck": false,
+      "image": "cdt-docker/orders-python:02",
+      "ports": [
+        "127.0.0.1:8082:8080"
+      ],
+      "profiles": [
+        "polyglot"
+      ],
+      "read_only": true
+    },
+    "psql": {
+      "builds_from": null,
+      "depends_on": {
+        "db": "service_healthy"
+      },
+      "env_file": [],
+      "environment": [
+        "PGDATABASE",
+        "PGHOST",
+        "PGPASSWORD",
+        "PGUSER"
+      ],
+      "healthcheck": false,
+      "image": "postgres:17.12",
+      "ports": [],
+      "profiles": [
+        "tools"
+      ],
+      "read_only": false
+    }
+  },
+  "volumes": [
+    "pgdata"
+  ]
+}

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="480" viewBox="0 0 1490 480" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="480" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">A reusable workflow, its contract, and a composite action</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">the caller passes inputs and named secrets; the callee returns outputs; the composite action runs inside the callee's job</text>
+<rect x="40.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">caller.yml</text>
+<rect x="410.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">reusable-go-ci.yml</text>
+<rect x="780.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">actions/setup-go-cached</text>
+<rect x="1150.0" y="99.0" width="300.0" height="298.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">checks</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">job orders: uses</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">with: working-directory,</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">coverage-threshold 50, race</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">secrets: GOPRIVATE_TOKEN</text>
+<rect x="65.0" y="284.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">job report</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">needs.orders.outputs.coverage</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">contract</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">4 typed inputs, 1 optional secret</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">outputs: coverage, go-version</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">job test</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">go test -coverprofile</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">coverage_gate.py</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">3 steps in the job</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">setup-go with cache</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">go env GOVERSION</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">go mod download</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">contract.py + actionlint</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">6 bad callers, each named</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">by both tools</text>
+<polyline points="315.0,200.5 375.0,200.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="176.5" width="45.1" height="20" fill="white"/>
+<text x="321.0" y="189.7" font-size="12" fill="#4a5565">inputs</text>
+<polyline points="560.0,239.0 560.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,265.0 555.0,255.0 565.0,255.0" fill="#3d4756"/>
+<polyline points="685.0,313.0 745.0,313.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="35.5" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">uses</text>
+<polyline points="435.0,313.0 375.0,313.0 375.0,322.5 315.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="315.0,322.5 325.0,317.5 325.0,327.5" fill="#3d4756"/>
+<rect x="317.0" y="289.0" width="53.8" height="20" fill="white"/>
+<text x="321.0" y="302.2" font-size="12" fill="#4a5565">outputs</text>
+<polyline points="1175.0,191.0 1115.0,191.0 1115.0,200.5 1055.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1055.0,200.5 1065.0,195.5 1065.0,205.5" fill="#3d4756"/>
+<text x="40.0" y="434.9" font-size="15" fill="#4a5565">- The callee can only lower the caller's token permissions; secrets reach it only if passed by name or with inherit.</text>
+</svg>

@@ -1,0 +1,14 @@
+# Lesson 10: deny all ingress and all egress for every pod in the namespace.
+# Author: Animesh Kumar Dubey
+#
+# An empty podSelector selects every pod; listing both policyTypes with no rules
+# allows nothing. Each allow below is an additional, additive policy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

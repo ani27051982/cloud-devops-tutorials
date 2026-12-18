@@ -1,0 +1,11 @@
+# Keep the build context small and the layer cache stable: only the code and requirements.txt.
+# Author: Animesh Kumar Dubey
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+tests
+requirements-test.txt
+pytest.ini
+README.md
+Dockerfile*

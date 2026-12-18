@@ -1,0 +1,74 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.Reports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "Reports",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "orders-reports-bad",
+          "tags": null
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_acl.reports",
+      "mode": "managed",
+      "type": "aws_s3_bucket_acl",
+      "name": "reports",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "acl": "public-read"
+        }
+      }
+    },
+    {
+      "address": "aws_security_group.bastion",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "bastion",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "name": "bastion",
+          "tags": null,
+          "ingress": [
+            {
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "from_port": 22,
+              "to_port": 22,
+              "protocol": "tcp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_instance.bastion",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "bastion",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "instance_type": "t2.superlarge",
+          "tags": null
+        }
+      }
+    }
+  ]
+}

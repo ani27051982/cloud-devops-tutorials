@@ -1,0 +1,25 @@
+{
+  "policy": [
+    "GI001 projects/orders-prod roles/editor: basic role; grant the predefined roles the workload uses",
+    "GI006 projects/orders-prod roles/editor: default service account 123456789012-compute@developer.gserviceaccount.com; use a dedicated one",
+    "GI001 projects/orders-prod roles/owner: basic role; grant the predefined roles the workload uses",
+    "GI007 projects/orders-prod roles/owner: user:dana@acme.example granted directly; grant a group",
+    "GI004 projects/orders-prod: conditional binding needs policy version 3 (got 1)",
+    "GI005 projects/orders-prod roles/pubsub.publisher: condition without a title",
+    "GI010 projects/orders-prod roles/pubsub.subscriber: role bound twice; merge the members",
+    "GI003 projects/orders-prod roles/iam.serviceAccountTokenCreator: impersonation granted on every service account; grant it on one service account",
+    "GI008 projects/orders-prod roles/iam.workloadIdentityUser: the whole identity pool; bind attribute.repository/<owner>/<repo>",
+    "GI003 projects/orders-prod roles/iam.workloadIdentityUser: impersonation granted on every service account; grant it on one service account",
+    "GI002 projects/_/buckets/orders-exports roles/storage.objectViewer: allAuthenticatedUsers makes it public",
+    "GI009 projects/_/buckets/orders-exports roles/storage.objectReader: unknown role"
+  ],
+  "provider": [
+    "WI002 no attributeCondition: any GitHub repository's token is accepted by the pool",
+    "WI004 no attribute.repository mapping: bindings cannot name one repository"
+  ],
+  "service_accounts": [
+    "SA001 orders-api@orders-prod.iam.gserviceaccount.com: 1 user-managed key(s); attach the account or use workload identity",
+    "SA001 orders-deployer@orders-prod.iam.gserviceaccount.com: 1 user-managed key(s); attach the account or use workload identity",
+    "SA002 123456789012-compute@developer.gserviceaccount.com: default service account in use by Cloud Run service orders (default)"
+  ]
+}

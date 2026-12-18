@@ -1,0 +1,30 @@
+# Diagram spec for the GitOps lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Git is the source of truth; Argo CD keeps the cluster equal to it
+subtitle: Argo CD core on kind reads an in-cluster Git server and syncs c07-orders, undoing drift and pruning
+columns:
+  - name: Git (c07-git)
+    color: gray
+    boxes:
+      - {id: seed, title: gitops-repo/apps/orders, lines: ["kustomization, Deployment,", "Service: first commit on main"]}
+      - {id: daemon, title: git daemon :9418, lines: ["orders.git, read-only", "commits via git-commit.sh"]}
+  - name: Argo CD v3.6.7 core (argocd)
+    color: blue
+    boxes:
+      - {id: repo, title: repo-server, lines: ["ls-remote, fetch", "kustomize build"]}
+      - {id: ctrl, title: application-controller, lines: ["diff live vs Git", "automated: prune, selfHeal"]}
+      - {id: proj, title: AppProject orders, lines: ["one repo, one namespace", "Deployment and Service only"]}
+  - name: namespace c07-orders
+    color: green
+    boxes:
+      - {id: live, title: orders Deployment + Service, lines: ["2 replicas, then 3 from Git"]}
+      - {id: drift, title: kubectl scale --replicas=0, lines: ["drift: undone by self-heal"]}
+arrows:
+  - {from: seed, to: daemon}
+  - {from: daemon, to: repo, label: "git://"}
+  - {from: repo, to: ctrl}
+  - {from: proj, to: ctrl}
+  - {from: ctrl, to: live, label: sync}
+  - {from: drift, to: live}
+notes:
+  - "The refresh annotation makes Argo CD read Git now instead of at its next 3-minute poll."

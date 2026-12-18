@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: load
+  name: load
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: load
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: load
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - command:
+        - sh
+        - -c
+        - |
+          for i in 1 2 3 4; do
+            (while true; do curl -s -o /dev/null -m 5 "http://orders/burn?ms=100"; done) &
+          done
+          wait
+        image: curlimages/curl:8.11.1
+        imagePullPolicy: IfNotPresent
+        name: curl
+        resources:
+          limits:
+            memory: 32Mi
+          requests:
+            cpu: 50m
+            memory: 16Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 1

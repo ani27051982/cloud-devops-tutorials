@@ -1,0 +1,4 @@
+# An environment name the platform does not know.
+# Author: Animesh Kumar Dubey
+# expect: at '/environment': value must be one of 'dev', 'staging', 'prod'
+environment: production

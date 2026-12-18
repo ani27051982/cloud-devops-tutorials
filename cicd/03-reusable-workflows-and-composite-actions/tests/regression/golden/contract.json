@@ -1,0 +1,51 @@
+{
+  "actions/setup-go-cached": {
+    "inputs": {
+      "go-version": {
+        "default": "1.27",
+        "required": false
+      },
+      "working-directory": {
+        "default": null,
+        "required": true
+      }
+    },
+    "outputs": [
+      "cache-hit",
+      "go-version"
+    ]
+  },
+  "reusable-go-ci.yml": {
+    "inputs": {
+      "coverage-threshold": {
+        "default": 60,
+        "required": false,
+        "type": "number"
+      },
+      "go-version": {
+        "default": "1.27",
+        "required": false,
+        "type": "string"
+      },
+      "race": {
+        "default": false,
+        "required": false,
+        "type": "boolean"
+      },
+      "working-directory": {
+        "default": null,
+        "required": true,
+        "type": "string"
+      }
+    },
+    "outputs": [
+      "coverage",
+      "go-version"
+    ],
+    "secrets": {
+      "GOPRIVATE_TOKEN": {
+        "required": false
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# The Go orders image with both base images pinned by tag AND digest, so a rebuild next year uses the same bytes.
+# Author: Animesh Kumar Dubey
+#
+#   docker build -f docker/08-tags-digests-and-registries/Dockerfile.pinned -t orders:pinned apps/orders/go
+#
+# The tag is for people (which release is this?); the digest is what Docker resolves.
+# Refresh on purpose, e.g. weekly by a bot:  python3 docker/08-tags-digests-and-registries/pin.py pin golang:1.27
+# (for Docker Hub use: docker buildx imagetools inspect golang:1.27)
+FROM golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY *.go ./
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/orders .
+
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS runtime
+COPY --from=build /out/orders /orders
+ARG VERSION=dev
+ENV APP_VERSION=${VERSION}
+EXPOSE 8080
+USER 65532:65532
+ENTRYPOINT ["/orders"]

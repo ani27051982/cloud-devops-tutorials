@@ -1,0 +1,6 @@
+# Namespace for the Argo Rollouts controller (progressive-delivery lesson).
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo-rollouts

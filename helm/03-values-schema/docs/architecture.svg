@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="564" viewBox="0 0 1120 564" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="564" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">values.schema.json rejects bad values before any template runs</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">lint, template, install and upgrade validate the merged values; nothing reaches the cluster on failure</text>
+<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">inputs</text>
+<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">helm</text>
+<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">outcome</text>
+<rect x="65.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">values.yaml</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">environment dev, replicas 2</text>
+<rect x="65.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">-f file, --set</text>
+<text x="83.0" y="300.1" font-size="13" fill="#4a5565">cases/good: 3 files</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">cases/bad: 9 files</text>
+<rect x="435.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">merge values</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">defaults, then -f, then --set</text>
+<rect x="435.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">values.schema.json</text>
+<text x="453.0" y="300.1" font-size="13" fill="#4a5565">draft 2020-12, closed objects</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">if prod: replicas &gt;= 3, tag set</text>
+<rect x="435.0" y="368.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">render templates</text>
+<text x="453.0" y="422.1" font-size="13" fill="#4a5565">only when valid</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">manifests / release</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">kubeconform clean</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">error, exit 1</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">at '/replicaCount': minimum</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">no revision, no objects</text>
+<polyline points="315.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
+<polyline points="315.0,294.0 375.0,294.0 375.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
+<polyline points="560.0,220.0 560.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,246.0 555.0,236.0 565.0,236.0" fill="#3d4756"/>
+<polyline points="560.0,342.0 560.0,368.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,368.0 555.0,358.0 565.0,358.0" fill="#3d4756"/>
+<rect x="564.0" y="345.0" width="36.8" height="20" fill="white"/>
+<text x="568.0" y="358.2" font-size="12" fill="#4a5565">valid</text>
+<polyline points="685.0,406.5 745.0,406.5 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="685.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
+<rect x="687.0" y="270.0" width="47.7" height="20" fill="white"/>
+<text x="691.0" y="283.2" font-size="12" fill="#4a5565">invalid</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- A typo (replicas: 3) is an error only because every object says additionalProperties: false.</text>
+</svg>

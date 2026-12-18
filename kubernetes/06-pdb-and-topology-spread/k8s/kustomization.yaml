@@ -1,0 +1,8 @@
+# Lesson 06: orders spread over two zones and protected by a PodDisruptionBudget.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml

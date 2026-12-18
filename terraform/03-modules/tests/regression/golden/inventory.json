@@ -1,0 +1,91 @@
+{
+  ".": {
+    "import": 0,
+    "modules": [
+      "blog <- ./modules/static-site/v2",
+      "docs <- ./modules/static-site/v2",
+      "name <- ./modules/naming/v1",
+      "wiki <- ./modules/static-site/v1"
+    ],
+    "moved": 0,
+    "outputs": [
+      "index_paths",
+      "names",
+      "page_counts",
+      "site_ids"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [],
+    "variables": [
+      "environment: string",
+      "org: string"
+    ]
+  },
+  "modules/naming/v1": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "labels",
+      "name"
+    ],
+    "providers": {},
+    "resources": [],
+    "variables": [
+      "app: string",
+      "environment: string",
+      "org: string"
+    ]
+  },
+  "modules/static-site/v1": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "page_count",
+      "page_paths",
+      "site_id"
+    ],
+    "providers": {
+      "local": "hashicorp/local >= 2.5, < 3.0",
+      "random": "hashicorp/random >= 3.6, < 4.0"
+    },
+    "resources": [
+      "local_file.page [for_each]",
+      "random_id.suffix"
+    ],
+    "variables": [
+      "output_dir: string",
+      "pages: map(string)",
+      "site_name: string"
+    ]
+  },
+  "modules/static-site/v2": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "index_path",
+      "page_count",
+      "page_paths",
+      "site_id"
+    ],
+    "providers": {
+      "local": "hashicorp/local >= 2.5, < 3.0",
+      "random": "hashicorp/random >= 3.6, < 4.0"
+    },
+    "resources": [
+      "local_file.index",
+      "local_file.page [for_each]",
+      "random_id.suffix"
+    ],
+    "variables": [
+      "output_dir: string",
+      "pages: map(object({title = string, body = string}))",
+      "site_name: string"
+    ]
+  }
+}

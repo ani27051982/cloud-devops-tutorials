@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="583" viewBox="0 0 1120 583" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="583" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">One job definition, six jobs, four caches</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">cross product, then exclude, then include; each OS, architecture and Go version keeps its own cache</text>
+<rect x="40.0" y="99.0" width="300.0" height="401.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">strategy.matrix</text>
+<rect x="410.0" y="99.0" width="300.0" height="401.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">jobs (max-parallel 4)</text>
+<rect x="780.0" y="99.0" width="300.0" height="401.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">actions/cache</text>
+<rect x="65.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">os x go x store</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">3 x 1 x 2 = 6 combinations</text>
+<rect x="65.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">exclude</text>
+<text x="83.0" y="300.1" font-size="13" fill="#4a5565">macos-15 + postgres</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">6 - 1 = 5</text>
+<rect x="65.0" y="368.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">include</text>
+<text x="83.0" y="422.1" font-size="13" fill="#4a5565">race on ubuntu + postgres</text>
+<text x="83.0" y="441.1" font-size="13" fill="#4a5565">go stable: new job, 6 in all</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">ubuntu-24.04 x3</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">memory, postgres (race)</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">stable (continue-on-error)</text>
+<rect x="435.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">ubuntu-24.04-arm x2</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">memory, postgres</text>
+<rect x="435.0" y="368.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">macos-15 x1</text>
+<text x="453.0" y="422.1" font-size="13" fill="#4a5565">memory, no service</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">key</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">go-OS-ARCH-GO-hash(go.sum)</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">restore-keys</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">go-OS-ARCH-GO-</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">newest partial match</text>
+<polyline points="190.0,220.0 190.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,246.0 185.0,236.0 195.0,236.0" fill="#3d4756"/>
+<polyline points="190.0,342.0 190.0,368.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,368.0 185.0,358.0 195.0,358.0" fill="#3d4756"/>
+<polyline points="315.0,416.0 375.0,416.0 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<polyline points="315.0,416.0 375.0,416.0 375.0,303.5 435.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,303.5 425.0,308.5 425.0,298.5" fill="#3d4756"/>
+<polyline points="315.0,416.0 375.0,416.0 375.0,406.5 435.0,406.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,406.5 425.0,411.5 425.0,401.5" fill="#3d4756"/>
+<polyline points="685.0,191.0 745.0,191.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="36.1" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">save</text>
+<polyline points="685.0,303.5 745.0,303.5 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="685.0,406.5 745.0,406.5 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<rect x="934.0" y="223.0" width="65.5" height="20" fill="white"/>
+<text x="938.0" y="236.2" font-size="12" fill="#4a5565">on a miss</text>
+<text x="40.0" y="538.0" font-size="15" fill="#4a5565">- fail-fast: false lets every combination finish; continue-on-error keeps the go stable job from failing the run.</text>
+</svg>

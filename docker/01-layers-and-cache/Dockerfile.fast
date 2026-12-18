@@ -1,0 +1,18 @@
+# The cache-friendly order: least often changed first, so a code change rebuilds only the last layers.
+# Author: Animesh Kumar Dubey
+#
+#   docker build -f docker/01-layers-and-cache/Dockerfile.fast -t cdt-docker/layers:fast apps/orders/python
+FROM python:3.13.18-slim-trixie
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+# 1. The dependency list alone: this layer and the install below change only with requirements.txt.
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+# 2. The code: changes on every commit, so it comes after the expensive step.
+COPY orders/ ./orders/
+# 3. Build metadata last: a new version number invalidates nothing above.
+ARG VERSION=dev
+ENV APP_VERSION=${VERSION}
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "orders"]

@@ -1,0 +1,17 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "orders.tar",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "orders.tar (debian 12.12)",
+      "Class": "os-pkgs",
+      "Type": "debian"
+    },
+    {
+      "Target": "orders",
+      "Class": "lang-pkgs",
+      "Type": "gobinary"
+    }
+  ]
+}

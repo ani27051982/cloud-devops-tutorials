@@ -1,0 +1,32 @@
+# Lesson 04 diagram: S3 remote state on Moto, the native lock file, terraform_remote_state. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Remote state in S3 with a lock file, read across configurations
+subtitle: bootstrap creates the bucket; network and app keep state in it; a second apply waits or fails on the .tflock object
+columns:
+  - name: Configurations
+    color: blue
+    boxes:
+      - {id: boot, title: bootstrap/, lines: ["local state (chicken and egg)", "bucket: versioned, AES256, private"]}
+      - {id: net, title: network/, lines: ["VPC + subnet per zone", "outputs vpc_id, vpc_cidr, subnet_ids"]}
+      - {id: app, title: app/ (engineer A), lines: ["security group in that VPC", "slow step holds the lock 45 s"]}
+      - {id: appb, title: app/ (engineer B), lines: ["-lock-timeout=0s: refused", "-lock-timeout=180s: waits"]}
+  - name: Moto S3 (cdt-tfstate)
+    color: amber
+    boxes:
+      - {id: ns, title: network state, lines: ["key network/terraform.tfstate", "one object version per write"]}
+      - {id: as, title: app state, lines: ["key app/terraform.tfstate"]}
+      - {id: lock, title: app lock file, lines: ["key + .tflock suffix", "PutObject If-None-Match: *", "exists only while A applies"]}
+  - name: Moto EC2
+    color: green
+    boxes:
+      - {id: vpc, title: aws_vpc + aws_subnet, lines: ["10.40.0.0/16"]}
+      - {id: sg, title: aws_security_group, lines: ["8080 from the VPC CIDR"]}
+arrows:
+  - {from: net, to: ns, label: state}
+  - {from: ns, to: vpc, label: describes}
+  - {from: app, to: lock, label: acquire}
+  - {from: appb, to: lock, label: "412: held"}
+  - {from: as, to: sg, label: describes}
+notes:
+  - "app reads network's outputs with data.terraform_remote_state (read access to the whole network state object)."
+  - "The lock is an S3 conditional write: a second PutObject with If-None-Match fails with 412 PreconditionFailed."

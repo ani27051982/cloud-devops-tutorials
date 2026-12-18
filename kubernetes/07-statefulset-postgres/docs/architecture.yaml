@@ -1,0 +1,33 @@
+# Diagram spec for lesson 07 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: PostgreSQL as a StatefulSet - a stable name, its own volume, and data that outlives the pod
+subtitle: orders writes through postgres-0.postgres; deleting postgres-0 brings back a new pod with the same name, claim and data.
+columns:
+  - name: Client
+    color: gray
+    boxes:
+      - {id: c, title: kubectl port-forward, lines: [svc/orders, POST then GET /orders/1]}
+  - name: Stateless
+    color: blue
+    boxes:
+      - {id: svc, title: Service orders, lines: [ClusterIP]}
+      - {id: o, title: Deployment orders x2, lines: ["DATABASE_URL from Secret", "readiness 503 DB_DOWN"]}
+  - name: Stateful
+    color: purple
+    boxes:
+      - {id: h, title: headless Service postgres, lines: [clusterIP None, DNS postgres-0.postgres]}
+      - {id: p, title: StatefulSet postgres, lines: [pod postgres-0, postgres:17.12-alpine, "uid 70, read-only root"]}
+  - name: Storage
+    color: amber
+    boxes:
+      - {id: pvc, title: PVC data-postgres-0, lines: [1Gi RWO, retained on delete and scale]}
+      - {id: pv, title: PV (local-path), lines: [StorageClass standard, on the node's disk]}
+arrows:
+  - {from: c, to: svc}
+  - {from: svc, to: o}
+  - {from: o, to: h, label: ":5432"}
+  - {from: h, to: p}
+  - {from: p, to: pvc, label: mounts}
+  - {from: pvc, to: pv}
+notes:
+  - The test deletes postgres-0, waits for the new pod, checks the same volume name, and reads the order back.

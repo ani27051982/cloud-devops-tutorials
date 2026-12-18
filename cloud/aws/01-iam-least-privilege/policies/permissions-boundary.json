@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ServiceDataPlaneOnly",
+      "Effect": "Allow",
+      "Action": ["dynamodb:*", "s3:GetObject", "s3:PutObject", "sns:Publish", "sqs:*", "ssm:GetParameter*", "logs:*", "sts:GetCallerIdentity"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NeverIdentityAdmin",
+      "Effect": "Deny",
+      "Action": ["iam:*", "organizations:*", "account:*"],
+      "Resource": "*"
+    }
+  ]
+}

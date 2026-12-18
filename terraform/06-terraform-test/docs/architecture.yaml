@@ -1,0 +1,28 @@
+# Lesson 06 diagram: terraform test with mock providers, and the same module against Moto. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: terraform test - mocks for the rules, the emulator for the truth
+subtitle: 10 runs in 3 files with mock_provider "aws" (no endpoint); one real apply against Moto checks the mocks did not lie
+columns:
+  - name: Test files (tests/)
+    color: blue
+    boxes:
+      - {id: unit, title: unit.tftest.hcl, lines: ["3 plan runs, 1 apply run", "mock_resource, mock_data defaults"]}
+      - {id: val, title: validation.tftest.hcl, lines: ["expect_failures: var.name, var.environment", "var.tags, aws_s3_bucket.this"]}
+      - {id: ovr, title: overrides.tftest.hcl, lines: ["override_data, override_resource"]}
+  - name: Module under test
+    color: purple
+    boxes:
+      - {id: mod, title: modules/artifact-bucket, lines: ["bucket, versioning, AES256", "public access block", "precondition: prod keeps versions"]}
+      - {id: mock, title: mock_provider "aws", lines: ["schema from init", "computed values generated", "no credentials, no network"]}
+  - name: Real run
+    color: green
+    boxes:
+      - {id: ex, title: examples/moto, lines: ["aws 6.8.0 pinned", "module, force_destroy"]}
+      - {id: moto, title: Moto, lines: ["arn:aws:s3:::orders-artifacts-dev", "account 123456789012"]}
+arrows:
+  - {from: unit, to: mod}
+  - {from: mod, to: mock, label: plan / apply}
+  - {from: mod, to: ex, label: same source}
+  - {from: ex, to: moto}
+notes:
+  - "Breaking the module (AES256 -> aws:kms) turns the suite into 9 passed, 1 failed."

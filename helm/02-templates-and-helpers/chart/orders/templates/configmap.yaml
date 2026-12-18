@@ -1,0 +1,16 @@
+{{/*
+Application configuration. Its rendered text is hashed into the Deployment's
+checksum/config annotation, so editing a value here rolls the pods.
+Author: Animesh Kumar Dubey
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "orders.fullname" . }}-config
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+data:
+  greeting: {{ tpl .Values.config.greeting . | quote }}
+  {{- range $flag, $on := .Values.config.featureFlags }}
+  feature.{{ $flag }}: {{ $on | toString | quote }}
+  {{- end }}

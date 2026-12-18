@@ -1,0 +1,7 @@
+# Allowlist fixture for the build-scan-push lesson: accepts the stdlib CRITICAL until the end of 2099.
+# Author: Animesh Kumar Dubey
+accepted:
+  - id: CVE-0000-1001
+    package: stdlib
+    reason: the vulnerable function is not reachable from the orders binary (govulncheck)
+    expires: 2099-12-31

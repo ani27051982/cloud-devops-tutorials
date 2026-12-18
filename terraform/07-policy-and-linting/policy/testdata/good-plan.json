@@ -1,0 +1,79 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.reports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "reports",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "orders-reports-good",
+          "tags": {
+            "owner": "payments",
+            "cost-center": "cc-1042"
+          }
+        }
+      }
+    },
+    {
+      "address": "aws_security_group.bastion",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "bastion",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "name": "bastion",
+          "tags": {
+            "owner": "payments",
+            "cost-center": "cc-1042"
+          },
+          "ingress": [
+            {
+              "cidr_blocks": [
+                "10.20.0.0/16"
+              ],
+              "from_port": 22,
+              "to_port": 22,
+              "protocol": "tcp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_instance.bastion",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "bastion",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "instance_type": "t3.micro",
+          "tags": {
+            "owner": "payments",
+            "cost-center": "cc-1042"
+          },
+          "metadata_options": [
+            {
+              "http_tokens": "required"
+            }
+          ],
+          "root_block_device": [
+            {
+              "encrypted": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

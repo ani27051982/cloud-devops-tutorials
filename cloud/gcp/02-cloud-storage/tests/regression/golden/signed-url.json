@@ -1,0 +1,26 @@
+{
+  "canonical_request": [
+    "GET",
+    "/orders-exports/exports/2026-12-17.csv",
+    "X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=exports-signer%40orders-prod.iam.gserviceaccount.com%2F20261218%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20261218T090000Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host",
+    "host:storage.googleapis.com",
+    "",
+    "host",
+    "UNSIGNED-PAYLOAD"
+  ],
+  "parts": {
+    "date": "20261218T090000Z",
+    "expires_s": 900,
+    "path": "/orders-exports/exports/2026-12-17.csv",
+    "signed_headers": [
+      "host"
+    ],
+    "signer": "exports-signer@orders-prod.iam.gserviceaccount.com"
+  },
+  "string_to_sign": [
+    "GOOG4-RSA-SHA256",
+    "20261218T090000Z",
+    "20261218/auto/storage/goog4_request",
+    "3f7ea8120f10d5e859a4c0499df03d7e9b84b9ffdbb060beeda74f895c5cc888"
+  ]
+}

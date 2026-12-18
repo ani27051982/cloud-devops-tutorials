@@ -1,0 +1,57 @@
+{
+  "output_changes": {
+    "build_id": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    },
+    "inventory_path": {
+      "actions": [
+        "create"
+      ],
+      "value": "./out/inventory.json"
+    },
+    "server_name": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.inventory",
+      "after": {
+        "file_permission": "0644",
+        "filename": "./out/inventory.json"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "random_id.build",
+      "after": {
+        "byte_length": 4
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "random_pet.server",
+      "after": {
+        "length": 2,
+        "prefix": "orders"
+      }
+    }
+  ],
+  "variables": {
+    "environment": "dev",
+    "name_prefix": "orders"
+  }
+}

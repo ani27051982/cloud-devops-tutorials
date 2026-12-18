@@ -1,0 +1,291 @@
+{
+  "aws/good": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "policies/aws/trust-policy.json"
+    ],
+    "lint": []
+  },
+  "aws/missing-sub.json": {
+    "decisions": {
+      "attacker-repo": "allow",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "allow",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/missing-sub.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: no condition on sub, so any repository on GitHub can assume this role"
+    ]
+  },
+  "aws/pull-request.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/pull-request.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: sub 'repo:example-org/orders:pull_request' admits pull_request tokens, which run unreviewed code"
+    ]
+  },
+  "aws/stringequals-with-wildcard.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/stringequals-with-wildcard.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: StringEquals compares literally, so 'repo:example-org/orders:*' matches no real token; use an exact sub"
+    ]
+  },
+  "aws/wildcard-org.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "allow",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/wildcard-org.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: sub pattern 'repo:example-org/*' spans repositories; name one repository"
+    ]
+  },
+  "aws/wildcard-repo.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/wildcard-repo.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: sub pattern 'repo:example-org/orders:*' admits every branch, tag, pull request and environment"
+    ]
+  },
+  "aws/wrong-aud.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "allow",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/aws/wrong-aud.json"
+    ],
+    "lint": [
+      "GitHubActionsOrdersProduction: aud must be sts.amazonaws.com (what configure-aws-credentials requests), not 'https://github.com/example-org'"
+    ]
+  },
+  "azure/branch-subject.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/azure/branch-subject.json"
+    ],
+    "lint": [
+      "subject 'repo:example-org/orders:ref:refs/heads/main' names a branch; a job that names an environment gets an environment subject instead, and a branch subject skips the environment's protection"
+    ]
+  },
+  "azure/good": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "policies/azure/federated-credential.json"
+    ],
+    "lint": []
+  },
+  "azure/wildcard-subject.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/azure/wildcard-subject.json"
+    ],
+    "lint": [
+      "subject 'repo:example-org/orders:*': Azure compares the subject exactly, so a wildcard matches no token"
+    ]
+  },
+  "azure/wrong-audience.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/azure/wrong-audience.json"
+    ],
+    "lint": [
+      "audiences must be [api://AzureADTokenExchange] (what azure/login requests), not ['sts.amazonaws.com']"
+    ]
+  },
+  "azure/wrong-issuer.json": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "deny",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "fixtures/bad-policies/azure/wrong-issuer.json"
+    ],
+    "lint": [
+      "issuer must be https://token.actions.githubusercontent.com, not 'https://token.actions.githubusercontent.com/example-org'"
+    ]
+  },
+  "gcp/good": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "policies/gcp/provider.yaml",
+      "policies/gcp/iam-binding.yaml"
+    ],
+    "lint": []
+  },
+  "gcp/no-condition.yaml": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/gcp/no-condition.yaml",
+      "policies/gcp/iam-binding.yaml"
+    ],
+    "lint": [
+      "provider has no attributeCondition, so the pool accepts a token from any GitHub repository"
+    ]
+  },
+  "gcp/no-environment.yaml": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/gcp/no-environment.yaml",
+      "policies/gcp/iam-binding.yaml"
+    ],
+    "lint": [
+      "attributeCondition does not pin assertion.environment, so pull request and branch tokens are accepted too"
+    ]
+  },
+  "gcp/owner-only.yaml": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "allow",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "allow",
+      "staging": "allow"
+    },
+    "files": [
+      "fixtures/bad-policies/gcp/owner-only.yaml",
+      "policies/gcp/iam-binding.yaml"
+    ],
+    "lint": [
+      "attributeCondition does not pin assertion.repository, so every repository it admits (for example the whole organization) gets in",
+      "attributeCondition does not pin assertion.environment, so pull request and branch tokens are accepted too"
+    ]
+  },
+  "gcp/pool-wide-binding.yaml": {
+    "decisions": {
+      "attacker-repo": "deny",
+      "default-audience": "deny",
+      "main-no-environment": "deny",
+      "other-repo-same-org": "deny",
+      "prod-deploy": "allow",
+      "pull-request": "deny",
+      "staging": "deny"
+    },
+    "files": [
+      "policies/gcp/provider.yaml",
+      "fixtures/bad-policies/gcp/pool-wide-binding.yaml"
+    ],
+    "lint": [
+      "binding grants every identity in the pool; another provider added to the pool later would get this service account too"
+    ]
+  }
+}

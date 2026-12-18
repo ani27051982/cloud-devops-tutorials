@@ -1,0 +1,27 @@
+{
+  "serviceName": "orders",
+  "cluster": "shop",
+  "taskDefinition": "orders",
+  "desiredCount": 3,
+  "launchType": "FARGATE",
+  "platformVersion": "1.4.0",
+  "deploymentConfiguration": {
+    "minimumHealthyPercent": 100,
+    "maximumPercent": 200,
+    "deploymentCircuitBreaker": {"enable": true, "rollback": true}
+  },
+  "healthCheckGracePeriodSeconds": 30,
+  "loadBalancers": [
+    {"targetGroupArn": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:targetgroup/orders/0123456789abcdef", "containerName": "orders", "containerPort": 8080}
+  ],
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": ["subnet-0aaa1111", "subnet-0bbb2222", "subnet-0ccc3333"],
+      "securityGroups": ["sg-0orders0000000001"],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "enableExecuteCommand": false,
+  "propagateTags": "SERVICE",
+  "enableECSManagedTags": true
+}

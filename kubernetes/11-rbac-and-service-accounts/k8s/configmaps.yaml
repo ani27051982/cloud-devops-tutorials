@@ -1,0 +1,15 @@
+# Lesson 11: two ConfigMaps; config-reader may read the first and not the second.
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-config
+data:
+  GREETING: hello from orders-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-flags
+data:
+  newCheckout: "false"

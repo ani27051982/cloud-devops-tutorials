@@ -1,0 +1,24 @@
+# Bad caller fixture for the reusable-workflows lesson: reading an output the callee does not have
+# Author: Animesh Kumar Dubey
+# expect: needs.orders.outputs.percent is read but the callee has no output percent
+# actionlint: property "percent" is not defined
+name: Bad caller
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: bad-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      working-directory: apps/orders/go
+  report:
+    needs: orders
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          COVERAGE: ${{ needs.orders.outputs.percent }}
+        run: echo "$COVERAGE"

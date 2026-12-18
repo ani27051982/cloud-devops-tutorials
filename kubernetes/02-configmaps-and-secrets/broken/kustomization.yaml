@@ -1,0 +1,11 @@
+# Lesson 02, the anti-pattern: a hand-named, mutable ConfigMap consumed as environment.
+# Author: Animesh Kumar Dubey
+#
+# Editing this ConfigMap succeeds and changes nothing in the running pods: the
+# environment was read when the container started. The pods keep the old value
+# until someone remembers `kubectl rollout restart`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - deployment.yaml

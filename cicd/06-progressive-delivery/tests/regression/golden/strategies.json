@@ -1,0 +1,26 @@
+{
+  "bluegreen": {
+    "both_versions_serve": false,
+    "human_gate": true,
+    "kind": "Rollout (blueGreen)",
+    "peak_pods": 6,
+    "replicas": 3,
+    "rollback": "point the active Service back while old pods live (30s)"
+  },
+  "canary": {
+    "both_versions_serve": true,
+    "human_gate": true,
+    "kind": "Rollout (canary)",
+    "peak_pods": 6,
+    "replicas": 5,
+    "rollback": "abort: scale the stable ReplicaSet back to all replicas"
+  },
+  "rolling": {
+    "both_versions_serve": true,
+    "human_gate": false,
+    "kind": "Deployment (RollingUpdate)",
+    "peak_pods": 6,
+    "replicas": 5,
+    "rollback": "kubectl rollout undo: another rolling update"
+  }
+}

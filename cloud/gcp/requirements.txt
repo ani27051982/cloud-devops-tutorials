@@ -1,0 +1,7 @@
+# Python SDK pins for cloud/gcp (the emulators run as pinned Docker images). Author: Animesh Kumar Dubey
+google-auth==2.63.7
+google-cloud-storage==3.18.2
+google-cloud-pubsub==2.44.1
+google-cloud-firestore==2.34.3
+functions-framework==3.10.3
+cryptography==51.0.1

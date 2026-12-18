@@ -1,0 +1,98 @@
+{
+  "family": "orders",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "ephemeralStorage": {
+    "sizeInGiB": 21
+  },
+  "executionRoleArn": "arn:aws:iam::123456789012:role/orders-task-execution",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/orders-task",
+  "containerDefinitions": [
+    {
+      "name": "orders",
+      "image": "123456789012.dkr.ecr.eu-west-1.amazonaws.com/orders-ecs:1.4.2",
+      "essential": true,
+      "cpu": 512,
+      "memory": 1024,
+      "user": "65532:65532",
+      "readonlyRootFilesystem": true,
+      "portMappings": [
+        {
+          "name": "http",
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp",
+          "appProtocol": "http"
+        }
+      ],
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "8080"
+        },
+        {
+          "name": "APP_VERSION",
+          "value": "1.4.2"
+        },
+        {
+          "name": "DRAIN_DELAY_SECONDS",
+          "value": "10"
+        },
+        {
+          "name": "SHUTDOWN_GRACE_SECONDS",
+          "value": "15"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:eu-west-1:123456789012:secret:orders/database-url-AbCdEf"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD",
+          "/healthcheck"
+        ],
+        "interval": 10,
+        "timeout": 3,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "stopTimeout": 40,
+      "ulimits": [
+        {
+          "name": "nofile",
+          "softLimit": 65536,
+          "hardLimit": 65536
+        }
+      ],
+      "linuxParameters": {
+        "initProcessEnabled": true,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/orders",
+          "awslogs-region": "eu-west-1",
+          "awslogs-stream-prefix": "orders",
+          "mode": "non-blocking",
+          "max-buffer-size": "25m"
+        }
+      }
+    }
+  ]
+}

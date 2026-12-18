@@ -1,0 +1,31 @@
+# Diagram spec for the reusable-workflows lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A reusable workflow, its contract, and a composite action
+subtitle: the caller passes inputs and named secrets; the callee returns outputs; the composite action runs inside the callee's job
+columns:
+  - name: caller.yml
+    color: gray
+    boxes:
+      - {id: call, title: "job orders: uses", lines: ["with: working-directory,", "coverage-threshold 50, race", "secrets: GOPRIVATE_TOKEN"]}
+      - {id: report, title: job report, lines: ["needs.orders.outputs.coverage"]}
+  - name: reusable-go-ci.yml (workflow_call)
+    color: blue
+    boxes:
+      - {id: contract, title: contract, lines: ["4 typed inputs, 1 optional secret", "outputs: coverage, go-version"]}
+      - {id: test, title: job test, lines: ["go test -coverprofile", "coverage_gate.py"]}
+  - name: actions/setup-go-cached (composite)
+    color: green
+    boxes:
+      - {id: comp, title: 3 steps in the job, lines: ["setup-go with cache", "go env GOVERSION", "go mod download"]}
+  - name: checks
+    color: purple
+    boxes:
+      - {id: chk, title: contract.py + actionlint, lines: ["6 bad callers, each named", "by both tools"]}
+arrows:
+  - {from: call, to: contract, label: inputs}
+  - {from: contract, to: test}
+  - {from: test, to: comp, label: uses}
+  - {from: test, to: report, label: outputs}
+  - {from: chk, to: comp}
+notes:
+  - "The callee can only lower the caller's token permissions; secrets reach it only if passed by name or with inherit."

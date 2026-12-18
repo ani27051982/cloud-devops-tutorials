@@ -1,0 +1,31 @@
+# Diagram spec for the chart anatomy lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A Helm chart and its release history
+subtitle: files are rendered with values into manifests; every install, upgrade and rollback is a revision
+columns:
+  - name: Chart (files)
+    color: gray
+    boxes:
+      - {id: chartyaml, title: Chart.yaml, lines: ["apiVersion v2, version 0.1.0", "appVersion dev = image tag"]}
+      - {id: values, title: values.yaml, lines: ["replicas 2, greeting hello", "-f values-prod.yaml, --set wins"]}
+      - {id: templates, title: templates/, lines: ["_helpers.tpl names and labels", "deployment, service, NOTES.txt"]}
+  - name: helm (client)
+    color: blue
+    boxes:
+      - {id: lint, title: helm lint --strict, lines: ["schema, YAML, best practice"]}
+      - {id: render, title: helm template, lines: ["Go templates + values", "= plain manifests (goldens)"]}
+      - {id: apply, title: helm install / upgrade, lines: ["server-side apply", "--wait until pods are ready"]}
+  - name: kind cluster
+    color: green
+    boxes:
+      - {id: objects, title: Deployment + Service, lines: ["2 pods, maxUnavailable 0", "probes /healthz/*"]}
+      - {id: history, title: Release Secrets, lines: ["sh.helm.release.v1.orders.v1..v4", "install, upgrade, failed, rollback"]}
+arrows:
+  - {from: chartyaml, to: lint}
+  - {from: values, to: render, label: merge}
+  - {from: templates, to: render}
+  - {from: render, to: apply}
+  - {from: apply, to: objects}
+  - {from: apply, to: history, label: revision}
+notes:
+  - "helm rollback 2 is revision 4: it re-applies revision 2's manifests, history is never rewritten."

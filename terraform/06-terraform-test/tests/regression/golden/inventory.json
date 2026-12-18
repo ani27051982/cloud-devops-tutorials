@@ -1,0 +1,51 @@
+{
+  "examples/moto": {
+    "import": 0,
+    "modules": [
+      "artifacts <- ../../modules/artifact-bucket"
+    ],
+    "moved": 0,
+    "outputs": [
+      "account_id",
+      "bucket_arn",
+      "versioning_status"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws 6.8.0"
+    },
+    "resources": [],
+    "variables": [
+      "aws_endpoint: string",
+      "environment: string",
+      "versioning_enabled: bool"
+    ]
+  },
+  "modules/artifact-bucket": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "account_id",
+      "bucket_arn",
+      "bucket_name",
+      "versioning_status"
+    ],
+    "providers": {
+      "aws": "hashicorp/aws >= 6.0, < 7.0"
+    },
+    "resources": [
+      "aws_s3_bucket.this lifecycle=['precondition']",
+      "aws_s3_bucket_public_access_block.this",
+      "aws_s3_bucket_server_side_encryption_configuration.this",
+      "aws_s3_bucket_versioning.this",
+      "data.aws_caller_identity.current"
+    ],
+    "variables": [
+      "environment: string",
+      "force_destroy: bool",
+      "name: string",
+      "tags: map(string)",
+      "versioning_enabled: bool"
+    ]
+  }
+}

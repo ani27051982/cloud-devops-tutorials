@@ -1,0 +1,7 @@
+{
+  "name": "orders-production",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:example-org/orders:environment:production",
+  "description": "GitHub Actions, example-org/orders, environment production",
+  "audiences": ["sts.amazonaws.com"]
+}

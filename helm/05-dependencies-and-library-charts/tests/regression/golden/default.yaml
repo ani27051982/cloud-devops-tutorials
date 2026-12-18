@@ -1,0 +1,168 @@
+---
+# Source: platform/charts/orders-api/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-orders-api
+  labels:
+    helm.sh/chart: orders-api-0.1.0
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: orders-platform
+    app.kubernetes.io/managed-by: Helm
+    environment: dev
+spec:
+  selector:
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/instance: shop
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+---
+# Source: platform/charts/orders-api/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-orders-api
+  labels:
+    helm.sh/chart: orders-api-0.1.0
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: orders-platform
+    app.kubernetes.io/managed-by: Helm
+    environment: dev
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+      app.kubernetes.io/instance: shop
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: orders-api-0.1.0
+        app.kubernetes.io/name: orders-api
+        app.kubernetes.io/instance: shop
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: orders-platform
+        app.kubernetes.io/managed-by: Helm
+        environment: dev
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders-api
+          image: "orders:dev"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GREETING
+              value: "hello from the api"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+
+---
+# Source: platform/charts/orders-worker/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-orders-worker
+  labels:
+    helm.sh/chart: orders-worker-0.1.0
+    app.kubernetes.io/name: orders-worker
+    app.kubernetes.io/instance: shop
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/part-of: orders-platform
+    app.kubernetes.io/managed-by: Helm
+    environment: dev
+spec:
+  replicas: 1
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-worker
+      app.kubernetes.io/instance: shop
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: orders-worker-0.1.0
+        app.kubernetes.io/name: orders-worker
+        app.kubernetes.io/instance: shop
+        app.kubernetes.io/component: worker
+        app.kubernetes.io/part-of: orders-platform
+        app.kubernetes.io/managed-by: Helm
+        environment: dev
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders-worker
+          image: "orders:dev"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GREETING
+              value: "hello from the worker"
+            - name: SHUTDOWN_GRACE_SECONDS
+              value: "30"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

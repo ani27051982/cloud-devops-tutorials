@@ -1,0 +1,18 @@
+# Bad caller fixture for the reusable-workflows lesson: steps on a job that calls a reusable workflow
+# Author: Animesh Kumar Dubey
+# expect: job orders: a job that calls a reusable workflow cannot have steps
+# actionlint: "steps" is not available
+name: Bad caller
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: bad-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      working-directory: apps/orders/go
+    steps:
+      - run: echo hi

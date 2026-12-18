@@ -1,0 +1,111 @@
+# In-cluster Git server for the GitOps lesson: git daemon on port 9418, serving one bare repository, orders.git.
+# Author: Animesh Kumar Dubey
+#
+# The init container turns the files of ConfigMap orders-gitops-seed (the lesson's
+# gitops-repo/apps/orders, created by the test) into the first commit on main.
+# Read-only for clients: changes are committed inside the pod (kubectl exec), as a push would.
+# The image is golang:1.27.5-bookworm because Debian's git includes `git daemon` (alpine/git does not)
+# and the CI/CD lessons already use it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c07-git
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git-server
+  namespace: c07-git
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: git-server
+  template:
+    metadata:
+      labels:
+        app: git-server
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: seed
+          image: golang:1.27.5-bookworm
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              mkdir -p /tmp/work/apps/orders
+              cp /seed/*.yaml /tmp/work/apps/orders/
+              cd /tmp/work
+              git init -q -b main
+              git add .
+              git -c user.name=gitops-lesson -c user.email=gitops-lesson@example.invalid commit -q -m "orders: first version"
+              git clone -q --bare /tmp/work /srv/git/orders.git
+              git -C /srv/git/orders.git log --oneline
+          env:
+            - name: HOME
+              value: /tmp
+          volumeMounts:
+            - {name: seed, mountPath: /seed, readOnly: true}
+            - {name: repos, mountPath: /srv/git}
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: git-daemon
+          image: golang:1.27.5-bookworm
+          command: ["git", "daemon", "--reuseaddr", "--export-all", "--informative-errors",
+                    "--base-path=/srv/git", "--port=9418", "/srv/git"]
+          env:
+            - name: HOME
+              value: /tmp
+          ports:
+            - name: git
+              containerPort: 9418
+          readinessProbe:
+            tcpSocket:
+              port: git
+            periodSeconds: 2
+          volumeMounts:
+            - {name: repos, mountPath: /srv/git}
+            - {name: tmp, mountPath: /tmp}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: seed
+          configMap:
+            name: orders-gitops-seed
+        - name: repos
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git-server
+  namespace: c07-git
+spec:
+  selector:
+    app: git-server
+  ports:
+    - name: git
+      port: 9418
+      targetPort: git

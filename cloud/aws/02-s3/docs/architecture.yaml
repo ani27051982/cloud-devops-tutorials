@@ -1,0 +1,38 @@
+# Diagram spec for cloud/aws/02-s3 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: The orders exports bucket
+subtitle: private, versioned, SSE-KMS by default, tiered by age, reached by short presigned URLs
+columns:
+  - name: Writers and readers
+    color: gray
+    boxes:
+      - {id: task, title: orders task, lines: [PutObject with SSE-KMS]}
+      - {id: browser, title: browser, lines: [presigned PUT, uploads/ only, 5 min]}
+      - {id: analyst, title: analyst, lines: [presigned GET, 5 min]}
+  - name: Bucket guards
+    color: red
+    boxes:
+      - {id: pab, title: Block Public Access, lines: [all four switches on, BucketOwnerEnforced]}
+      - {id: policy, title: bucket policy, lines: [deny http and TLS < 1.2, deny other KMS keys, deny signatures > 10 min]}
+  - name: Storage
+    color: blue
+    boxes:
+      - {id: std, title: STANDARD 0-29 d, lines: ["1,500 GB", $34.50 a month]}
+      - {id: ia, title: STANDARD_IA 30-89 d, lines: ["3,000 GB", $37.50 a month]}
+      - {id: gir, title: GLACIER_IR 90-364 d, lines: ["13,750 GB", $55.00 a month]}
+  - name: History
+    color: amber
+    boxes:
+      - {id: ver, title: versioning, lines: [delete = marker, undelete, roll back]}
+      - {id: nc, title: noncurrent versions, lines: [expire after 60 d, keep newest 3]}
+arrows:
+  - {from: task, to: policy}
+  - {from: browser, to: policy}
+  - {from: analyst, to: policy}
+  - {from: policy, to: std, label: write}
+  - {from: std, to: ia, label: 30 d}
+  - {from: ia, to: gir, label: 90 d}
+  - {from: std, to: ver}
+  - {from: ver, to: nc}
+notes:
+  - 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it (golden/monthly-bill.json).

@@ -1,0 +1,134 @@
+{
+  "output_changes": {
+    "api_token": {
+      "actions": [
+        "create"
+      ],
+      "value": "(sensitive)"
+    },
+    "container_name": {
+      "actions": [
+        "create"
+      ],
+      "value": "orders-dev"
+    },
+    "count_files": {
+      "actions": [
+        "create"
+      ],
+      "value": [
+        "./out/count/0.txt",
+        "./out/count/1.txt",
+        "./out/count/2.txt"
+      ]
+    },
+    "each_files": {
+      "actions": [
+        "create"
+      ],
+      "value": {
+        "alice": "./out/each/alice.txt",
+        "bob": "./out/each/bob.txt",
+        "carol": "./out/each/carol.txt"
+      }
+    },
+    "token_file": {
+      "actions": [
+        "create"
+      ],
+      "value": "./out/token.txt"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "docker_container.orders[0]",
+      "after": {
+        "env": [
+          "APP_VERSION=dev",
+          "GREETING=orders-dev"
+        ],
+        "image": "orders:dev",
+        "name": "orders-dev"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_count[0]",
+      "after": {
+        "content": "alice",
+        "filename": "./out/count/0.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_count[1]",
+      "after": {
+        "content": "bob",
+        "filename": "./out/count/1.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_count[2]",
+      "after": {
+        "content": "carol",
+        "filename": "./out/count/2.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_each[\"alice\"]",
+      "after": {
+        "content": "/home/alice",
+        "filename": "./out/each/alice.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_each[\"bob\"]",
+      "after": {
+        "content": "/home/bob",
+        "filename": "./out/each/bob.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.by_each[\"carol\"]",
+      "after": {
+        "content": "/home/carol",
+        "filename": "./out/each/carol.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_sensitive_file.token",
+      "after": {
+        "content": "(sensitive)",
+        "file_permission": "0600",
+        "filename": "./out/token.txt"
+      }
+    }
+  ],
+  "variables": {
+    "api_token": "(sensitive)",
+    "enable_container": true,
+    "environment": "dev"
+  }
+}

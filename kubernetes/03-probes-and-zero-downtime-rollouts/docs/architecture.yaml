@@ -1,0 +1,34 @@
+# Diagram spec for lesson 03 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Zero-downtime rollout - probes decide who gets traffic, the drain budget decides how a pod leaves
+subtitle: A load pod sends about 50 requests per second through the Service while all 3 pods are replaced; the test counts every status code.
+columns:
+  - name: Load
+    color: gray
+    boxes:
+      - {id: load, title: load pod (curl x3), lines: [GET http://orders/version, every 50 ms per loop, prints each status code]}
+  - name: Service
+    color: blue
+    boxes:
+      - {id: svc, title: Service orders, lines: [EndpointSlice = ready pods, kube-proxy lags about 1 s]}
+  - name: New pod
+    color: green
+    boxes:
+      - {id: start, title: startupProbe, lines: [/healthz/live every 1 s, up to 30 s to start]}
+      - {id: ready, title: readinessProbe, lines: [/healthz/ready every 2 s, 503 for STARTUP_DELAY 5 s]}
+      - {id: live, title: livenessProbe, lines: [/healthz/live every 10 s, restart after 3 failures]}
+  - name: Old pod leaving
+    color: amber
+    boxes:
+      - {id: pre, title: preStop sleep 5 s, lines: [removed from endpoints, still serving]}
+      - {id: drain, title: "SIGTERM, then DRAIN_DELAY 5 s", lines: [readiness 503, still serving]}
+      - {id: grace, title: SHUTDOWN_GRACE up to 10 s, lines: [listener closed, in-flight finish, exit 0 before 30 s]}
+arrows:
+  - {from: load, to: svc, label: 50 req/s}
+  - {from: svc, to: ready, label: only if ready}
+  - {from: start, to: ready}
+  - {from: pre, to: drain}
+  - {from: drain, to: grace}
+notes:
+  - With these settings the test asserts 0 failed requests out of more than 1,000.
+  - The broken overlay removes the probes, the preStop and the drain delay; the same test then sees refused connections (000).

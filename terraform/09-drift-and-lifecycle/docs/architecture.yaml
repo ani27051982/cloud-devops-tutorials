@@ -1,0 +1,26 @@
+# Lesson 09 diagram: drift made outside Terraform, and the lifecycle rule on each object. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Drift and lifecycle - outside changes, and how Terraform may replace
+subtitle: plan -refresh-only shows drift without proposing fixes; lifecycle rules decide how each object may be replaced
+columns:
+  - name: Outside Terraform
+    color: gray
+    boxes:
+      - {id: upd, title: docker update, lines: ["--restart=no", "restart policy drifts"]}
+      - {id: edit, title: edit orders.conf, lines: ["local provider: file gone"]}
+  - name: Managed, drift reverted
+    color: blue
+    boxes:
+      - {id: ctr, title: orders container, lines: ["create_before_destroy", "replace_triggered_by config"]}
+      - {id: conf, title: orders.conf file, lines: ["local_file.rendered_config", "rewritten on apply"]}
+  - name: Protected or ignored
+    color: teal
+    boxes:
+      - {id: vol, title: data volume, lines: ["docker_volume.data", "prevent_destroy"]}
+      - {id: motd, title: motd file, lines: ["local_file.motd", "ignore_changes = [content]"]}
+arrows:
+  - {from: upd, to: ctr, label: drift}
+  - {from: edit, to: conf, label: drift}
+  - {from: ctr, to: vol, label: mounts /data}
+notes:
+  - "terraform_data.config_version holds the config version; changing it replaces the container even though nothing in the container changed."

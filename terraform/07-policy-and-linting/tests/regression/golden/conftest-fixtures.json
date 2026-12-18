@@ -1,0 +1,15 @@
+{
+  "policy/testdata/bad-plan.json": [
+    "aws_instance.bastion: instance metadata must require IMDSv2 tokens",
+    "aws_instance.bastion: missing required tags cost-center, owner",
+    "aws_instance.bastion: root volume must be encrypted",
+    "aws_s3_bucket.Reports: missing required tags cost-center, owner",
+    "aws_s3_bucket_acl.reports: ACL \"public-read\" makes the bucket public",
+    "aws_security_group.bastion: SSH (22) is open to 0.0.0.0/0",
+    "aws_security_group.bastion: missing required tags cost-center, owner"
+  ],
+  "policy/testdata/good-plan.json": [],
+  "policy/testdata/replace-bucket-plan.json": [
+    "aws_s3_bucket.reports: plan deletes a stateful resource (delete+create)"
+  ]
+}

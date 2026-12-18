@@ -1,0 +1,10 @@
+{
+  "always_on_vcpu": 1.0,
+  "concurrency": 80,
+  "db_connections_at_max": 100,
+  "instances": [
+    1,
+    20
+  ],
+  "max_in_flight": 1600
+}

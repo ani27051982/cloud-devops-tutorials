@@ -1,0 +1,8 @@
+# Lesson 05: JSON patch adding --kubelet-insecure-tls to metrics-server (kind only).
+# Author: Animesh Kumar Dubey
+- op: test
+  path: /spec/template/spec/containers/0/name
+  value: metrics-server
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --kubelet-insecure-tls

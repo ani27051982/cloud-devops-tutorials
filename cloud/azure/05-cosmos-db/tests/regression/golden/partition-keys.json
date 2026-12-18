@@ -1,0 +1,39 @@
+{
+  "createdDay": {
+    "distinct": 365,
+    "hot_partition_ru_s": 20000,
+    "largest_logical_gb": 1.1,
+    "problems": [
+      "hot partition needs 20000 RU/s > 10,000",
+      "only 59% of reads name one partition"
+    ],
+    "single_partition_reads": 0.594
+  },
+  "customerId": {
+    "distinct": 47135,
+    "hot_partition_ru_s": 510,
+    "largest_logical_gb": 9.7,
+    "problems": [],
+    "single_partition_reads": 0.99
+  },
+  "id": {
+    "distinct": 400000,
+    "hot_partition_ru_s": 0,
+    "largest_logical_gb": 0.0,
+    "problems": [
+      "only 59% of reads name one partition"
+    ],
+    "single_partition_reads": 0.594
+  },
+  "status": {
+    "distinct": 4,
+    "hot_partition_ru_s": 16008,
+    "largest_logical_gb": 305.3,
+    "problems": [
+      "largest logical partition 305.3 GB > 20 GB",
+      "hot partition needs 16008 RU/s > 10,000",
+      "only 60% of reads name one partition"
+    ],
+    "single_partition_reads": 0.604
+  }
+}

@@ -1,0 +1,21 @@
+# Lesson 06: voluntary disruptions (drain, eviction API) may take at most 1 pod at a time.
+# Author: Animesh Kumar Dubey
+#
+# A PDB limits evictions only: node drains, cluster-autoscaler scale-down, the
+# descheduler. It does not stop `kubectl delete pod`, a Deployment rollout, an HPA
+# scale-down, or a node that simply dies.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: pdb-demo
+  # Pods that are running but not ready may always be evicted, so a broken pod
+  # can never block a drain forever (GA in Kubernetes 1.31).
+  unhealthyPodEvictionPolicy: AlwaysAllow

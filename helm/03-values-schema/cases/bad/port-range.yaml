@@ -1,0 +1,5 @@
+# A port outside 1-65535.
+# Author: Animesh Kumar Dubey
+# expect: at '/service/port': maximum: got 70,000, want 65,535
+service:
+  port: 70000

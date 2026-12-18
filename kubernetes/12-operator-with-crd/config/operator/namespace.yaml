@@ -1,0 +1,6 @@
+# Lesson 12: the operator runs in its own namespace and reconciles OrderServices in every namespace.
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orders-operator

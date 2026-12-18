@@ -1,0 +1,29 @@
+# Diagram spec for cloud/azure/06-container-apps (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders on Azure Container Apps
+subtitle: one YAML for ingress, identity, secrets, probes and scale; checked before deploy, replayed locally
+columns:
+  - name: Ingress
+    color: gray
+    boxes:
+      - {id: client, title: clients, lines: [https only, 100% to latest revision]}
+      - {id: envoy, title: environment ingress, lines: [targetPort 8080, routes to ready replicas]}
+  - name: Replica (orders:1.4.2)
+    color: blue
+    boxes:
+      - {id: startup, title: startup probe, lines: ["/healthz/ready, 2 s x 30", up to 60 s to warm]}
+      - {id: live, title: liveness probe, lines: ["/healthz/live, 10 s x 3", restart if hung]}
+      - {id: ready, title: readiness probe, lines: ["/healthz/ready, 5 s x 2", out of rotation in 10 s]}
+  - name: Platform
+    color: green
+    boxes:
+      - {id: kv, title: Key Vault reference, lines: [DATABASE_URL via managed identity]}
+      - {id: keda, title: HTTP scale rule, lines: [50 requests per replica, 2 to 10 replicas]}
+      - {id: stop, title: SIGTERM, lines: [drain 10 s + grace 15 s, terminationGracePeriod 35 s]}
+arrows:
+  - {from: client, to: envoy}
+  - {from: envoy, to: ready}
+  - {from: kv, to: startup}
+  - {from: stop, to: ready}
+notes:
+  - "Liveness never checks the database: when it is down every replica would restart at once. Readiness takes the replica out instead."

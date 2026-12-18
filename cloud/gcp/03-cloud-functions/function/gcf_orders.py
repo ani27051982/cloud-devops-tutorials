@@ -1,0 +1,88 @@
+"""The orders functions' logic, free of HTTP and Pub/Sub so it can be tested on its own.
+
+Author: Animesh Kumar Dubey
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from datetime import datetime, timezone
+
+
+class Invalid(ValueError):
+    """The request breaks the contract: 400, never retried."""
+
+
+class Transient(RuntimeError):
+    """A dependency is down: let the platform retry."""
+
+
+MAX_LINES = 50
+
+
+def order_id(idempotency_key: str | None) -> str:
+    """Same key, same id: a client retry does not create a second order."""
+    if idempotency_key:
+        if not 8 <= len(idempotency_key) <= 128:
+            raise Invalid("Idempotency-Key must be 8..128 characters")
+        return hashlib.sha256(idempotency_key.encode()).hexdigest()[:16]
+    return uuid.uuid4().hex[:16]
+
+
+def parse_order(body, idempotency_key: str | None) -> dict:
+    if not isinstance(body, dict):
+        raise Invalid("body must be a JSON object")
+    customer = body.get("customerId")
+    if not isinstance(customer, str) or not customer:
+        raise Invalid("customerId is required")
+    lines = body.get("lines")
+    if not isinstance(lines, list) or not 1 <= len(lines) <= MAX_LINES:
+        raise Invalid(f"lines must have 1..{MAX_LINES} entries")
+    total = 0
+    for i, line in enumerate(lines):
+        if not isinstance(line, dict) or not isinstance(line.get("sku"), str):
+            raise Invalid(f"lines[{i}].sku is required")
+        qty, price = line.get("qty"), line.get("unitPriceCents")
+        if not isinstance(qty, int) or not isinstance(price, int) or qty < 1 or price < 0:
+            raise Invalid(f"lines[{i}] needs qty >= 1 and unitPriceCents >= 0 (integers)")
+        total += qty * price
+    return {"id": order_id(idempotency_key), "customerId": customer, "lines": lines, "totalCents": total}
+
+
+def created_event(order: dict, now: datetime | None = None) -> dict:
+    when = (now or datetime.now(timezone.utc)).isoformat().replace("+00:00", "Z")
+    return {"type": "order.created", "orderId": order["id"], "customerId": order["customerId"],
+            "totalCents": order["totalCents"], "at": when}
+
+
+def problem(status: int, detail: str) -> tuple[str, int, dict]:
+    """An RFC 9457 problem response for Flask."""
+    body = json.dumps({"type": "about:blank", "status": status, "detail": detail})
+    return body, status, {"Content-Type": "application/problem+json"}
+
+
+def reserve_stock(event: dict) -> None:
+    """The downstream call the event handler makes (a seam for tests; a no-op here)."""
+
+
+def handle_created(payload: bytes, message_id: str, seen: set[str], reserve=reserve_stock) -> str:
+    """Process one order.created message: processed, duplicate or rejected.
+
+    Pub/Sub delivers at least once, so a repeated message id is acknowledged and skipped.
+    A malformed message is acknowledged too (retrying cannot fix it); a Transient error is
+    raised so the platform redelivers.
+    """
+    if message_id in seen:
+        return "duplicate"
+    try:
+        event = json.loads(payload)
+        if not isinstance(event, dict) or event.get("type") != "order.created" or "orderId" not in event:
+            raise ValueError("not an order.created event")
+    except ValueError:
+        seen.add(message_id)
+        return "rejected"
+    reserve(event)  # may raise Transient: not marked seen, so the retry runs it
+    seen.add(message_id)
+    return "processed"

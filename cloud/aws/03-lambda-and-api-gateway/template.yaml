@@ -1,0 +1,80 @@
+# SAM template for the orders API: one function, one HTTP API, one DynamoDB table.
+# Author: Animesh Kumar Dubey
+#
+# `sam deploy --guided` deploys it to a real account; the lesson's tests only parse it and
+# create the same function and routes in Moto. Numbers that matter are explained in README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Orders API on Lambda and API Gateway (HTTP API)
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 10
+    Tracing: Active
+    LoggingConfig:
+      LogFormat: JSON
+      ApplicationLogLevel: INFO
+
+Resources:
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      SSESpecification: {SSEEnabled: true}
+
+  OrdersApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 200
+        ThrottlingRateLimit: 100
+      AccessLogSettings:
+        DestinationArn: !GetAtt AccessLogs.Arn
+        Format: '{"requestId":"$context.requestId","status":"$context.status","latency":"$context.integrationLatency","route":"$context.routeKey"}'
+
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: orders-api
+      CodeUri: orders_lambda/
+      Handler: handler.handler
+      ReservedConcurrentExecutions: 50
+      Environment:
+        Variables:
+          ORDERS_TABLE: !Ref OrdersTable
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref OrdersTable}
+      Events:
+        ListOrders:
+          Type: HttpApi
+          Properties: {ApiId: !Ref OrdersApi, Method: GET, Path: /orders, TimeoutInMillis: 12000}
+        CreateOrder:
+          Type: HttpApi
+          Properties: {ApiId: !Ref OrdersApi, Method: POST, Path: /orders, TimeoutInMillis: 12000}
+        GetOrder:
+          Type: HttpApi
+          Properties: {ApiId: !Ref OrdersApi, Method: GET, Path: "/orders/{id}", TimeoutInMillis: 12000}
+
+  OrdersFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/orders-api
+      RetentionInDays: 30
+
+  AccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${OrdersApi}.execute-api.${AWS::Region}.amazonaws.com"

@@ -1,0 +1,57 @@
+{
+  "output_changes": {
+    "report_path": {
+      "actions": [
+        "create"
+      ],
+      "value": "./out/report.txt"
+    },
+    "server_name": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_file.report",
+      "after": {
+        "filename": "./out/report.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "local_sensitive_file.db_password",
+      "after": {
+        "file_permission": "0600",
+        "filename": "./out/db-password.txt"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "random_password.db",
+      "after": {
+        "length": 24,
+        "special": false
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "random_pet.server",
+      "after": {
+        "length": 2,
+        "prefix": "orders-dev"
+      }
+    }
+  ]
+}

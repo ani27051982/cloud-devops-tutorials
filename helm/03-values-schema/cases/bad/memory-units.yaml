@@ -1,0 +1,9 @@
+# 64M is megabytes (10^6), not mebibytes; the chart only accepts Mi or Gi to avoid that mix-up.
+# Author: Animesh Kumar Dubey
+# expect: at '/resources/limits/memory': '64M' does not match pattern
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64M

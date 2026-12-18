@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="681" viewBox="0 0 1120 681" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="681" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Variables, locals, count versus for_each, dynamic blocks</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">remove "bob" from three users - count touches 2 resources, for_each touches 1</text>
+<rect x="40.0" y="99.0" width="300.0" height="499.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Inputs</text>
+<rect x="410.0" y="99.0" width="300.0" height="499.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Expansion</text>
+<rect x="780.0" y="99.0" width="300.0" height="499.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Result</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">var.users</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">[alice, bob, carol]</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">validated: unique, lower-case</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">var.api_token</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">sensitive = true</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">no default, &gt;= 16 chars</text>
+<rect x="65.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">var.container_ports</text>
+<text x="83.0" y="441.1" font-size="13" fill="#4a5565">list(object)</text>
+<text x="83.0" y="460.1" font-size="13" fill="#4a5565">external = optional(number)</text>
+<rect x="435.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">count = length(users)</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">[0] alice [1] bob [2] carol</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">remove bob: [1] replaced, [2]</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">destroyed</text>
+<rect x="435.0" y="284.0" width="250.0" height="137.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">for_each =</text>
+<text x="453.0" y="334.9" font-size="16" font-weight="bold" fill="#1d2430">users_by_name</text>
+<text x="453.0" y="360.1" font-size="13" fill="#4a5565">[alice] [bob] [carol]</text>
+<text x="453.0" y="379.1" font-size="13" fill="#4a5565">remove bob: only [bob]</text>
+<text x="453.0" y="398.1" font-size="13" fill="#4a5565">destroyed</text>
+<rect x="435.0" y="447.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="475.9" font-size="16" font-weight="bold" fill="#1d2430">dynamic ports / labels</text>
+<text x="453.0" y="501.1" font-size="13" fill="#4a5565">one block per list item</text>
+<text x="453.0" y="520.1" font-size="13" fill="#4a5565">labels from merge(common,</text>
+<text x="453.0" y="539.1" font-size="13" fill="#4a5565">extra)</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">out/count</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">one file per instance</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">out/token.txt (0600)</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">plan: (sensitive value)</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">state: clear text</text>
+<rect x="805.0" y="368.0" width="250.0" height="118.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">container</text>
+<text x="823.0" y="418.9" font-size="16" font-weight="bold" fill="#1d2430">orders-&lt;env&gt;</text>
+<text x="823.0" y="444.1" font-size="13" fill="#4a5565">random host port -&gt; 8080</text>
+<text x="823.0" y="463.1" font-size="13" fill="#4a5565">labels app, environment, team</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,200.5 745.0,200.5 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="685.0,352.5 745.0,352.5 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="315.0,435.0 375.0,435.0 375.0,504.5 435.0,504.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,504.5 425.0,509.5 425.0,499.5" fill="#3d4756"/>
+<polyline points="685.0,504.5 745.0,504.5 745.0,427.0 805.0,427.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,427.0 795.0,432.0 795.0,422.0" fill="#3d4756"/>
+<text x="40.0" y="636.0" font-size="15" fill="#4a5565">- count is an on/off switch for the container (enable_container ? 1 : 0); for_each is for collections with stable keys.</text>
+</svg>

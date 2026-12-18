@@ -1,0 +1,34 @@
+# Diagram spec for the matrix-and-caching lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: One job definition, six jobs, four caches
+subtitle: cross product, then exclude, then include; each OS, architecture and Go version keeps its own cache
+columns:
+  - name: strategy.matrix
+    color: gray
+    boxes:
+      - {id: axes, title: "os x go x store", lines: ["3 x 1 x 2 = 6 combinations"]}
+      - {id: ex, title: exclude, lines: ["macos-15 + postgres", "6 - 1 = 5"]}
+      - {id: inc, title: include, lines: ["race on ubuntu + postgres", "go stable: new job, 6 in all"]}
+  - name: jobs (max-parallel 4)
+    color: blue
+    boxes:
+      - {id: lin, title: ubuntu-24.04 x3, lines: ["memory, postgres (race)", "stable (continue-on-error)"]}
+      - {id: arm, title: ubuntu-24.04-arm x2, lines: ["memory, postgres"]}
+      - {id: mac, title: macos-15 x1, lines: ["memory, no service"]}
+  - name: actions/cache
+    color: green
+    boxes:
+      - {id: key, title: "key", lines: ["go-OS-ARCH-GO-hash(go.sum)"]}
+      - {id: rk, title: restore-keys, lines: ["go-OS-ARCH-GO-", "newest partial match"]}
+arrows:
+  - {from: axes, to: ex}
+  - {from: ex, to: inc}
+  - {from: inc, to: lin}
+  - {from: inc, to: arm}
+  - {from: inc, to: mac}
+  - {from: lin, to: key, label: save}
+  - {from: arm, to: key}
+  - {from: mac, to: key}
+  - {from: key, to: rk, label: on a miss}
+notes:
+  - "fail-fast: false lets every combination finish; continue-on-error keeps the go stable job from failing the run."

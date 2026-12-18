@@ -1,0 +1,6 @@
+# Lesson 04: a pod that allocates more memory than its limit, to show an OOMKill.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - memory-hog.yaml

@@ -1,0 +1,31 @@
+# Lesson 02 diagram: inputs, locals, count versus for_each, dynamic blocks. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Variables, locals, count versus for_each, dynamic blocks
+subtitle: remove "bob" from three users - count touches 2 resources, for_each touches 1
+columns:
+  - name: Inputs
+    color: blue
+    boxes:
+      - {id: users, title: "var.users", lines: ["[alice, bob, carol]", "validated: unique, lower-case"]}
+      - {id: token, title: "var.api_token", lines: ["sensitive = true", "no default, >= 16 chars"]}
+      - {id: ports, title: "var.container_ports", lines: ["list(object)", "external = optional(number)"]}
+  - name: Expansion
+    color: purple
+    boxes:
+      - {id: count, title: "count = length(users)", lines: ["[0] alice  [1] bob  [2] carol", "remove bob: [1] replaced, [2] destroyed"]}
+      - {id: each, title: "for_each = users_by_name", lines: ["[alice] [bob] [carol]", "remove bob: only [bob] destroyed"]}
+      - {id: dyn, title: dynamic ports / labels, lines: ["one block per list item", "labels from merge(common, extra)"]}
+  - name: Result
+    color: green
+    boxes:
+      - {id: files, title: out/count, out/each, lines: [one file per instance]}
+      - {id: secret, title: out/token.txt (0600), lines: ["plan: (sensitive value)", "state: clear text"]}
+      - {id: ctr, title: container orders-<env>, lines: ["random host port -> 8080", "labels app, environment, team"]}
+arrows:
+  - {from: users, to: count}
+  - {from: count, to: files}
+  - {from: each, to: files}
+  - {from: ports, to: dyn}
+  - {from: dyn, to: ctr}
+notes:
+  - "count is an on/off switch for the container (enable_container ? 1 : 0); for_each is for collections with stable keys."

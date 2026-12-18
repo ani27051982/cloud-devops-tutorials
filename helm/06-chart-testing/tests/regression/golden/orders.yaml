@@ -1,0 +1,148 @@
+---
+# Source: orders/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    helm.sh/chart: orders-0.6.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+
+---
+# Source: orders/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels:
+    helm.sh/chart: orders-0.6.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: orders
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: orders
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: "orders:dev"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_VERSION
+              value: "dev"
+            - name: GREETING
+              value: "hello"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+# Source: orders/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: orders-test-connection
+  labels:
+    helm.sh/chart: orders-0.6.0
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "dev"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: curl
+      image: curlimages/curl:8.24.0
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -eu
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 2 http://orders:80/healthz/ready
+          echo
+          version=$(curl -fsS http://orders:80/version)
+          echo "$version"
+          echo "$version" | grep -q '"greeting":"hello"' || { echo 'expected greeting hello'; exit 1; }
+          created=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{"item":"helm-test","quantity":1}' http://orders:80/orders)
+          echo "$created"
+          id=$(echo "$created" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+          curl -fsS http://orders:80/orders/"$id" | grep -q '"item":"helm-test"'
+          echo "helm test passed"
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+

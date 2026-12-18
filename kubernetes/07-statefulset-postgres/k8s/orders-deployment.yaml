@@ -1,0 +1,64 @@
+# Lesson 07: orders, now stateless for real: every replica reads and writes PostgreSQL.
+# Author: Animesh Kumar Dubey
+#
+# DATABASE_URL is built from the Secret with $(VAR) expansion: Kubernetes
+# substitutes variables defined earlier in the same env list, so the password
+# never appears in the manifest.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgres://orders:$(POSTGRES_PASSWORD)@postgres-0.postgres:5432/orders?sslmode=disable
+          startupProbe:                  # the app retries the database for up to 60 s before listening
+            httpGet:
+              path: /healthz/live
+              port: http
+            periodSeconds: 2
+            failureThreshold: 45
+          readinessProbe:                # 503 DB_DOWN while PostgreSQL is away
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

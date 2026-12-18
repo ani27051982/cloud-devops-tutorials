@@ -1,0 +1,21 @@
+# AppProject for the GitOps lesson: the orders Application may read only the in-cluster repository and deploy only to c07-orders.
+# Author: Animesh Kumar Dubey
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: orders
+  namespace: argocd
+spec:
+  description: The orders service, deployed from the lesson's in-cluster Git server
+  sourceRepos:
+    - git://git-server.c07-git.svc.cluster.local/orders.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: c07-orders
+  # No cluster-scoped objects: the namespace is created outside Argo CD.
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service

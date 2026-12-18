@@ -1,0 +1,2 @@
+{{/* The API's Service, from the library. Author: Animesh Kumar Dubey */}}
+{{ include "common.service" . }}

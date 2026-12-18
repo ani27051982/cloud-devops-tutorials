@@ -1,0 +1,6 @@
+# Namespace for Argo CD (GitOps lesson).
+# Author: Animesh Kumar Dubey
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd

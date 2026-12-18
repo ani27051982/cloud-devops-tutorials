@@ -1,0 +1,31 @@
+# Lesson 03 diagram: module composition and versioning by path. Rendered by tools/render_diagrams.py.
+# Author: Animesh Kumar Dubey
+title: Modules - one interface, many instances, versions pinned by path
+subtitle: naming/v1 feeds three sites; static-site v2 is used twice, v1 once until it is upgraded
+columns:
+  - name: Root configuration
+    color: blue
+    boxes:
+      - {id: root, title: main.tf, lines: ["pins local 2.5.3, random 3.7.2", "org = acme, environment = dev"]}
+      - {id: up, title: upgrade_override.tf, lines: ["wiki source -> v2", "needs terraform init"]}
+  - name: Module calls
+    color: purple
+    boxes:
+      - {id: name, title: "module.name[blog|docs|wiki]", lines: ["./modules/naming/v1", "pure function: acme-dev-<app>"]}
+      - {id: blog, title: module.blog, lines: ["./modules/static-site/v2", "2 pages + index"]}
+      - {id: docs, title: module.docs, lines: ["./modules/static-site/v2", "2 pages + index"]}
+      - {id: wiki, title: module.wiki, lines: ["./modules/static-site/v1", "2 pages, no index"]}
+  - name: Resources in state
+    color: green
+    boxes:
+      - {id: r1, title: "module.blog.*", lines: ["random_id.suffix", "local_file.page[about|posts]", local_file.index]}
+      - {id: r2, title: "module.docs.*", lines: [same addresses, own random id]}
+      - {id: r3, title: "module.wiki.*", lines: ["upgrade: 2 replaced, 1 created", "site_id unchanged"]}
+arrows:
+  - {from: root, to: name}
+  - {from: blog, to: r1}
+  - {from: docs, to: r2}
+  - {from: wiki, to: r3}
+  - {from: name, to: blog, label: name output}
+notes:
+  - "Modules declare provider floors (>= 2.5, < 3.0) and no provider blocks; the root pins the exact version for every module."

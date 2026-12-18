@@ -1,0 +1,64 @@
+# Lesson 04: orders as a Burstable pod, with a Service so the test can load it from inside the cluster.
+# Author: Animesh Kumar Dubey
+#
+# Burstable: requests set (used for scheduling), limits higher or missing.
+# No CPU limit: it may use any idle CPU on the node and is never throttled;
+# under contention it gets CPU in proportion to its 100m request (cpu.weight).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-burstable
+  labels:
+    app.kubernetes.io/name: orders-burstable
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-burstable
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-burstable
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-burstable
+  labels:
+    app.kubernetes.io/name: orders-burstable
+spec:
+  selector:
+    app.kubernetes.io/name: orders-burstable
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

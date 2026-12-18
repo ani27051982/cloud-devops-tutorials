@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="749" viewBox="0 0 1490 749" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="749" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Jobs and CronJobs - run to completion, retry with limits, fail fast when retrying cannot help</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">One Indexed Job seeds 6 orders 3 at a time, two Jobs fail in different ways, and a CronJob run triggered by hand reports orders=6.</text>
+<rect x="40.0" y="99.0" width="300.0" height="567.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Triggers</text>
+<rect x="410.0" y="99.0" width="300.0" height="567.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Jobs</text>
+<rect x="780.0" y="99.0" width="300.0" height="567.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Outcome</text>
+<rect x="1150.0" y="99.0" width="300.0" height="567.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#127a7a">Service</text>
+<rect x="65.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">kubectl apply -k jobs</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">three Jobs at once</text>
+<rect x="65.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">kubectl create job</text>
+<text x="83.0" y="300.1" font-size="13" fill="#4a5565">--from=cronjob/orders-digest</text>
+<rect x="65.0" y="349.0" width="250.0" height="115.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="377.9" font-size="16" font-weight="bold" fill="#1d2430">CronJob orders-digest</text>
+<text x="83.0" y="403.1" font-size="13" fill="#4a5565">0 6 * * * Etc/UTC</text>
+<text x="83.0" y="422.1" font-size="13" fill="#4a5565">concurrencyPolicy Forbid</text>
+<text x="83.0" y="441.1" font-size="13" fill="#4a5565">history 3 ok / 1 failed</text>
+<rect x="435.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">seed-orders</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">Indexed</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">completions 6</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">parallelism 3</text>
+<rect x="435.0" y="284.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">doomed</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">exit 1</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">backoffLimit 2</text>
+<rect x="435.0" y="406.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">bad-config</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">exit 42</text>
+<text x="453.0" y="479.1" font-size="13" fill="#4a5565">podFailurePolicy FailJob</text>
+<rect x="435.0" y="528.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="556.9" font-size="16" font-weight="bold" fill="#1d2430">digest-manual</text>
+<text x="453.0" y="582.1" font-size="13" fill="#4a5565">GET /orders</text>
+<text x="453.0" y="601.1" font-size="13" fill="#4a5565">counts ids</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Complete</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">succeeded 6</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">completedIndexes 0-5</text>
+<rect x="805.0" y="265.0" width="250.0" height="118.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Failed</text>
+<text x="823.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">(BackoffLimitExceeded)</text>
+<text x="823.0" y="341.1" font-size="13" fill="#4a5565">3 pods</text>
+<text x="823.0" y="360.1" font-size="13" fill="#4a5565">backoff 10 s then 20 s</text>
+<rect x="805.0" y="409.0" width="250.0" height="118.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="437.9" font-size="16" font-weight="bold" fill="#1d2430">Failed</text>
+<text x="823.0" y="459.9" font-size="16" font-weight="bold" fill="#1d2430">(PodFailurePolicy)</text>
+<text x="823.0" y="485.1" font-size="13" fill="#4a5565">1 pod</text>
+<text x="823.0" y="504.1" font-size="13" fill="#4a5565">no retries wasted</text>
+<rect x="805.0" y="553.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="581.9" font-size="16" font-weight="bold" fill="#1d2430">Complete</text>
+<text x="823.0" y="607.1" font-size="13" fill="#4a5565">log line orders=6</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">1 replica</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">in-memory store</text>
+<polyline points="315.0,181.5 375.0,181.5 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="315.0,284.5 375.0,284.5 375.0,576.0 435.0,576.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,576.0 425.0,581.0 425.0,571.0" fill="#3d4756"/>
+<polyline points="190.0,349.0 190.0,323.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,323.0 195.0,333.0 185.0,333.0" fill="#3d4756"/>
+<rect x="194.0" y="326.0" width="81.1" height="20" fill="white"/>
+<text x="198.0" y="339.2" font-size="12" fill="#4a5565">jobTemplate</text>
+<polyline points="685.0,200.5 745.0,200.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<polyline points="685.0,332.0 745.0,332.0 745.0,324.0 805.0,324.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,324.0 795.0,329.0 795.0,319.0" fill="#3d4756"/>
+<polyline points="685.0,454.0 745.0,454.0 745.0,468.0 805.0,468.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,468.0 795.0,473.0 795.0,463.0" fill="#3d4756"/>
+<polyline points="685.0,576.0 745.0,576.0 745.0,591.5 805.0,591.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,591.5 795.0,596.5 795.0,586.5" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="167.0" width="58.2" height="20" fill="white"/>
+<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">POST x6</text>
+<text x="40.0" y="704.0" font-size="15" fill="#4a5565">- Every Job has activeDeadlineSeconds and ttlSecondsAfterFinished, so nothing runs or lingers forever.</text>
+</svg>

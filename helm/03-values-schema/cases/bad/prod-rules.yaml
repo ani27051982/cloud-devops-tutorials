@@ -1,0 +1,5 @@
+# prod with the dev defaults: 2 replicas and no tag break both prod rules at once.
+# Author: Animesh Kumar Dubey
+# expect: at '/replicaCount': minimum: got 2, want 3
+# expect: at '/image/tag': minLength: got 0, want 1
+environment: prod

@@ -1,0 +1,21 @@
+# Author: Animesh Kumar Dubey
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+node_modules/
+target/
+build/
+dist/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+*.tfplan
+kubeconfig*
+.env
+.idea/
+.vscode/
+*.iml
+.DS_Store

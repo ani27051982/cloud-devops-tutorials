@@ -1,0 +1,5 @@
+# Image references are lower case; Orders would fail at pull time, minutes later.
+# Author: Animesh Kumar Dubey
+# expect: at '/image/repository': 'Orders' does not match pattern
+image:
+  repository: Orders

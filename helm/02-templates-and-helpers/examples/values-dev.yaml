@@ -1,0 +1,10 @@
+# Dev overrides: one replica, every feature flag on, a debug variable.
+# Author: Animesh Kumar Dubey
+replicaCount: 1
+config:
+  greeting: "dev build of {{ .Chart.Name }} {{ .Chart.Version }}"
+  featureFlags:
+    fastCheckout: true
+    newPricing: true
+extraEnv:
+  LOG_LEVEL: debug

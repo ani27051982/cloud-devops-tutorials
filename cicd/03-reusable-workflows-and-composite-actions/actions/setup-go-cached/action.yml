@@ -1,0 +1,36 @@
+# Composite action for the reusable-workflows lesson: install Go, restore its caches, download modules.
+# Author: Animesh Kumar Dubey
+#
+# Used as  uses: ./.github/actions/setup-go-cached  after actions/checkout.
+# Composite steps run in the caller's job: same runner, same workspace, same token.
+name: Set up Go with caches
+description: actions/setup-go with the module and build cache keyed on one module's go.sum, then go mod download
+inputs:
+  go-version:
+    description: Go version (a version, or stable)
+    required: false
+    default: "1.27"
+  working-directory:
+    description: Folder that holds go.mod and go.sum
+    required: true
+outputs:
+  go-version:
+    description: The Go version that was installed, for example go1.27.5
+    value: ${{ steps.version.outputs.go-version }}
+  cache-hit:
+    description: Whether setup-go restored an exact cache
+    value: ${{ steps.setup.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: setup
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache-dependency-path: ${{ inputs.working-directory }}/go.sum
+    - id: version
+      shell: bash
+      run: echo "go-version=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: go mod download

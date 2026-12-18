@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Values schema for the orders chart: helm lint, template, install and upgrade validate the merged values against it before any template runs. Author: Animesh Kumar Dubey",
+  "title": "orders chart values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["environment", "replicaCount", "image", "greeting", "service", "resources", "strategy"],
+  "properties": {
+    "environment": {
+      "description": "Where the release runs; prod tightens the rules below.",
+      "enum": ["dev", "staging", "prod"]
+    },
+    "replicaCount": {
+      "description": "Pods to run.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "pullPolicy"],
+      "properties": {
+        "repository": {
+          "description": "Image name without the tag, lower case.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._/-][a-z0-9]+)*$"
+        },
+        "tag": {
+          "description": "Image tag; empty means the chart's appVersion; never latest.",
+          "type": "string",
+          "pattern": "^([A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?$",
+          "not": {"const": "latest"}
+        },
+        "pullPolicy": {"enum": ["IfNotPresent", "Always", "Never"]}
+      }
+    },
+    "greeting": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "port"],
+      "properties": {
+        "type": {"enum": ["ClusterIP", "NodePort", "LoadBalancer"]},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": {
+          "type": "object",
+          "required": ["cpu", "memory"],
+          "properties": {
+            "cpu": {"type": "string", "pattern": "^[0-9]+m?$"},
+            "memory": {"$ref": "#/$defs/memory"}
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": ["memory"],
+          "properties": {
+            "memory": {"$ref": "#/$defs/memory"}
+          }
+        }
+      }
+    },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxSurge": {"$ref": "#/$defs/intOrPercent"},
+        "maxUnavailable": {"$ref": "#/$defs/intOrPercent"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"environment": {"const": "prod"}}},
+      "then": {
+        "properties": {
+          "replicaCount": {"minimum": 3},
+          "image": {"required": ["tag"], "properties": {"tag": {"minLength": 1}}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "memory": {
+      "description": "Kubernetes memory quantity in Mi or Gi, for example 64Mi.",
+      "type": "string",
+      "pattern": "^[0-9]+(Mi|Gi)$"
+    },
+    "intOrPercent": {
+      "oneOf": [
+        {"type": "integer", "minimum": 0},
+        {"type": "string", "pattern": "^[0-9]{1,3}%$"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# What Cloud Functions installs for this function. Author: Animesh Kumar Dubey
+functions-framework==3.10.3
+google-cloud-pubsub==2.44.1

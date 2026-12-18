@@ -1,0 +1,31 @@
+# Diagram spec for the hooks-and-migrations lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: A pre-upgrade hook migrates the schema before any new pod starts
+subtitle: "helm upgrade: hooks by weight (ConfigMap -5, Job 0), wait for the Job, then apply the Deployment"
+columns:
+  - name: release db (separate)
+    color: teal
+    boxes:
+      - {id: secret, title: Secret db-postgres, lines: ["host, port, user, password", "url for DATABASE_URL"]}
+      - {id: pg, title: StatefulSet db-postgres, lines: ["postgres:17.12, 1Gi PVC", "schema_migrations: 001, 002, 003"]}
+  - name: helm upgrade orders
+    color: blue
+    boxes:
+      - {id: cm, title: "1. ConfigMap hook (-5)", lines: ["migrate.sh + migrations/*.sql", "+ migrations.extra"]}
+      - {id: job, title: "2. Job hook (0)", lines: ["postgres:17.12 runs migrate.sh", "backoffLimit 1, deadline 300 s"]}
+      - {id: deploy, title: "3. Deployment (v2)", lines: ["only after the Job completed", "maxSurge 1, maxUnavailable 0"]}
+  - name: result
+    color: green
+    boxes:
+      - {id: old, title: v1 pods, lines: ["keep serving while", "the Job runs"]}
+      - {id: done, title: Job succeeded, lines: ["applied 003_orders_note", "kept until the next upgrade"]}
+      - {id: pods, title: v2 pods, lines: ["created after the Job's", "completionTime (asserted)"]}
+arrows:
+  - {from: cm, to: job, label: mounted}
+  - {from: secret, to: job, label: PG* env}
+  - {from: job, to: pg, label: psql}
+  - {from: job, to: done}
+  - {from: job, to: deploy, label: then}
+  - {from: deploy, to: pods}
+notes:
+  - "The database is its own release: a pre-install hook runs before the release's own objects exist."

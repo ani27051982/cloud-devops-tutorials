@@ -1,0 +1,57 @@
+{
+  "if": {
+    "build": "needs.meta.outputs.publish == 'true'",
+    "lint": "success()",
+    "meta": "success()",
+    "summary": "always()",
+    "test": "success()"
+  },
+  "needs": {
+    "build": [
+      "lint",
+      "meta",
+      "test"
+    ],
+    "lint": [],
+    "meta": [],
+    "summary": [
+      "build",
+      "lint",
+      "meta",
+      "test"
+    ],
+    "test": []
+  },
+  "outputs": {
+    "build": {
+      "image": "${{ steps.push.outputs.image }}"
+    },
+    "lint": {},
+    "meta": {
+      "publish": "${{ steps.version.outputs.publish }}",
+      "version": "${{ steps.version.outputs.version }}"
+    },
+    "summary": {},
+    "test": {}
+  },
+  "timeouts": {
+    "build": 15,
+    "lint": 10,
+    "meta": 5,
+    "summary": 5,
+    "test": 15
+  },
+  "waves": [
+    [
+      "lint",
+      "meta",
+      "test"
+    ],
+    [
+      "build"
+    ],
+    [
+      "summary"
+    ]
+  ]
+}

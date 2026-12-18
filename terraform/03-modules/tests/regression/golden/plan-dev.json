@@ -1,0 +1,169 @@
+{
+  "output_changes": {
+    "index_paths": {
+      "actions": [
+        "create"
+      ],
+      "value": {
+        "blog": "./out/acme-dev-blog/index.html",
+        "docs": "./out/acme-dev-docs/index.html"
+      }
+    },
+    "names": {
+      "actions": [
+        "create"
+      ],
+      "value": {
+        "blog": "acme-dev-blog",
+        "docs": "acme-dev-docs",
+        "wiki": "acme-dev-wiki"
+      }
+    },
+    "page_counts": {
+      "actions": [
+        "create"
+      ],
+      "value": {
+        "blog": 2,
+        "docs": 2,
+        "wiki": 2
+      }
+    },
+    "site_ids": {
+      "actions": [
+        "create"
+      ],
+      "value": "(known after apply)"
+    }
+  },
+  "resource_changes": [
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.blog.local_file.index",
+      "after": {
+        "content": "<ul><li><a href='about.html'>About</a></li><li><a href='posts.html'>Posts</a></li></ul>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-blog/index.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.blog.local_file.page[\"about\"]",
+      "after": {
+        "content": "<h1>About</h1><p>Who we are.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-blog/about.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.blog.local_file.page[\"posts\"]",
+      "after": {
+        "content": "<h1>Posts</h1><p>Release notes.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-blog/posts.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.blog.random_id.suffix",
+      "after": {
+        "byte_length": 2,
+        "keepers": {
+          "site_name": "acme-dev-blog"
+        }
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.docs.local_file.index",
+      "after": {
+        "content": "<ul><li><a href='install.html'>Install</a></li><li><a href='usage.html'>Usage</a></li></ul>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-docs/index.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.docs.local_file.page[\"install\"]",
+      "after": {
+        "content": "<h1>Install</h1><p>Run make init.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-docs/install.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.docs.local_file.page[\"usage\"]",
+      "after": {
+        "content": "<h1>Usage</h1><p>Run make apply.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-docs/usage.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.docs.random_id.suffix",
+      "after": {
+        "byte_length": 2,
+        "keepers": {
+          "site_name": "acme-dev-docs"
+        }
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.wiki.local_file.page[\"faq\"]",
+      "after": {
+        "content": "<h1>faq</h1><p>Questions.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-wiki/faq.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.wiki.local_file.page[\"home\"]",
+      "after": {
+        "content": "<h1>home</h1><p>Wiki home.</p>",
+        "file_permission": "0644",
+        "filename": "./out/acme-dev-wiki/home.html"
+      }
+    },
+    {
+      "actions": [
+        "create"
+      ],
+      "address": "module.wiki.random_id.suffix",
+      "after": {
+        "byte_length": 2,
+        "keepers": {
+          "site_name": "acme-dev-wiki"
+        }
+      }
+    }
+  ],
+  "variables": {
+    "environment": "dev",
+    "org": "acme"
+  }
+}

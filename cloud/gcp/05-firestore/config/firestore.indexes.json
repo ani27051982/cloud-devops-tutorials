@@ -1,0 +1,18 @@
+{
+  "_comment": "Composite indexes and field overrides for the orders database (the file `firebase deploy --only firestore:indexes` and `gcloud firestore indexes` work from). Author: Animesh Kumar Dubey",
+  "indexes": [
+    {"collectionGroup": "orders", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "customerId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "orders", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "orders", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "customerId", "order": "ASCENDING"}, {"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "totalCents", "order": "DESCENDING"}]},
+    {"collectionGroup": "outbox", "queryScope": "COLLECTION_GROUP",
+     "fields": [{"fieldPath": "published", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "ASCENDING"}]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup": "orders", "fieldPath": "lines", "indexes": []},
+    {"collectionGroup": "orders", "fieldPath": "note", "indexes": []},
+    {"collectionGroup": "outbox", "fieldPath": "expireAt", "ttl": true, "indexes": []}
+  ]
+}

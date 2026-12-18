@@ -1,0 +1,32 @@
+# Diagram spec for cloud/azure/04-service-bus (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders on Service Bus queues
+subtitle: peek-lock settlement, dead-lettering, duplicate detection and sessions; one scenario suite, two brokers
+columns:
+  - name: Senders
+    color: gray
+    boxes:
+      - {id: api, title: orders API, lines: [MessageId = order id, SessionId = customer id]}
+  - name: Queues
+    color: purple
+    boxes:
+      - {id: orders, title: orders, lines: [lock 30 s, 5 deliveries, duplicate window 10 min]}
+      - {id: sessions, title: orders-by-customer, lines: [sessions, one receiver per customer]}
+      - {id: fast, title: orders-fast-lock, lines: [lock 5 s, for the lock-expiry test]}
+  - name: Consumer (drain)
+    color: blue
+    boxes:
+      - {id: ok, title: handled, lines: [complete_message]}
+      - {id: transient, title: dependency down, lines: [abandon_message, delivery_count + 1]}
+      - {id: bad, title: bad message, lines: [dead_letter_message, reason InvalidOrder]}
+  - name: Dead-letter queue
+    color: red
+    boxes:
+      - {id: dlq, title: dead-letter sub-queue, lines: ["orders/$DeadLetterQueue", reason MaxDeliveryCountExceeded, reason InvalidOrder, reason TTLExpiredException]}
+arrows:
+  - {from: api, to: orders, label: send}
+  - {from: orders, to: ok, label: receive}
+  - {from: transient, to: dlq, label: after 5 deliveries}
+  - {from: bad, to: dlq, label: at once}
+notes:
+  - The same eight scenarios run against an in-memory model (unit) and the Service Bus emulator (opt-in integration).

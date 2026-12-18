@@ -1,0 +1,8 @@
+# Lesson 08: three one-shot Jobs: a parallel seed that succeeds, and two that fail in different ways.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - seed-orders.yaml
+  - doomed.yaml
+  - bad-config.yaml

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="621" viewBox="0 0 1120 621" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="621" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Order exports in Blob Storage</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">private container, short SAS for one blob, etags and leases for writers, lifecycle tiers by age</text>
+<rect x="40.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Clients</text>
+<rect x="410.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Container orders (private)</text>
+<rect x="780.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Lifecycle (by age)</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">export job</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">writes exports/day.csv</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">etag or lease</text>
+<rect x="65.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">partner download</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">read SAS</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">one blob</text>
+<text x="83.0" y="357.1" font-size="13" fill="#4a5565">15 min</text>
+<rect x="65.0" y="406.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">client upload</text>
+<text x="83.0" y="460.1" font-size="13" fill="#4a5565">create SAS</text>
+<text x="83.0" y="479.1" font-size="13" fill="#4a5565">uploads/ only</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">exports/</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">metadata day and rows</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">snapshots before overwrite</text>
+<rect x="435.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">SAS check</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">sr=b, sp=r, spr=https</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">st and se</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">signature</text>
+<rect x="435.0" y="406.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">uploads/</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">deleted after 7 days</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Hot: 0-30 days</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">$0.0230 per GB-month</text>
+<rect x="805.0" y="246.0" width="250.0" height="99.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">Cool: 31-90, Cold:</text>
+<text x="823.0" y="296.9" font-size="16" font-weight="bold" fill="#1d2430">91-180</text>
+<text x="823.0" y="322.1" font-size="13" fill="#4a5565">$0.0125 and $0.0045</text>
+<rect x="805.0" y="371.0" width="250.0" height="99.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="399.9" font-size="16" font-weight="bold" fill="#1d2430">Archive: 181 days to 7</text>
+<text x="823.0" y="421.9" font-size="16" font-weight="bold" fill="#1d2430">years</text>
+<text x="823.0" y="447.1" font-size="13" fill="#4a5565">$0.0012, offline: rehydrate first</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="31.3" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">PUT</text>
+<polyline points="315.0,322.5 435.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,322.5 425.0,327.5 425.0,317.5" fill="#3d4756"/>
+<rect x="317.0" y="298.5" width="32.2" height="20" fill="white"/>
+<text x="321.0" y="311.7" font-size="12" fill="#4a5565">GET</text>
+<polyline points="560.0,265.0 560.0,239.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,239.0 565.0,249.0 555.0,249.0" fill="#3d4756"/>
+<polyline points="315.0,454.0 375.0,454.0 375.0,444.5 435.0,444.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,444.5 425.0,449.5 425.0,439.5" fill="#3d4756"/>
+<rect x="317.0" y="430.0" width="88.1" height="20" fill="white"/>
+<text x="321.0" y="443.2" font-size="12" fill="#4a5565">PUT with SAS</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<polyline points="930.0,345.0 930.0,371.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,371.0 925.0,361.0 935.0,361.0" fill="#3d4756"/>
+<text x="40.0" y="576.0" font-size="15" fill="#4a5565">- One year of 50 GB daily exports: $419.75 a month all Hot, $104.67 with the lifecycle policy (model in tiers.py).</text>
+</svg>

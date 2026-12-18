@@ -1,0 +1,81 @@
+# Lesson 11: a pod that runs as config-reader and calls the API server with its own token.
+# Author: Animesh Kumar Dubey
+#
+# The token is requested explicitly with a projected volume: bound to this pod,
+# valid for 10 minutes and rotated by the kubelet, instead of the automatic mount.
+# The log line shows what the token may do, as HTTP codes from the API server:
+#   own=200 other=403 list=403 secrets=403
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: config-check
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: config-check
+    spec:
+      serviceAccountName: config-reader
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: check
+          image: curlimages/curl:8.11.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              d=/var/run/secrets/tokens
+              ns=$(cat $d/namespace)
+              call() {
+                curl -s -o /dev/null -m 10 -w '%{http_code}' --cacert $d/ca.crt \
+                  -H "Authorization: Bearer $(cat $d/token)" "https://kubernetes.default.svc$1"
+              }
+              own=$(call /api/v1/namespaces/$ns/configmaps/orders-config)
+              other=$(call /api/v1/namespaces/$ns/configmaps/orders-flags)
+              list=$(call /api/v1/namespaces/$ns/configmaps)
+              secrets=$(call /api/v1/namespaces/$ns/secrets)
+              echo "own=$own other=$other list=$list secrets=$secrets"
+              [ "$own" = 200 ]   # anything else (API not reachable yet) fails the pod and the Job retries
+          volumeMounts:
+            - name: api-token
+              mountPath: /var/run/secrets/tokens
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: api-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace

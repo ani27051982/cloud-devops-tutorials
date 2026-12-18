@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="659" viewBox="0 0 1490 659" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="659" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Fan-out with SNS and SQS, dead-letter queues and an idempotent consumer</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">one publish, three queues; filters at the subscription; retries with backoff; poison to the DLQ</text>
+<rect x="40.0" y="99.0" width="300.0" height="477.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Producer</text>
+<rect x="410.0" y="99.0" width="300.0" height="477.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">SNS</text>
+<rect x="780.0" y="99.0" width="300.0" height="477.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">SQS queues</text>
+<rect x="1150.0" y="99.0" width="300.0" height="477.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Consumers</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders service</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">publish order events</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">attributes type/channel/quantity</text>
+<rect x="435.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-events</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">filter policies per subscription</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">billing</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">all events</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">visibility 30 s</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">maxReceiveCount 3</text>
+<rect x="805.0" y="284.0" width="250.0" height="134.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">shipping</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">created</text>
+<text x="823.0" y="357.1" font-size="13" fill="#4a5565">quantity &gt; 0</text>
+<text x="823.0" y="376.1" font-size="13" fill="#4a5565">not test</text>
+<text x="823.0" y="395.1" font-size="13" fill="#4a5565">maxReceiveCount 5</text>
+<rect x="805.0" y="444.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="472.9" font-size="16" font-weight="bold" fill="#1d2430">audit</text>
+<text x="823.0" y="498.1" font-size="13" fill="#4a5565">all events</text>
+<text x="823.0" y="517.1" font-size="13" fill="#4a5565">SNS envelope kept</text>
+<rect x="1175.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">idempotent consumer</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">claim eventId</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">handle</text>
+<text x="1193.0" y="235.1" font-size="13" fill="#4a5565">mark done</text>
+<text x="1193.0" y="254.1" font-size="13" fill="#4a5565">delete</text>
+<rect x="1175.0" y="303.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="331.9" font-size="16" font-weight="bold" fill="#1d2430">&lt;queue&gt;-dlq</text>
+<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">14 days retention</text>
+<text x="1193.0" y="376.1" font-size="13" fill="#4a5565">redrive back by hand</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="50.8" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">Publish</text>
+<polyline points="685.0,181.5 745.0,181.5 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,181.5 745.0,181.5 745.0,351.0 805.0,351.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,351.0 795.0,356.0 795.0,346.0" fill="#3d4756"/>
+<polyline points="685.0,181.5 745.0,181.5 745.0,492.0 805.0,492.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,492.0 795.0,497.0 795.0,487.0" fill="#3d4756"/>
+<polyline points="1055.0,200.5 1115.0,200.5 1115.0,210.0 1175.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,210.0 1165.0,215.0 1165.0,205.0" fill="#3d4756"/>
+<rect x="1057.0" y="176.5" width="88.5" height="20" fill="white"/>
+<text x="1061.0" y="189.7" font-size="12" fill="#4a5565">long poll 20 s</text>
+<polyline points="1055.0,200.5 1115.0,200.5 1115.0,351.0 1175.0,351.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,351.0 1165.0,356.0 1165.0,346.0" fill="#3d4756"/>
+<rect x="1057.0" y="176.5" width="101.8" height="20" fill="white"/>
+<text x="1061.0" y="189.7" font-size="12" fill="#4a5565">after 3 receives</text>
+<text x="40.0" y="614.0" font-size="15" fill="#4a5565">- Backoff on failure - 5 s, 10 s, 20 s via ChangeMessageVisibility, then the redrive policy moves it.</text>
+</svg>

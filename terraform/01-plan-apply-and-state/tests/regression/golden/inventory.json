@@ -1,0 +1,25 @@
+{
+  ".": {
+    "import": 0,
+    "modules": [],
+    "moved": 0,
+    "outputs": [
+      "build_id",
+      "inventory_path",
+      "server_name"
+    ],
+    "providers": {
+      "local": "hashicorp/local 2.5.3",
+      "random": "hashicorp/random 3.7.2"
+    },
+    "resources": [
+      "local_file.inventory",
+      "random_id.build",
+      "random_pet.server"
+    ],
+    "variables": [
+      "environment: string",
+      "name_prefix: string"
+    ]
+  }
+}

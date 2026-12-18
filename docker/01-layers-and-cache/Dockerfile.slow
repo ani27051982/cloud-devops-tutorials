@@ -1,0 +1,15 @@
+# The cache-hostile order: every code change (and every new version number) reinstalls the dependencies.
+# Author: Animesh Kumar Dubey
+#
+#   docker build -f docker/01-layers-and-cache/Dockerfile.slow -t cdt-docker/layers:slow apps/orders/python
+FROM python:3.13.18-slim-trixie
+# An ARG used early: a new --build-arg VERSION changes the environment of every RUN below it.
+ARG VERSION=dev
+ENV APP_VERSION=${VERSION} PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+# The whole context in one COPY: any file that changes invalidates this layer and all after it.
+COPY . .
+RUN pip install -r requirements.txt
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "orders"]

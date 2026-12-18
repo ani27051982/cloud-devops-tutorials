@@ -1,0 +1,47 @@
+# Lesson 09: header canary, a prefix rewrite and a 90/10 weighted split, all without annotations.
+# Author: Animesh Kumar Dubey
+#
+# Rules are matched most specific first (a header match beats a bare prefix);
+# backendRefs weights split the traffic of one rule.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders
+spec:
+  parentRefs:
+    - name: orders
+      sectionName: http-apex
+  hostnames:
+    - orders.test
+  rules:
+    - matches:                          # x-canary: true -> always v2
+        - headers:
+            - name: x-canary
+              value: "true"
+      backendRefs:
+        - name: orders-v2
+          port: 80
+    - matches:                          # /v2/... -> v2 with the prefix removed
+        - path:
+            type: PathPrefix
+            value: /v2
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: orders-v2
+          port: 80
+    - matches:                          # everything else: 90% v1, 10% v2
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: orders-v1
+          port: 80
+          weight: 90
+        - name: orders-v2
+          port: 80
+          weight: 10

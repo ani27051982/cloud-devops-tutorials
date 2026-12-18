@@ -1,0 +1,32 @@
+# Values for the orders chart with database migrations.
+# Author: Animesh Kumar Dubey
+
+replicaCount: 2
+
+image:
+  repository: orders
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# Shown by GET /version (APP_VERSION). Changing it changes the pod template, so it rolls the pods:
+# the upgrade test uses it to prove the migration finished before the first new pod was created.
+version: v1
+
+database:
+  # Secret with host, port, username, password, database and url keys (made by the postgres chart).
+  existingSecret: ""
+
+migrations:
+  # The image that runs psql. Same major version as the server.
+  image: postgres:17.12
+  # Seconds before Kubernetes kills a stuck migration; Helm's own --timeout must be longer.
+  deadlineSeconds: 300
+  # Extra migrations by file name, applied after the chart's migrations/*.sql in name order.
+  extra: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

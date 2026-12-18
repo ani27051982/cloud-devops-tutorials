@@ -1,0 +1,16 @@
+[
+  "CR001 ingress all: put the API behind the load balancer (internal-and-cloud-load-balancing)",
+  "CR002 runs as the default compute service account; set serviceAccountName",
+  "CR003 image not pinned: a new revision may start a different build",
+  "CR004 PORT is set by Cloud Run from containerPort; setting it is refused",
+  "CR006 no startup probe: traffic arrives as soon as the port opens, before the service is ready",
+  "CR007 liveness on /healthz/ready restarts instances when the database is down; use /healthz/live",
+  "CR008 shutdown takes up to 25 s but Cloud Run sends SIGKILL 10 s after SIGTERM",
+  "CR009 DATABASE_URL as a plain value; use secretKeyRef (Secret Manager)",
+  "CR010 concurrency 80 needs at least 1 CPU (fractional CPU serves one request at a time)",
+  "CR011 8Gi needs at least 2 CPUs",
+  "CR012 request timeout 300 s, longer than callers wait (60 s)",
+  "CR013 minScale 0: the first request after idle waits for a cold start",
+  "CR014 no maxScale: a spike opens more database connections than the database allows",
+  "CR015 traffic percentages do not add up to 100"
+]

@@ -1,0 +1,28 @@
+# Diagram spec for the minimal-nonroot-images lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Least privilege, from the image to the docker run flags
+subtitle: an attacker who gets code execution finds no root, no shell, no writable disk and no capabilities
+columns:
+  - name: image
+    color: blue
+    boxes:
+      - {id: user, title: USER 10001 / 65532, lines: ["numeric, so Kubernetes", "runAsNonRoot can verify it"]}
+      - {id: suid, title: setuid bits removed, lines: ["no su, no passwd escalation"]}
+      - {id: shell, title: no shell (distroless), lines: ["docker exec sh fails"]}
+  - name: runtime flags
+    color: amber
+    boxes:
+      - {id: ro, title: --read-only, lines: ["--tmpfs /tmp noexec, 64 MB"]}
+      - {id: caps, title: --cap-drop ALL, lines: ["CapEff 0000000000000000"]}
+      - {id: nnp, title: no-new-privileges, lines: ["pids 256, memory 512 MB"]}
+  - name: container
+    color: green
+    boxes:
+      - {id: proc, title: orders process, lines: ["uid 10001, gid 10001", "serves the contract"]}
+arrows:
+  - {from: user, to: proc, label: runs as}
+  - {from: ro, to: proc, label: confines}
+  - {from: caps, to: proc, label: confines}
+  - {from: nnp, to: proc, label: confines}
+notes:
+  - "Java needs a writable /tmp (Tomcat work dir); without the tmpfs it exits 1."

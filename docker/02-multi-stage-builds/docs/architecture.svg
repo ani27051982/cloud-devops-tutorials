@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="643" viewBox="0 0 1120 643" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="643" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Build with the toolchain, ship without it</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">one orders service, three languages; only the runtime stage becomes the image</text>
+<rect x="40.0" y="99.0" width="300.0" height="461.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">build stages</text>
+<rect x="410.0" y="99.0" width="300.0" height="461.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">runtime images</text>
+<rect x="780.0" y="99.0" width="300.0" height="461.0" rx="16" fill="#fff7f7" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#c0392b">what is left behind</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">golang:1.27 (1003 MB)</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">go build, CGO off</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">static binary</text>
+<rect x="65.0" y="265.0" width="250.0" height="137.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">maven:3.9.11 +</text>
+<text x="83.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">Temurin 21</text>
+<text x="83.0" y="341.1" font-size="13" fill="#4a5565">mvn package</text>
+<text x="83.0" y="360.1" font-size="13" fill="#4a5565">jarmode tools extract --layers</text>
+<text x="83.0" y="379.1" font-size="13" fill="#4a5565">jlink: 19 modules</text>
+<rect x="65.0" y="428.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="456.9" font-size="16" font-weight="bold" fill="#1d2430">python:3.13.18-slim</text>
+<text x="83.0" y="482.1" font-size="13" fill="#4a5565">venv in /opt/venv</text>
+<text x="83.0" y="501.1" font-size="13" fill="#4a5565">pip install --no-compile</text>
+<rect x="435.0" y="143.0" width="250.0" height="99.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">distroless/static 16.7</text>
+<text x="453.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">MB</text>
+<text x="453.0" y="219.1" font-size="13" fill="#4a5565">one binary, no shell</text>
+<rect x="435.0" y="268.0" width="250.0" height="118.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="453.0" y="296.9" font-size="16" font-weight="bold" fill="#1d2430">distroless/base 110.4</text>
+<text x="453.0" y="318.9" font-size="16" font-weight="bold" fill="#1d2430">MB</text>
+<text x="453.0" y="344.1" font-size="13" fill="#4a5565">JRE 63.7, deps 21.0</text>
+<text x="453.0" y="363.1" font-size="13" fill="#4a5565">loader 0.7, app 0.14 MB</text>
+<rect x="435.0" y="412.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="453.0" y="440.9" font-size="16" font-weight="bold" fill="#1d2430">python slim 159.5 MB</text>
+<text x="453.0" y="466.1" font-size="13" fill="#4a5565">venv 25.7 MB, code 37 KB</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">never shipped</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">compilers, Maven repo</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">pip, caches, tests</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">single-stage Go: 1210 MB</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,192.5 435.0,192.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,192.5 425.0,197.5 425.0,187.5" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="80.5" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">COPY --from</text>
+<polyline points="315.0,333.5 375.0,333.5 375.0,327.0 435.0,327.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,327.0 425.0,332.0 425.0,322.0" fill="#3d4756"/>
+<rect x="317.0" y="309.5" width="91.8" height="20" fill="white"/>
+<text x="321.0" y="322.7" font-size="12" fill="#4a5565">4 layer COPYs</text>
+<polyline points="315.0,476.0 375.0,476.0 375.0,450.5 435.0,450.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,450.5 425.0,455.5 425.0,445.5" fill="#3d4756"/>
+<rect x="317.0" y="452.0" width="73.2" height="20" fill="white"/>
+<text x="321.0" y="465.2" font-size="12" fill="#4a5565">COPY venv</text>
+<polyline points="315.0,191.0 350.0,191.0 350.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="57.9" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">dropped</text>
+<text x="40.0" y="598.0" font-size="15" fill="#4a5565">- Sizes are the sum of docker history layers, measured by the integration tests.</text>
+</svg>

@@ -1,0 +1,21 @@
+# Deploy settings for the HTTP function; `make deploy-commands` turns them into gcloud flags.
+# Author: Animesh Kumar Dubey
+name: create-order
+gen2: true
+region: europe-west1
+runtime: python313
+source: function
+entryPoint: create_order
+trigger: {http: true}
+serviceAccount: orders-api@orders-prod.iam.gserviceaccount.com
+ingress: internal-and-gclb
+allowUnauthenticated: false
+timeoutSeconds: 30
+memory: 512Mi
+cpu: 1
+concurrency: 20
+minInstances: 1
+maxInstances: 20
+envVars:
+  ORDERS_TOPIC: order-created
+secrets: {}

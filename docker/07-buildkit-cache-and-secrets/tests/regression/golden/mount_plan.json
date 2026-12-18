@@ -1,0 +1,77 @@
+{
+  "Dockerfile": [
+    {
+      "instruction": "ENV",
+      "mounts": [],
+      "names": [
+        "PIP_DISABLE_PIP_VERSION_CHECK"
+      ],
+      "stage": "build"
+    },
+    {
+      "instruction": "RUN",
+      "mounts": [
+        "type=cache,target=/root/.cache/pip,sharing=locked",
+        "type=secret,id=index_token,env=INDEX_TOKEN,required=true"
+      ],
+      "names": [],
+      "stage": "build"
+    },
+    {
+      "instruction": "ENV",
+      "mounts": [],
+      "names": [
+        "PATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONUNBUFFERED"
+      ],
+      "stage": "runtime"
+    }
+  ],
+  "Dockerfile.leaky": [
+    {
+      "instruction": "ARG",
+      "mounts": [],
+      "names": [
+        "INDEX_TOKEN"
+      ],
+      "stage": null
+    },
+    {
+      "instruction": "ENV",
+      "mounts": [],
+      "names": [
+        "INDEX_TOKEN"
+      ],
+      "stage": null
+    }
+  ],
+  "Dockerfile.multiarch": [
+    {
+      "instruction": "ARG",
+      "mounts": [],
+      "names": [
+        "TARGETARCH",
+        "TARGETOS"
+      ],
+      "stage": "build"
+    },
+    {
+      "instruction": "RUN",
+      "mounts": [
+        "type=cache,target=/go/pkg/mod"
+      ],
+      "names": [],
+      "stage": "build"
+    },
+    {
+      "instruction": "RUN",
+      "mounts": [
+        "type=cache,target=/go/pkg/mod",
+        "type=cache,target=/root/.cache/go-build"
+      ],
+      "names": [],
+      "stage": "build"
+    }
+  ]
+}

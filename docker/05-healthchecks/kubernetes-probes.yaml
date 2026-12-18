@@ -1,0 +1,45 @@
+# What the Dockerfile's HEALTHCHECK becomes on Kubernetes, which ignores HEALTHCHECK: three probes.
+# Author: Animesh Kumar Dubey
+#
+# startupProbe   = --start-period (30 s = 30 x 1 s, like --start-interval=1s)
+# readinessProbe = the HEALTHCHECK itself (every 5 s, 3 failures): take the pod out of the Service
+# livenessProbe  = a separate, cheaper question (is the process alive?): restart the container
+apiVersion: v1
+kind: Pod
+metadata:
+  name: orders-probes
+  labels:
+    app: orders
+spec:
+  terminationGracePeriodSeconds: 30
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+  containers:
+    - name: orders
+      image: cdt-docker/orders-health:05
+      ports:
+        - name: http
+          containerPort: 8080
+      startupProbe:
+        httpGet: {path: /healthz/ready, port: http}
+        periodSeconds: 1
+        failureThreshold: 30
+      readinessProbe:
+        httpGet: {path: /healthz/ready, port: http}
+        periodSeconds: 5
+        timeoutSeconds: 3
+        failureThreshold: 3
+      livenessProbe:
+        httpGet: {path: /healthz/live, port: http}
+        periodSeconds: 10
+        timeoutSeconds: 3
+        failureThreshold: 3
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {memory: 64Mi}
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

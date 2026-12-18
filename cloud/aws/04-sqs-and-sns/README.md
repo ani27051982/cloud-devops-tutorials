@@ -1,0 +1,134 @@
+# SQS and SNS: fan-out with filters, dead-letter queues and a consumer that survives duplicates
+
+Author: Animesh Kumar Dubey
+
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (30 unit and regression tests, 7 integration tests).
+
+Builds on [03-lambda-and-api-gateway](../03-lambda-and-api-gateway/) (the orders API that publishes the events) and [01-iam-least-privilege](../01-iam-least-privilege/) (the queue policies are IAM documents). Equivalents: [azure/04-service-bus](../../azure/04-service-bus/), [gcp/04-pubsub](../../gcp/04-pubsub/). Related in engineering-tutorials: [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues), [system-design/messaging/exactly-once](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/exactly-once) and [system-design/patterns/retry-backoff](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/retry-backoff).
+
+![The orders service publishes to the orders-events topic; SNS delivers to billing (all events), shipping (created orders with quantity above 0, not test traffic) and audit (with the SNS envelope); an idempotent consumer polls each queue and poison messages land in a per-queue DLQ](docs/architecture.png)
+
+*Rendered from [docs/architecture.yaml](docs/architecture.yaml) ([SVG](docs/architecture.svg)). As text:*
+
+```mermaid
+flowchart LR
+  O[orders service] -- Publish + attributes --> T((SNS orders-events))
+  T -- all, raw --> B[SQS billing]
+  T -- "type=order.created, quantity>0, channel!=test" --> S[SQS shipping]
+  T -- all, envelope --> A[SQS audit]
+  B -- long poll 20 s --> C[idempotent consumer]
+  C -- "claim eventId, handle, done, delete" --> K[(DynamoDB processed)]
+  B -. "3 receives" .-> BD[billing-dlq 14 days]
+  S -. "5 receives" .-> SD[shipping-dlq]
+  A -. "10 receives" .-> AD[audit-dlq]
+```
+
+## The problem
+
+Without a broker, the orders API calls billing, shipping and audit itself. One slow service makes every order slow; one down service fails every order. With one queue per consumer behind one topic, the API publishes once and returns. Then the new problems:
+
+- **At-least-once delivery.** A standard SQS queue can deliver a message twice, and a consumer that crashes after charging the card but before `DeleteMessage` gets it again after the visibility timeout. Without idempotency, that is a double charge.
+- **Visibility timeout too short.** A 30 s timeout with a handler that sometimes takes 40 s: the message reappears while still being processed and a second consumer runs it in parallel.
+- **Poison messages.** One malformed event fails every time. Without a redrive policy it is retried until the retention period ends (4 days by default), blocking nothing in a standard queue but costing a receive every 30 s, about 11,500 receives, and hiding real failures in the noise.
+- **DLQ that expires too early.** A message keeps its original enqueue timestamp when moved to a standard DLQ. A 4-day source queue into a 4-day DLQ: a message that failed for 3 days 23 hours expires an hour after it lands.
+- **Filtering in code.** Shipping receives every event and drops 90% of them: you pay for the deliveries, the receives and the deletes.
+
+## When to use it and when not to
+
+**Use it when**
+
+- One event has several independent consumers that must not slow each other down (fan-out).
+- Consumers can be idempotent, and order across messages does not matter (or a FIFO queue with message groups is enough).
+- You want the broker managed: no partitions, no brokers to patch, pay per request.
+
+**Do not use it when**
+
+- Consumers need to replay history or read from an offset (a log: Kinesis, Kafka/MSK).
+- You need strict global order at high throughput (FIFO queues give order per message group, with throughput limits).
+- The caller needs the result now: that is a request, not an event; keep it synchronous.
+- Messages are larger than 256 KB: store the payload in S3 and send a pointer.
+
+## Requirements
+
+**Functional**
+
+- One publish reaches billing and audit always, and shipping only for `order.created` with `quantity > 0` and `channel` not `test` (`fanout/topology.py`, the routing golden).
+- Billing and shipping get the raw message body; audit gets the SNS envelope (message id, topic ARN, timestamp) as evidence.
+- Each event is handled once per queue even when delivered twice, after a crash between side effect and delete, and with two consumers on one queue.
+- Failures retry with exponential backoff (5, 10, 20 s ... capped at 12 h) and move to the DLQ after `maxReceiveCount`.
+
+**Non-functional**
+
+- Visibility timeout = 6 x the worst processing time (billing 30 s, shipping 60 s, audit 12 s).
+- Long polling 20 s everywhere; SQS-managed encryption on every queue.
+- DLQ retention 14 days > source retention 4 days; each DLQ's `RedriveAllowPolicy` names only its own source queue.
+- Each queue's policy admits only `sns.amazonaws.com` with `aws:SourceArn` equal to the topic.
+- Filter policies stay within SNS's limits (5 keys, 150 value combinations; `filter_policy.combinations`).
+
+## How it works
+
+**The topology as data** (`fanout/topology.py`):
+
+```python
+"shipping": {"filter": {"type": ["order.created"], "quantity": [{"numeric": [">", 0]}],
+                        "channel": [{"anything-but": ["test"]}]},
+             "raw": True, "max_receive": 5, "processing_s": 10, "retention_days": 4},
+```
+
+`create()` builds DLQs first (a redrive policy needs the DLQ's ARN), then the queues with `RedrivePolicy`, the queue policy, the DLQ's redrive-allow policy and the subscription with `FilterPolicyScope: MessageAttributes`. `publish()` sends `type`, `channel` (String) and `quantity` (Number) as message attributes, because filters on attributes do not need SNS to parse the body.
+
+**Filter semantics** (`fanout/filter_policy.py`). A policy matches when **every key** matches **any of its values**; a missing attribute fails the key (except `exists: false`). `numeric`, `anything-but`, `prefix` and `exists` are implemented, the same rules SNS applies; the unit tests and the routing golden pin them, and the integration test checks Moto agrees for the lesson's events.
+
+**The consumer** (`fanout/consumer.py`). For each message:
+
+```python
+if not self.store.claim(key, lease_s=self.visibility_s):   # someone has it, or it is done
+    ...delete if done, else leave it for later
+handle(event)              # side effect
+self.store.done(key)       # record success
+sqs.delete_message(...)    # only now
+# on exception: store.release(key); change_message_visibility(backoff)
+```
+
+`DynamoStore.claim` is one conditional `PutItem`: `attribute_not_exists(pk) OR (#s = :p AND lease_until < :now)`. A claim has a lease equal to the visibility timeout, so a consumer that dies mid-handler does not block the event forever. The key is the event's own `eventId`, not the SQS message id, because a duplicate publish produces a new message id for the same event.
+
+**Backoff without a scheduler.** On failure, the consumer sets the message's visibility to `5 * 2 ** (receives - 1)` seconds, using `ApproximateReceiveCount`. The message comes back later by itself; after `maxReceiveCount` receives SQS moves it to the DLQ.
+
+## Run it
+
+```bash
+make moto-up            # Moto on :5000, optional: the tests start their own container
+make test               # unit + regression + integration
+make moto-down
+```
+
+## What the tests prove
+
+| Test file | Level | Proves |
+|---|---|---|
+| `tests/unit/test_aws_fanout_topology.py` | unit | shipping gets only real created orders; filter operators; policies inside SNS limits; visibility = 6 x processing; DLQ outlives its source; redrive policy and queue policy contents |
+| `tests/unit/test_aws_fanout_consumer.py` | unit | with an in-memory SQS (`fake_sqs.py`): once-only handling, duplicates skipped, crash after side effect is safe, backoff 5, 10, 20 s then DLQ after 3 receives, a failed claim is released, an expired lease is taken over, envelope and raw give the same event |
+| `tests/regression/test_aws_fanout_routing.py` | regression | which queues get each of 7 events; the exact queue attributes |
+| `tests/integration/test_aws_fanout_moto.py` | integration | in Moto: the topology reads back; fan-out and filters; raw vs envelope; a received message is invisible for the timeout; a poison message reaches the DLQ after 3 receives; the DynamoDB claim store; two consumers on one queue process 20 events exactly once |
+
+**What Moto does not show.** Real SQS delivers duplicates rarely and unpredictably; the unit tests force them with the fake. Moto does not enforce the queue policy on SNS deliveries, so the policy is checked as a document.
+
+## Failure modes
+
+| What breaks | How it shows here | Fix |
+|---|---|---|
+| Handler slower than the visibility timeout | `test_visibility_timeout_hides_a_received_message`; the 6x rule in the topology test | 6x the worst case, or extend with `ChangeMessageVisibility` while working |
+| Crash between side effect and delete | `test_crash_after_side_effect_before_delete_is_safe` | idempotency store keyed by event id, delete last |
+| Poison message retried for days | `test_poison_message_moves_to_the_dlq_after_max_receive_count` | redrive policy with a small `maxReceiveCount` |
+| DLQ expires messages early | `test_dlq_outlives_its_source_queue` | DLQ retention 14 days, longer than the source |
+| Any SNS topic in any account can fill the queue | `test_queue_policy_admits_only_the_topic` | `ArnEquals aws:SourceArn` |
+| Filter combinations over the SNS limit | `test_policies_stay_inside_the_sns_limits` | fewer keys or values; route by `type` and filter in a second step |
+| Nobody looks at the DLQ | not testable here | alarm on `ApproximateNumberOfMessagesVisible > 0` for every DLQ, and redrive with `StartMessageMoveTask` after the fix |
+
+## Real-world notes
+
+- **Lambda as the consumer** replaces the polling loop: the event source mapping long-polls, batches up to 10 (or more with a batching window) and deletes on success. Return `batchItemFailures` so one bad message does not retry the whole batch.
+- **FIFO topics and queues** give order per `MessageGroupId` and five-minute deduplication; the consumer still needs to be idempotent beyond five minutes.
+- **EventBridge** is the alternative to SNS when routing rules need the body (content filtering on JSON paths), schema discovery, or cross-account buses; it costs more per event and adds latency.
+- **Large payloads**: store in S3 and publish a pointer (the "claim check" pattern); the extended client libraries do this automatically.
+- **Count the cost of polling.** An idle queue with 20 s long polling costs about 130,000 requests a month per consumer, well under a dollar; with short polling a tight loop costs 100 times more.

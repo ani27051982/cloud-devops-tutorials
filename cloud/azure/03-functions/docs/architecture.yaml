@@ -1,0 +1,35 @@
+# Diagram spec for cloud/azure/03-functions (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: The orders API as an Azure Functions app
+subtitle: Python v2 model; bindings move data, plain functions decide; the queue decouples accept from store
+columns:
+  - name: Caller
+    color: gray
+    boxes:
+      - {id: client, title: client, lines: [x-functions-key, Idempotency-Key]}
+      - {id: reader, title: client, lines: [GET by id]}
+  - name: HTTP functions
+    color: purple
+    boxes:
+      - {id: create, title: create_order, lines: [POST /api/orders, 202 + Location]}
+      - {id: get, title: get_order, lines: [blob input, 404 if missing]}
+  - name: Storage (Azurite locally)
+    color: blue
+    boxes:
+      - {id: queue, title: queue order-events, lines: [base64 messages, visibility 10 s]}
+      - {id: blob, title: container orders, lines: ["id.json, one per order"]}
+      - {id: poison, title: order-events-poison, lines: [after 5 failed dequeues]}
+  - name: Background functions
+    color: green
+    boxes:
+      - {id: store, title: store_order, lines: [queue trigger, "blob output orders/{id}.json"]}
+      - {id: report, title: nightly_report, lines: [timer 02:00 UTC, use_monitor]}
+arrows:
+  - {from: client, to: create, label: POST}
+  - {from: create, to: queue, label: queue output}
+  - {from: queue, to: store, label: trigger}
+  - {from: reader, to: get, label: GET}
+  - {from: get, to: blob, label: blob input}
+notes:
+  - store_order writes orders/{id}.json with its blob output binding; the id comes from the queue message.
+  - Unit tests call each function with stand-in bindings; the integration test runs the same app in the Functions host image.

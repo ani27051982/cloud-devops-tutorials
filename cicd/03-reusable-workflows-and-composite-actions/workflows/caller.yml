@@ -1,0 +1,42 @@
+# Caller workflow for the reusable-workflows lesson: the orders service's CI as one call to the reusable workflow.
+# Author: Animesh Kumar Dubey
+#
+# The callee's permissions can only be equal to or lower than the caller's; secrets are passed by name
+# (not "inherit"), so the callee sees only what it declares.
+name: Orders CI (reusable)
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/orders/go/**"]
+  pull_request:
+    paths: ["apps/orders/go/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders-reusable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  orders:
+    uses: ./.github/workflows/reusable-go-ci.yml
+    with:
+      working-directory: apps/orders/go
+      coverage-threshold: 50
+      race: ${{ github.event_name == 'push' }}
+    secrets:
+      GOPRIVATE_TOKEN: ${{ secrets.GOPRIVATE_TOKEN }}
+
+  report:
+    needs: orders
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Write coverage to the summary
+        env:
+          COVERAGE: ${{ needs.orders.outputs.coverage }}
+          GO_VERSION: ${{ needs.orders.outputs.go-version }}
+        run: echo "orders coverage ${COVERAGE}% with ${GO_VERSION}" >> "$GITHUB_STEP_SUMMARY"

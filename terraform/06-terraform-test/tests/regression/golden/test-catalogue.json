@@ -1,0 +1,76 @@
+{
+  "overrides.tftest.hcl": {
+    "another_account_and_a_fixed_arn": {
+      "asserts": 3,
+      "command": "apply",
+      "expect_failures": [],
+      "overrides": 2
+    }
+  },
+  "unit.tftest.hcl": {
+    "apply_with_mocks_returns_the_mocked_values_and_encrypts": {
+      "asserts": 3,
+      "command": "apply",
+      "expect_failures": [],
+      "overrides": 0
+    },
+    "name_gets_the_environment_suffix_and_tags_are_merged": {
+      "asserts": 2,
+      "command": "plan",
+      "expect_failures": [],
+      "overrides": 0
+    },
+    "public_access_is_fully_blocked": {
+      "asserts": 1,
+      "command": "plan",
+      "expect_failures": [],
+      "overrides": 0
+    },
+    "versioning_is_on_by_default": {
+      "asserts": 1,
+      "command": "plan",
+      "expect_failures": [],
+      "overrides": 0
+    }
+  },
+  "validation.tftest.hcl": {
+    "dev_may_suspend_versioning": {
+      "asserts": 1,
+      "command": "plan",
+      "expect_failures": [],
+      "overrides": 0
+    },
+    "prod_refuses_to_suspend_versioning": {
+      "asserts": 0,
+      "command": "plan",
+      "expect_failures": [
+        "aws_s3_bucket.this"
+      ],
+      "overrides": 0
+    },
+    "rejects_an_invalid_bucket_name": {
+      "asserts": 0,
+      "command": "plan",
+      "expect_failures": [
+        "var.name"
+      ],
+      "overrides": 0
+    },
+    "rejects_an_unknown_environment": {
+      "asserts": 0,
+      "command": "plan",
+      "expect_failures": [
+        "var.environment"
+      ],
+      "overrides": 0
+    },
+    "rejects_tags_without_an_owner": {
+      "asserts": 0,
+      "command": "plan",
+      "expect_failures": [
+        "var.tags"
+      ],
+      "overrides": 0
+    }
+  }
+}

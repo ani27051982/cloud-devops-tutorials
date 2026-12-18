@@ -1,0 +1,6 @@
+# Accepted vulnerabilities for the build-scan-push lesson's gate (scripts/trivy_gate.py --allowlist).
+# Author: Animesh Kumar Dubey
+#
+# Each entry needs an id, a reason and an expiry date; after the date the finding
+# fails the gate again, so nothing stays accepted by accident. Empty on purpose.
+accepted: []

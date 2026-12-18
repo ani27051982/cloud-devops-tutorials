@@ -1,0 +1,19 @@
+{
+  "kind": "StorageV2",
+  "sku": "Standard_ZRS",
+  "properties": {
+    "minimumTlsVersion": "TLS1_2",
+    "supportsHttpsTrafficOnly": true,
+    "allowBlobPublicAccess": false,
+    "allowSharedKeyAccess": false,
+    "defaultToOAuthAuthentication": true,
+    "publicNetworkAccess": "Disabled",
+    "accessTier": "Hot"
+  },
+  "blobServices": {
+    "isVersioningEnabled": true,
+    "deleteRetentionPolicy": {"enabled": true, "days": 14},
+    "containerDeleteRetentionPolicy": {"enabled": true, "days": 7},
+    "changeFeed": {"enabled": false}
+  }
+}

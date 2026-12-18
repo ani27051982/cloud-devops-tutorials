@@ -1,0 +1,39 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "orders.tar",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "orders",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-0000-4001",
+          "PkgName": "github.com/jackc/pgx/v5",
+          "InstalledVersion": "v5.12.0",
+          "Severity": "CRITICAL",
+          "Title": "fixture finding CVE-0000-4001",
+          "FixedVersion": "5.13.0",
+          "Status": "fixed"
+        }
+      ]
+    },
+    {
+      "Target": "migrate",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-0000-4001",
+          "PkgName": "github.com/jackc/pgx/v5",
+          "InstalledVersion": "v5.12.0",
+          "Severity": "CRITICAL",
+          "Title": "fixture finding CVE-0000-4001",
+          "FixedVersion": "5.13.0",
+          "Status": "fixed"
+        }
+      ]
+    }
+  ]
+}

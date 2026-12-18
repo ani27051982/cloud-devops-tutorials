@@ -1,0 +1,28 @@
+# Diagram spec for cloud/aws/06-ecs-fargate (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: The orders service on ECS Fargate
+subtitle: private tasks behind an ALB, two roles, a health check that works in a distroless image
+columns:
+  - name: Traffic and control
+    color: purple
+    boxes:
+      - {id: alb, title: ALB target group, lines: [IP targets, /healthz/ready every 10 s, deregistration 15 s]}
+      - {id: svc, title: ECS service, lines: [3 tasks in 3 subnets, 100/200 percent, circuit breaker + rollback]}
+  - name: Task (512 CPU, 1 GB, ARM64)
+    color: blue
+    boxes:
+      - {id: ctr, title: orders container, lines: [nonroot, read-only root fs, stopTimeout 40 s]}
+      - {id: hc, title: /healthcheck, lines: [static Go binary, "10 s / 3 s / 3 retries / 20 s start"]}
+  - name: AWS
+    color: green
+    boxes:
+      - {id: exec, title: execution role, lines: [pull image, write logs, read one secret]}
+      - {id: role, title: task role, lines: [lesson 01 policy]}
+      - {id: logs, title: CloudWatch Logs, lines: [/ecs/orders, non-blocking 25 MB]}
+arrows:
+  - {from: alb, to: ctr, label: ":8080"}
+  - {from: svc, to: ctr, label: runs}
+  - {from: hc, to: ctr, label: GET ready}
+  - {from: exec, to: ctr, label: start}
+  - {from: role, to: ctr, label: credentials}
+  - {from: ctr, to: logs}

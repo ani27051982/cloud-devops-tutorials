@@ -1,0 +1,28 @@
+# Diagram spec for the multi-stage-builds lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Build with the toolchain, ship without it
+subtitle: one orders service, three languages; only the runtime stage becomes the image
+columns:
+  - name: build stages
+    color: gray
+    boxes:
+      - {id: gob, title: golang:1.27 (1003 MB), lines: ["go build, CGO off", "static binary"]}
+      - {id: javab, title: maven:3.9.11 + Temurin 21, lines: ["mvn package", "jarmode tools extract --layers", "jlink: 19 modules"]}
+      - {id: pyb, title: python:3.13.18-slim, lines: ["venv in /opt/venv", "pip install --no-compile"]}
+  - name: runtime images
+    color: green
+    boxes:
+      - {id: gor, title: distroless/static 16.7 MB, lines: ["one binary, no shell"]}
+      - {id: javar, title: distroless/base 110.4 MB, lines: ["JRE 63.7, deps 21.0", "loader 0.7, app 0.14 MB"]}
+      - {id: pyr, title: python slim 159.5 MB, lines: ["venv 25.7 MB, code 37 KB"]}
+  - name: what is left behind
+    color: red
+    boxes:
+      - {id: left, title: never shipped, lines: ["compilers, Maven repo", "pip, caches, tests", "single-stage Go: 1210 MB"]}
+arrows:
+  - {from: gob, to: gor, label: COPY --from}
+  - {from: javab, to: javar, label: 4 layer COPYs}
+  - {from: pyb, to: pyr, label: COPY venv}
+  - {from: gob, to: left, label: dropped}
+notes:
+  - "Sizes are the sum of docker history layers, measured by the integration tests."

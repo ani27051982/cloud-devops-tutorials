@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="765" viewBox="0 0 1490 765" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="765" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Requests schedule, limits enforce - three QoS classes, CPU throttling and an OOMKill</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">The same orders container with three resource blocks; /burn load shows CFS throttling, a stress pod shows what a memory limit does.</text>
+<rect x="40.0" y="99.0" width="300.0" height="583.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Load (in the cluster)</text>
+<rect x="410.0" y="99.0" width="300.0" height="583.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Pods by QoS class</text>
+<rect x="780.0" y="99.0" width="300.0" height="583.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">Kernel (cgroup v2)</text>
+<rect x="1150.0" y="99.0" width="300.0" height="583.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">What the test reads</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">curl loops x4</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">GET /burn?ms=200</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">40 s per target</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">memory-hog pod</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">polinux/stress:1.0.4</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">allocates 128 MB</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Guaranteed</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">cpu 250m = 250m</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">memory 64Mi = 64Mi</text>
+<rect x="435.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Burstable</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">requests cpu 100m</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">no CPU limit</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">memory limit 64Mi</text>
+<rect x="435.0" y="406.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">BestEffort</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">no requests</text>
+<text x="453.0" y="479.1" font-size="13" fill="#4a5565">no limits</text>
+<text x="453.0" y="498.1" font-size="13" fill="#4a5565">evicted first</text>
+<rect x="435.0" y="547.0" width="250.0" height="99.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="575.9" font-size="16" font-weight="bold" fill="#1d2430">memory-hog</text>
+<text x="453.0" y="597.9" font-size="16" font-weight="bold" fill="#1d2430">(Guaranteed)</text>
+<text x="453.0" y="623.1" font-size="13" fill="#4a5565">memory limit 64Mi</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">cpu.max 25000 100000</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">25 ms of CPU per 100 ms</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">then paused</text>
+<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">cpu.weight only</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">uses idle CPU freely</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">share by request</text>
+<rect x="805.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="823.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">memory.max 64Mi</text>
+<text x="823.0" y="441.1" font-size="13" fill="#4a5565">OOM killer</text>
+<text x="823.0" y="460.1" font-size="13" fill="#4a5565">reason OOMKilled</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">cAdvisor via API proxy</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">throttled/periods &gt; 0.2</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">burstable throttled = 0</text>
+<rect x="1175.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">pod status</text>
+<text x="1193.0" y="319.1" font-size="13" fill="#4a5565">qosClass per pod</text>
+<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">terminated.reason OOMKilled</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="39.6" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">/burn</text>
+<polyline points="315.0,313.0 375.0,313.0 375.0,596.5 435.0,596.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,596.5 425.0,601.5 425.0,591.5" fill="#3d4756"/>
+<rect x="317.0" y="289.0" width="53.3" height="20" fill="white"/>
+<text x="321.0" y="302.2" font-size="12" fill="#4a5565">128 MB</text>
+<polyline points="685.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<polyline points="685.0,322.5 745.0,322.5 745.0,313.0 805.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
+<polyline points="685.0,596.5 745.0,596.5 745.0,435.0 805.0,435.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,435.0 795.0,440.0 795.0,430.0" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="167.0" width="78.6" height="20" fill="white"/>
+<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">nr_throttled</text>
+<polyline points="1055.0,435.0 1115.0,435.0 1115.0,313.0 1175.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,313.0 1165.0,318.0 1165.0,308.0" fill="#3d4756"/>
+<rect x="1057.0" y="411.0" width="75.3" height="20" fill="white"/>
+<text x="1061.0" y="424.2" font-size="12" fill="#4a5565">OOM event</text>
+<text x="40.0" y="720.0" font-size="15" fill="#4a5565">- CPU is compressible (over the limit you wait); memory is not (over the limit you die).</text>
+</svg>

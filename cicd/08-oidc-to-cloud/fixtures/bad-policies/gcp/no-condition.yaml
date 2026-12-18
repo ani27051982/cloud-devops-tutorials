@@ -1,0 +1,15 @@
+# Bad provider for the OIDC lesson: no attributeCondition, so the pool accepts a token from any GitHub repository.
+# Author: Animesh Kumar Dubey
+#
+# Shaped like the output of: gcloud iam workload-identity-pools providers describe orders
+#   --project example-project --location global --workload-identity-pool github --format yaml
+name: projects/123456789012/locations/global/workloadIdentityPools/github/providers/orders
+displayName: GitHub example-org/orders
+state: ACTIVE
+oidc:
+  issuerUri: https://token.actions.githubusercontent.com
+attributeMapping:
+  google.subject: assertion.sub
+  attribute.repository: assertion.repository
+  attribute.repository_owner: assertion.repository_owner
+  attribute.environment: assertion.environment

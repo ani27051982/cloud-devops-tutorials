@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="625" viewBox="0 0 1490 625" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="625" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Generated, immutable ConfigMaps turn a configuration change into a rollout</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">kustomize names every ConfigMap and Secret after a hash of its content, so a new value means a new name, a new pod template and new pods.</text>
+<rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Git</text>
+<rect x="410.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">kustomize build</text>
+<rect x="780.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Pod</text>
+<rect x="1150.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">On change</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">config/orders.env</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">GREETING=hello</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">SHUTDOWN_GRACE_SECONDS=10</text>
+<rect x="65.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">config/features.json</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">maxItemsPerOrder 50</text>
+<rect x="65.0" y="368.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">secrets/api-token.txt</text>
+<text x="83.0" y="422.1" font-size="13" fill="#4a5565">27 bytes</text>
+<text x="83.0" y="441.1" font-size="13" fill="#4a5565">demo value only</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-env-&lt;hash&gt;</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">immutable</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">envFrom</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">orders-files-&lt;hash&gt;</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">immutable</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">volume /etc/orders</text>
+<rect x="435.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">orders-token-&lt;hash&gt;</text>
+<text x="453.0" y="441.1" font-size="13" fill="#4a5565">immutable Secret</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">mode 0440, fsGroup 65532</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders container</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">GREETING read once at start</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">/version shows it</text>
+<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">config-reader sidecar</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">native sidecar (busybox)</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">prints features and token size</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">New ReplicaSet</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">new name in the template</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">old ConfigMap kept for undo</text>
+<rect x="1175.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Plain ConfigMap edit</text>
+<text x="1193.0" y="319.1" font-size="13" fill="#4a5565">accepted by the API</text>
+<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">pods keep the old value</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="36.8" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">hash</text>
+<polyline points="315.0,303.5 375.0,303.5 375.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<rect x="317.0" y="279.5" width="36.8" height="20" fill="white"/>
+<text x="321.0" y="292.7" font-size="12" fill="#4a5565">hash</text>
+<polyline points="315.0,416.0 375.0,416.0 375.0,435.0 435.0,435.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,435.0 425.0,440.0 425.0,430.0" fill="#3d4756"/>
+<rect x="317.0" y="392.0" width="36.8" height="20" fill="white"/>
+<text x="321.0" y="405.2" font-size="12" fill="#4a5565">hash</text>
+<polyline points="685.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="59.8" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">envFrom</text>
+<polyline points="685.0,313.0 805.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="32.5" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">files</text>
+<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="167.0" width="65.5" height="20" fill="white"/>
+<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">new hash</text>
+<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- The integration test changes GREETING to hola and checks that every pod is replaced and /version says hola.</text>
+<text x="40.0" y="580.0" font-size="15" fill="#4a5565">- The broken variant edits a plain ConfigMap; 20 seconds later the pods are unchanged and still say hello.</text>
+</svg>

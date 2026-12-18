@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="518" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Policy and linting - three tools, three moments, one deliberately bad config</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">tflint reads HCL, Checkov reads HCL or plan JSON, conftest (OPA) reads plan JSON; bad/ fails 5 + 1, 7 and 7 rules</text>
+<rect x="40.0" y="99.0" width="300.0" height="336.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Source (*.tf)</text>
+<rect x="410.0" y="99.0" width="300.0" height="336.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Static (no init)</text>
+<rect x="780.0" y="99.0" width="300.0" height="336.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#127a7a">Plan (after init)</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">good/</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">private versioned bucket</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">SSH from 10.20.0.0/16 only</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">IMDSv2, encrypted root</text>
+<rect x="65.0" y="284.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">bad/</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">public-read ACL, no tags</text>
+<text x="83.0" y="357.1" font-size="13" fill="#4a5565">SSH from 0.0.0.0/0</text>
+<text x="83.0" y="376.1" font-size="13" fill="#4a5565">t2.superlarge, IMDSv1</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">tflint 0.66.0</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">terraform ruleset: 5 issues</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">aws 0.39.0: invalid type</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Checkov 3.4.15</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">7 chosen checks</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">.checkov.yaml</text>
+<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">terraform show -json</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">resource_changes[*].after</text>
+<rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">conftest v0.71.1</text>
+<text x="823.0" y="300.1" font-size="13" fill="#4a5565">policy/terraform.rego</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">6 deny rules, 9 Rego tests</text>
+<polyline points="315.0,200.5 375.0,200.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<polyline points="315.0,341.5 375.0,341.5 375.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<polyline points="685.0,313.0 745.0,313.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
+<rect x="687.0" y="289.0" width="80.8" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">also on plan</text>
+<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<text x="40.0" y="472.9" font-size="15" fill="#4a5565">- The real bad plan produces exactly the 7 deny messages of the hand-written fixture policy/testdata/bad-plan.json.</text>
+</svg>

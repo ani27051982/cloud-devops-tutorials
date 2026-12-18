@@ -1,0 +1,36 @@
+# Diagram spec for lesson 05 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Horizontal Pod Autoscaler on CPU - metrics-server, the HPA formula and its behavior policies
+subtitle: Load on /burn drives CPU above the 50% target; the HPA adds pods at most 2 per 15 s up to 5, and removes them slowly.
+columns:
+  - name: Load
+    color: gray
+    boxes:
+      - {id: load, title: load Deployment, lines: [4 curl loops, "GET /burn?ms=100"]}
+  - name: Workload
+    color: blue
+    boxes:
+      - {id: svc, title: Service orders, lines: [spreads load over pods]}
+      - {id: dep, title: Deployment orders, lines: [no replicas field, request 100m, limit 500m]}
+  - name: Metrics
+    color: teal
+    boxes:
+      - {id: kubelet, title: kubelet / cAdvisor, lines: [CPU per container]}
+      - {id: ms, title: metrics-server v0.9.1, lines: [scrapes every 15 s, --kubelet-insecure-tls on kind]}
+      - {id: api, title: metrics.k8s.io API, lines: [kubectl top, HPA reads it]}
+  - name: Control loop
+    color: purple
+    boxes:
+      - {id: hpa, title: HPA orders (v2), lines: [target 50% of request, "desired = ceil(n x util / 50)", min 1 max 5]}
+      - {id: beh, title: behavior, lines: ["up: +100% or +2 per 15 s", "down: 60 s window", "then -50% per 30 s"]}
+arrows:
+  - {from: load, to: svc, label: burn}
+  - {from: svc, to: dep}
+  - {from: dep, to: kubelet, label: CPU usage}
+  - {from: kubelet, to: ms}
+  - {from: ms, to: api}
+  - {from: api, to: hpa, label: every 15 s}
+  - {from: hpa, to: beh}
+notes:
+  - Under full load one pod reads 500% (500m of a 100m request), so the path is 1 to 3 to 5 replicas.
+  - The integration test waits up to 7 minutes for at least 3 replicas and checks the SuccessfulRescale event.

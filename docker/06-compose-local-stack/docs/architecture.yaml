@@ -1,0 +1,27 @@
+# Diagram spec for the compose-local-stack lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: The whole stack with one command
+subtitle: docker compose --env-file env/local.env up --wait; data lives in a named volume
+columns:
+  - name: configuration
+    color: gray
+    boxes:
+      - {id: envl, title: env/local.env, lines: ["DB_USER, DB_PASSWORD", "used for interpolation"]}
+      - {id: envo, title: env/orders.env, lines: ["APP_VERSION, drain", "passed into the container"]}
+  - name: default services
+    color: blue
+    boxes:
+      - {id: db, title: db postgres:17.12, lines: ["pg_isready healthcheck", "volume pgdata"]}
+      - {id: orders, title: orders (Go), lines: ["127.0.0.1:8080", "read-only, cap_drop ALL"]}
+  - name: profiles
+    color: purple
+    boxes:
+      - {id: tools, title: tools, lines: ["psql"]}
+      - {id: poly, title: polyglot, lines: ["orders-java :8081", "orders-python :8082"]}
+arrows:
+  - {from: envl, to: db, label: interpolates}
+  - {from: envo, to: orders, label: env_file}
+  - {from: db, to: orders, label: service_healthy}
+  - {from: db, to: poly, label: service_healthy}
+notes:
+  - "Orders survive docker compose restart and down/up; only down --volumes removes them."

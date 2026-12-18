@@ -1,0 +1,31 @@
+# Diagram spec for the build-scan-push lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Build once, scan, gate, then push the same bytes
+subtitle: the build job has a read-only token; only the push job can write packages, and only on push
+columns:
+  - name: job build (read-only)
+    color: blue
+    boxes:
+      - {id: bx, title: buildx build, lines: ["layer cache: type=gha", "docker save orders.tar"]}
+      - {id: trivy, title: "trivy 0.77.0 --input", lines: ["--ignore-unfixed, JSON report"]}
+  - name: gate, then SBOM
+    color: red
+    boxes:
+      - {id: gate, title: trivy_gate.py, lines: ["CRITICAL with a fix blocks", "allowlist entries expire", "table in the step summary"]}
+      - {id: sbom, title: syft v1.58.0, lines: ["SPDX JSON SBOM"]}
+  - name: artifact
+    color: gray
+    boxes:
+      - {id: art, title: orders-image, lines: ["orders.tar, trivy.json", "sbom.spdx.json"]}
+  - name: job push (packages write)
+    color: green
+    boxes:
+      - {id: push, title: "if: event is push", lines: ["docker load the same tar", "metadata-action tags", "push-tags.sh to ghcr.io"]}
+arrows:
+  - {from: bx, to: trivy}
+  - {from: trivy, to: gate, label: trivy.json}
+  - {from: gate, to: sbom, label: pass}
+  - {from: sbom, to: art}
+  - {from: art, to: push, label: download}
+notes:
+  - "Integration: push-tags.sh to a local registry:3.1.4, a Trivy JSON report and a Syft SBOM of orders:dev."

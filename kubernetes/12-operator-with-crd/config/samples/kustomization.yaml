@@ -1,0 +1,6 @@
+# Lesson 12: an example OrderService to apply once the operator runs.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - orderservice.yaml

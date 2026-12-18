@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="621" viewBox="0 0 1490 621" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="621" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">NetworkPolicy - deny everything, then allow one labelled client on one port</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">A connection needs egress allowed on the client and ingress allowed on orders; DNS to kube-dns is the only other way out.</text>
+<rect x="40.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Callers</text>
+<rect x="410.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Client side (egress)</text>
+<rect x="780.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Orders side (ingress)</text>
+<rect x="1150.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Destinations</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">client pod</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">orders-client=true</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">same namespace</text>
+<rect x="65.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">unlabelled pod</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">same namespace</text>
+<rect x="65.0" y="368.0" width="250.0" height="99.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">client pod, other</text>
+<text x="83.0" y="418.9" font-size="16" font-weight="bold" fill="#1d2430">namespace</text>
+<text x="83.0" y="444.1" font-size="13" fill="#4a5565">orders-client=true</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-clients-egress</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">orders-client=true may</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">connect to orders :8080</text>
+<rect x="435.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">default-deny</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">podSelector {}</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">Ingress + Egress</text>
+<text x="453.0" y="357.1" font-size="13" fill="#4a5565">no rules</text>
+<rect x="435.0" y="406.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">allow-dns-egress</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">every pod to kube-dns</text>
+<text x="453.0" y="479.1" font-size="13" fill="#4a5565">UDP and TCP 53</text>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-allow-clients</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">accepts :8080 from</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">orders-client=true</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">in this namespace only</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">2 pods</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">Service :80 to pod :8080</text>
+<rect x="1175.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">CoreDNS</text>
+<text x="1193.0" y="319.1" font-size="13" fill="#4a5565">kube-system</text>
+<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="54.2" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">allowed</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="1055.0,200.5 1115.0,200.5 1115.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="1057.0" y="176.5" width="30.9" height="20" fill="white"/>
+<text x="1061.0" y="189.7" font-size="12" fill="#4a5565">200</text>
+<polyline points="315.0,303.5 375.0,303.5 375.0,322.5 435.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,322.5 425.0,327.5 425.0,317.5" fill="#3d4756"/>
+<rect x="317.0" y="279.5" width="57.9" height="20" fill="white"/>
+<text x="321.0" y="292.7" font-size="12" fill="#4a5565">dropped</text>
+<polyline points="315.0,417.5 375.0,417.5 375.0,322.5 435.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,322.5 425.0,327.5 425.0,317.5" fill="#3d4756"/>
+<rect x="317.0" y="393.5" width="115.9" height="20" fill="white"/>
+<text x="321.0" y="406.7" font-size="12" fill="#4a5565">dropped at orders</text>
+<polyline points="685.0,454.0 720.0,454.0 720.0,303.5 1175.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,303.5 1165.0,308.5 1165.0,298.5" fill="#3d4756"/>
+<text x="40.0" y="576.0" font-size="15" fill="#4a5565">- Policies are additive allow-lists; the integration test first proves the CNI enforces them and skips with a message if it does not.</text>
+</svg>

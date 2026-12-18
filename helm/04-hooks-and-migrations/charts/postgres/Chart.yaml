@@ -1,0 +1,13 @@
+# A minimal PostgreSQL 17 chart: one StatefulSet pod, a headless Service and a Secret with the connection URL.
+# Author: Animesh Kumar Dubey
+#
+# Installed as its own release (db) so that the orders chart's pre-install hook finds a
+# running database: hooks of a release run before that release's own objects exist.
+apiVersion: v2
+name: postgres
+description: Single-pod PostgreSQL 17 for the hooks lesson (stands in for a managed database).
+type: application
+version: 0.1.0
+appVersion: "17.12"
+maintainers:
+  - name: Animesh Kumar Dubey

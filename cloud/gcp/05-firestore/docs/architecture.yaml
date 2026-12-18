@@ -1,0 +1,30 @@
+# Diagram spec for cloud/gcp/05-firestore (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders in Firestore (native mode)
+subtitle: transactions for invariants, batches for bulk changes, composite indexes for every query shape
+columns:
+  - name: Writes
+    color: gray
+    boxes:
+      - {id: place, title: place order, lines: [transaction, create order + outbox, increment counter]}
+      - {id: move, title: change status, lines: [transaction, read then check transition]}
+      - {id: arch, title: archive, lines: [batched writes, 500 per commit]}
+  - name: Documents
+    color: blue
+    boxes:
+      - {id: orders, title: "orders/{orderId}", lines: [customerId, status, createdAt]}
+      - {id: outbox, title: outbox subcollection, lines: ["orders/{id}/outbox/{eventId}", published false, TTL on expireAt]}
+      - {id: cust, title: "customers/{id}", lines: [openOrders counter]}
+  - name: Reads
+    color: green
+    boxes:
+      - {id: page, title: "a customer's orders", lines: [customerId + createdAt desc, cursor paging]}
+      - {id: status, title: orders in a status, lines: [status + createdAt desc]}
+      - {id: relay, title: outbox relay, lines: [collection group query, published + createdAt]}
+arrows:
+  - {from: place, to: orders}
+  - {from: move, to: orders}
+  - {from: orders, to: page}
+  - {from: outbox, to: relay}
+notes:
+  - "The emulator runs any query without indexes; the checker compares every query in queries.yaml with firestore.indexes.json."

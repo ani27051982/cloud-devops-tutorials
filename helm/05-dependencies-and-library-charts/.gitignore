@@ -1,0 +1,4 @@
+# Built dependency archives and lock files: `make deps` regenerates them from the file:// sources.
+# Author: Animesh Kumar Dubey
+charts/*/charts/
+charts/*/Chart.lock

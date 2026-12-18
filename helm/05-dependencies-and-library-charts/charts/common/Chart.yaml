@@ -1,0 +1,9 @@
+# A library chart: named templates only, shared by orders-api and orders-worker. It renders nothing by itself.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: common
+description: Shared names, labels, Deployment and Service templates for the orders charts.
+type: library
+version: 0.1.0
+maintainers:
+  - name: Animesh Kumar Dubey

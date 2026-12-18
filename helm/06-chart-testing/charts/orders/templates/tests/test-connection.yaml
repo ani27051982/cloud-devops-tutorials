@@ -1,0 +1,53 @@
+{{/*
+`helm test` hook: a pod that calls the release's Service from inside the cluster and checks
+readiness, the greeting and a create-then-read of an order. Exit 0 means the test passed.
+Author: Animesh Kumar Dubey
+*/}}
+{{- $svc := printf "http://%s:%v" (include "orders.fullname" .) .Values.service.port -}}
+{{- $greeting := .Values.tests.expectedGreeting | default .Values.greeting -}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "orders.fullname" . }}-test-connection
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: curl
+      image: {{ .Values.tests.image }}
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -eu
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 2 {{ $svc }}/healthz/ready
+          echo
+          version=$(curl -fsS {{ $svc }}/version)
+          echo "$version"
+          echo "$version" | grep -q '"greeting":"{{ $greeting }}"' || { echo 'expected greeting {{ $greeting }}'; exit 1; }
+          created=$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{"item":"helm-test","quantity":1}' {{ $svc }}/orders)
+          echo "$created"
+          id=$(echo "$created" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+          curl -fsS {{ $svc }}/orders/"$id" | grep -q '"item":"helm-test"'
+          echo "helm test passed"
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]

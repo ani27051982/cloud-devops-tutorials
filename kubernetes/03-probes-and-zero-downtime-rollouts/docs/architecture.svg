@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="688" viewBox="0 0 1490 688" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="688" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Zero-downtime rollout - probes decide who gets traffic, the drain budget decides how a pod leaves</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">A load pod sends about 50 requests per second through the Service while all 3 pods are replaced; the test counts every status code.</text>
+<rect x="40.0" y="99.0" width="300.0" height="483.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Load</text>
+<rect x="410.0" y="99.0" width="300.0" height="483.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Service</text>
+<rect x="780.0" y="99.0" width="300.0" height="483.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">New pod</text>
+<rect x="1150.0" y="99.0" width="300.0" height="483.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">Old pod leaving</text>
+<rect x="65.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">load pod (curl x3)</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">GET http://orders/version</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">every 50 ms per loop</text>
+<text x="83.0" y="235.1" font-size="13" fill="#4a5565">prints each status code</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Service orders</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">EndpointSlice = ready pods</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">kube-proxy lags about 1 s</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">startupProbe</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">/healthz/live every 1 s</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">up to 30 s to start</text>
+<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">readinessProbe</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">/healthz/ready every 2 s</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">503 for STARTUP_DELAY 5 s</text>
+<rect x="805.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">livenessProbe</text>
+<text x="823.0" y="441.1" font-size="13" fill="#4a5565">/healthz/live every 10 s</text>
+<text x="823.0" y="460.1" font-size="13" fill="#4a5565">restart after 3 failures</text>
+<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">preStop sleep 5 s</text>
+<text x="1193.0" y="197.1" font-size="13" fill="#4a5565">removed from endpoints</text>
+<text x="1193.0" y="216.1" font-size="13" fill="#4a5565">still serving</text>
+<rect x="1175.0" y="265.0" width="250.0" height="118.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">SIGTERM, then</text>
+<text x="1193.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">DRAIN_DELAY 5 s</text>
+<text x="1193.0" y="341.1" font-size="13" fill="#4a5565">readiness 503</text>
+<text x="1193.0" y="360.1" font-size="13" fill="#4a5565">still serving</text>
+<rect x="1175.0" y="409.0" width="250.0" height="137.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="1193.0" y="437.9" font-size="16" font-weight="bold" fill="#1d2430">SHUTDOWN_GRACE up</text>
+<text x="1193.0" y="459.9" font-size="16" font-weight="bold" fill="#1d2430">to 10 s</text>
+<text x="1193.0" y="485.1" font-size="13" fill="#4a5565">listener closed</text>
+<text x="1193.0" y="504.1" font-size="13" fill="#4a5565">in-flight finish</text>
+<text x="1193.0" y="523.1" font-size="13" fill="#4a5565">exit 0 before 30 s</text>
+<polyline points="315.0,200.5 375.0,200.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="176.5" width="57.1" height="20" fill="white"/>
+<text x="321.0" y="189.7" font-size="12" fill="#4a5565">50 req/s</text>
+<polyline points="685.0,191.0 745.0,191.0 745.0,313.0 805.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
+<rect x="687.0" y="167.0" width="82.7" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">only if ready</text>
+<polyline points="930.0,239.0 930.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,265.0 925.0,255.0 935.0,255.0" fill="#3d4756"/>
+<polyline points="1300.0,239.0 1300.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1300.0,265.0 1295.0,255.0 1305.0,255.0" fill="#3d4756"/>
+<polyline points="1300.0,383.0 1300.0,409.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1300.0,409.0 1295.0,399.0 1305.0,399.0" fill="#3d4756"/>
+<text x="40.0" y="620.0" font-size="15" fill="#4a5565">- With these settings the test asserts 0 failed requests out of more than 1,000.</text>
+<text x="40.0" y="643.0" font-size="15" fill="#4a5565">- The broken overlay removes the probes, the preStop and the drain delay; the same test then sees refused connections (000).</text>
+</svg>

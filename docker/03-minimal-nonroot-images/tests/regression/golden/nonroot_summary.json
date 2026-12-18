@@ -1,0 +1,42 @@
+{
+  "flags": [
+    "--read-only",
+    "--tmpfs=/tmp:rw,noexec,nosuid,size=64m",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--pids-limit=256",
+    "--memory=512m"
+  ],
+  "images": {
+    "02/go": {
+      "base": "gcr.io/distroless/static-debian12:nonroot",
+      "entrypoint": "[\"/orders\"]",
+      "runs_in_runtime_stage": 0,
+      "user": "65532:65532"
+    },
+    "02/java": {
+      "base": "gcr.io/distroless/base-debian12:nonroot",
+      "entrypoint": "[\"/opt/jre/bin/java\", \"-XX:MaxRAMPercentage=75\", \"-XX:+ExitOnOutOfMemoryError\", \"org.springframework.boot.loader.launch.JarLauncher\"]",
+      "runs_in_runtime_stage": 0,
+      "user": "65532:65532"
+    },
+    "02/python": {
+      "base": "python:3.13.18-slim-trixie",
+      "entrypoint": "[\"python\", \"-m\", \"orders\"]",
+      "runs_in_runtime_stage": 0,
+      "user": "65532:65532"
+    },
+    "03/java": {
+      "base": "gcr.io/distroless/java21-debian12:nonroot",
+      "entrypoint": "[\"java\", \"-XX:MaxRAMPercentage=75\", \"-XX:+ExitOnOutOfMemoryError\", \"org.springframework.boot.loader.launch.JarLauncher\"]",
+      "runs_in_runtime_stage": 0,
+      "user": "65532:65532"
+    },
+    "03/python": {
+      "base": "python:3.13.18-slim-trixie",
+      "entrypoint": "[\"python\", \"-m\", \"orders\"]",
+      "runs_in_runtime_stage": 1,
+      "user": "10001:10001"
+    }
+  }
+}

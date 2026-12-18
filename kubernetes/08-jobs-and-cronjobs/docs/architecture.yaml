@@ -1,0 +1,40 @@
+# Diagram spec for lesson 08 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Jobs and CronJobs - run to completion, retry with limits, fail fast when retrying cannot help
+subtitle: One Indexed Job seeds 6 orders 3 at a time, two Jobs fail in different ways, and a CronJob run triggered by hand reports orders=6.
+columns:
+  - name: Triggers
+    color: gray
+    boxes:
+      - {id: apply, title: kubectl apply -k jobs, lines: [three Jobs at once]}
+      - {id: manual, title: kubectl create job, lines: [--from=cronjob/orders-digest]}
+      - {id: cron, title: CronJob orders-digest, lines: ["0 6 * * * Etc/UTC", concurrencyPolicy Forbid, history 3 ok / 1 failed]}
+  - name: Jobs
+    color: blue
+    boxes:
+      - {id: seed, title: seed-orders, lines: [Indexed, completions 6, parallelism 3]}
+      - {id: doomed, title: doomed, lines: [exit 1, backoffLimit 2]}
+      - {id: bad, title: bad-config, lines: [exit 42, podFailurePolicy FailJob]}
+      - {id: dig, title: digest-manual, lines: [GET /orders, counts ids]}
+  - name: Outcome
+    color: green
+    boxes:
+      - {id: ok, title: Complete, lines: [succeeded 6, "completedIndexes 0-5"]}
+      - {id: f1, title: Failed (BackoffLimitExceeded), lines: [3 pods, backoff 10 s then 20 s]}
+      - {id: f2, title: Failed (PodFailurePolicy), lines: [1 pod, no retries wasted]}
+      - {id: log, title: Complete, lines: [log line orders=6]}
+  - name: Service
+    color: teal
+    boxes:
+      - {id: o, title: orders, lines: [1 replica, in-memory store]}
+arrows:
+  - {from: apply, to: seed}
+  - {from: manual, to: dig}
+  - {from: cron, to: manual, label: jobTemplate}
+  - {from: seed, to: ok}
+  - {from: doomed, to: f1}
+  - {from: bad, to: f2}
+  - {from: dig, to: log}
+  - {from: ok, to: o, label: POST x6}
+notes:
+  - Every Job has activeDeadlineSeconds and ttlSecondsAfterFinished, so nothing runs or lingers forever.

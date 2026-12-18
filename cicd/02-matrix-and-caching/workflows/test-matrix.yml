@@ -1,0 +1,107 @@
+# Example workflow for the matrix-and-caching lesson: one job definition, many runners, one cache per combination.
+# Author: Animesh Kumar Dubey
+#
+# It lives in cicd/02-matrix-and-caching/workflows/ so it never runs on this repository.
+# scripts/matrix_expand.py expands the matrix below the way GitHub does; the
+# lesson's golden file lists the six jobs it produces.
+name: Orders test matrix
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/orders/go/**"]
+  pull_request:
+    paths: ["apps/orders/go/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: go ${{ matrix.go }} / ${{ matrix.os }} / ${{ matrix.store }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # The experimental combination may fail without failing the run.
+    continue-on-error: ${{ matrix.experimental == true }}
+    strategy:
+      # Let every combination finish: a failure on arm64 says nothing about amd64.
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        go: ["1.27"]
+        store: [memory, postgres]
+        exclude:
+          # Service containers run only on Linux runners.
+          - os: macos-15
+            store: postgres
+        include:
+          # Adds race=true to the one existing combination it matches.
+          - os: ubuntu-24.04
+            store: postgres
+            race: true
+          # go "stable" matches no combination (go is a matrix key), so this becomes a new job.
+          - os: ubuntu-24.04
+            go: stable
+            store: memory
+            experimental: true
+    services:
+      postgres:
+        # An empty image means "no service": the memory jobs start no database.
+        image: ${{ matrix.store == 'postgres' && 'postgres:17.12' || '' }}
+        env:
+          POSTGRES_USER: orders
+          POSTGRES_PASSWORD: orders
+          POSTGRES_DB: orders
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orders -d orders"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: ${{ matrix.store == 'postgres' && 'postgres://orders:orders@localhost:5432/orders?sslmode=disable' || '' }}
+    defaults:
+      run:
+        working-directory: apps/orders/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          # This lesson manages the cache itself with actions/cache, to show the key.
+          cache: false
+      - name: Find the Go cache folders
+        id: go-env
+        run: |
+          echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
+          echo "mod=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+      - name: Restore the Go build and module cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ steps.go-env.outputs.build }}
+            ${{ steps.go-env.outputs.mod }}
+          # Exact hit only for the same OS, architecture, Go version and go.sum.
+          key: go-${{ runner.os }}-${{ runner.arch }}-${{ matrix.go }}-${{ hashFiles('apps/orders/go/go.sum') }}
+          # Otherwise start from the newest cache of the same OS, architecture and Go version.
+          restore-keys: |
+            go-${{ runner.os }}-${{ runner.arch }}-${{ matrix.go }}-
+      - run: go mod download
+      - name: go test
+        env:
+          RACE: ${{ matrix.race == true }}
+        run: |
+          if [ "$RACE" = true ]; then go test -race ./...; else go test ./...; fi
+      - name: Smoke test the binary against the ${{ matrix.store }} store
+        env:
+          EXPECTED_STORE: ${{ matrix.store }}
+        run: |
+          go build -o "$RUNNER_TEMP/orders" .
+          ../../../cicd/02-matrix-and-caching/scripts/smoke.sh "$RUNNER_TEMP/orders" "$EXPECTED_STORE"

@@ -1,0 +1,69 @@
+{{/*
+The migration Job. Helm creates it after the ConfigMap (weight 0 > -5), waits until it
+completes, and only then applies the new Deployment: no pod of the new revision starts
+before the schema is ready. A failed Job fails the install or upgrade and nothing rolls.
+before-hook-creation keeps the finished Job (and its logs) until the next upgrade.
+Author: Animesh Kumar Dubey
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "orders.fullname" . }}-migrate
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: {{ .Values.migrations.deadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "orders.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: {{ .Values.migrations.image }}
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/migrations/migrate.sh"]
+          env:
+            {{- range $var, $key := dict "PGHOST" "host" "PGPORT" "port" "PGUSER" "username" "PGPASSWORD" "password" "PGDATABASE" "database" }}
+            - name: {{ $var }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "orders.dbSecret" $ }}
+                  key: {{ $key }}
+            {{- end }}
+            - name: MIGRATIONS_DIR
+              value: /migrations
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: migrations
+              mountPath: /migrations
+              readOnly: true
+      volumes:
+        - name: migrations
+          configMap:
+            name: {{ include "orders.fullname" . }}-migrations

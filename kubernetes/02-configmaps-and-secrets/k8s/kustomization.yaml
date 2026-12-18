@@ -1,0 +1,27 @@
+# Lesson 02: configuration as generated, immutable, hash-named ConfigMaps and Secrets.
+# Author: Animesh Kumar Dubey
+#
+# kustomize appends a hash of the content to every generated name
+# (orders-env-<hash>) and rewrites every reference to it. Change one value and
+# the name changes, so the Deployment's pod template changes, so Kubernetes
+# rolls the pods. Nothing restarts by hand, and the old ConfigMap still exists
+# for the old ReplicaSet (rollback keeps working).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+generatorOptions:
+  immutable: true          # the API server rejects edits; kubelet stops watching them
+resources:
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: orders-env       # becomes environment variables (envFrom)
+    envs:
+      - config/orders.env
+  - name: orders-files     # becomes files under /etc/orders
+    files:
+      - config/features.json
+secretGenerator:
+  - name: orders-token     # becomes the file /var/run/secrets/orders/token
+    type: Opaque
+    files:
+      - token=secrets/api-token.txt

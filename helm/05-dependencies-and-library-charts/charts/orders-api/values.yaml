@@ -1,0 +1,16 @@
+# Values for orders-api. The keys are the common library's contract (see charts/common/templates/_deployment.tpl).
+# Author: Animesh Kumar Dubey
+component: api
+replicaCount: 2
+image:
+  repository: orders
+  tag: dev
+  pullPolicy: IfNotPresent
+env:
+  GREETING: hello from the api
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

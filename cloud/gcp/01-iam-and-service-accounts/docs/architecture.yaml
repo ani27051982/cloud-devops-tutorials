@@ -1,0 +1,31 @@
+# Diagram spec for cloud/gcp/01-iam-and-service-accounts (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: IAM for the orders project on Google Cloud
+subtitle: deny policies first, then inherited allow bindings with conditions; GitHub deploys with no key
+columns:
+  - name: Who
+    color: gray
+    boxes:
+      - {id: gh, title: GitHub Actions job, lines: [OIDC token of acme/orders, "ref refs/heads/main"]}
+      - {id: sa, title: attached service accounts, lines: [orders-api on Cloud Run, orders-worker on a job]}
+      - {id: people, title: groups, lines: [orders-oncall, finance-analysts]}
+  - name: Exchange and decide
+    color: blue
+    boxes:
+      - {id: sts, title: STS + provider, lines: [attributeCondition on owner and ref, maps attribute.repository]}
+      - {id: deny, title: deny policy, lines: [no export deletes, no service account keys]}
+      - {id: allow, title: allow bindings, lines: ["project, bucket, service account", conditions on name and time]}
+  - name: Resources
+    color: green
+    boxes:
+      - {id: deployer, title: orders-deployer, lines: [workloadIdentityUser for one repo, actAs orders-api]}
+      - {id: topics, title: "topics order-*", lines: [publisher with a condition]}
+      - {id: bucket, title: orders-exports bucket, lines: [creator for the worker, finance/ prefix for analysts]}
+arrows:
+  - {from: gh, to: sts}
+  - {from: sts, to: deployer}
+  - {from: sa, to: deny}
+  - {from: people, to: allow}
+  - {from: allow, to: bucket}
+notes:
+  - "A deny rule wins over any allow; a condition that cannot be evaluated never grants and still denies."

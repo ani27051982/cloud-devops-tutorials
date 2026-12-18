@@ -1,0 +1,26 @@
+{
+  "a customer's orders, paginated": [
+    "table",
+    "PK = CUSTOMER#<c> AND begins_with(SK, ORDER#)"
+  ],
+  "customer profile and orders, newest first": [
+    "table",
+    "PK = CUSTOMER#<c>"
+  ],
+  "flagged orders (sparse index)": [
+    "GSI2",
+    "GSI2PK = FLAGGED"
+  ],
+  "one order with its lines": [
+    "table",
+    "PK = ORDER#<id>"
+  ],
+  "orders created in a status since a time": [
+    "GSI1",
+    "GSI1PK = STATUS#<s> AND GSI1SK >= <time>"
+  ],
+  "orders in a status, oldest first": [
+    "GSI1",
+    "GSI1PK = STATUS#<s>"
+  ]
+}

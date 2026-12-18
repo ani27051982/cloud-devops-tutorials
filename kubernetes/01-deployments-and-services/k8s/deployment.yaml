@@ -1,0 +1,66 @@
+# Lesson 01: two replicas of the orders service, rolled out one revision at a time.
+# Author: Animesh Kumar Dubey
+#
+# The selector is the Deployment's identity: it is immutable and must match the
+# pod template's labels. It holds only labels that never change (name, component),
+# never the version, or every release would need a new Deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/component: api
+  annotations:
+    # Shown by `kubectl rollout history`; change it with every release.
+    kubernetes.io/change-cause: "release 1.0.0"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5          # old ReplicaSets kept for `kubectl rollout undo`
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/component: api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/component: api
+        app.kubernetes.io/version: "1.0.0"   # informational: not part of the selector
+    spec:
+      automountServiceAccountToken: false    # the service never calls the Kubernetes API
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: orders:dev
+          imagePullPolicy: IfNotPresent      # loaded into kind with `kind load docker-image`
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_VERSION
+              value: "1.0.0"
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

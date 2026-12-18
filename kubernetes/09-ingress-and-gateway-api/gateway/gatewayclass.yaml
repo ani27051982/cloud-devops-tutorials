@@ -1,0 +1,12 @@
+# Lesson 09: a GatewayClass that names a controller which is not installed.
+# Author: Animesh Kumar Dubey
+#
+# With a real implementation this would be e.g. gateway.envoyproxy.io/gatewayclass-controller
+# (Envoy Gateway) or another conformant controller; it then sets Accepted=True.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: cdt-lesson-09
+spec:
+  controllerName: example.com/no-controller-installed
+  description: Lesson 09 - accepted by no controller on purpose

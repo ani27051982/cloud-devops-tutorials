@@ -1,0 +1,21 @@
+# Deploy settings for the Pub/Sub-triggered function (an Eventarc trigger on order-created).
+# Author: Animesh Kumar Dubey
+name: on-order-created
+gen2: true
+region: europe-west1
+runtime: python313
+source: function
+entryPoint: on_order_created
+trigger: {topic: order-created, retry: true}
+serviceAccount: orders-worker@orders-prod.iam.gserviceaccount.com
+ingress: internal-only
+allowUnauthenticated: false
+timeoutSeconds: 60
+memory: 256Mi
+cpu: 0.167
+concurrency: 1
+minInstances: 0
+maxInstances: 10
+envVars: {}
+secrets:
+  INVENTORY_TOKEN: inventory-token:latest

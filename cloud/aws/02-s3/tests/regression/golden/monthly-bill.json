@@ -1,0 +1,62 @@
+{
+  "STANDARD_IA at 30 d, day 365": {
+    "gb_by_class": {
+      "STANDARD": 1500,
+      "STANDARD_IA": 16750
+    },
+    "storage_usd": {
+      "STANDARD": 34.5,
+      "STANDARD_IA": 209.38
+    },
+    "total_usd": 244.48,
+    "transitions_usd": 0.6
+  },
+  "lesson lifecycle, day 365": {
+    "gb_by_class": {
+      "GLACIER_IR": 13750,
+      "STANDARD": 1500,
+      "STANDARD_IA": 3000
+    },
+    "storage_usd": {
+      "GLACIER_IR": 55.0,
+      "STANDARD": 34.5,
+      "STANDARD_IA": 37.5
+    },
+    "total_usd": 128.8,
+    "transitions_usd": 1.8
+  },
+  "lesson lifecycle, day 730": {
+    "gb_by_class": {
+      "GLACIER_IR": 13750,
+      "STANDARD": 1500,
+      "STANDARD_IA": 3000
+    },
+    "storage_usd": {
+      "GLACIER_IR": 55.0,
+      "STANDARD": 34.5,
+      "STANDARD_IA": 37.5
+    },
+    "total_usd": 128.8,
+    "transitions_usd": 1.8
+  },
+  "no lifecycle, day 365": {
+    "gb_by_class": {
+      "STANDARD": 18250
+    },
+    "storage_usd": {
+      "STANDARD": 419.75
+    },
+    "total_usd": 419.75,
+    "transitions_usd": 0
+  },
+  "no lifecycle, day 730": {
+    "gb_by_class": {
+      "STANDARD": 36500
+    },
+    "storage_usd": {
+      "STANDARD": 839.5
+    },
+    "total_usd": 839.5,
+    "transitions_usd": 0
+  }
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="644" viewBox="0 0 1120 644" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="644" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Environments - a folder per environment or a workspace per environment</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">the same service module, dev with 1 replica and prod with 3, one state per environment either way</text>
+<rect x="40.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Folder per environment</text>
+<rect x="410.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Shared module</text>
+<rect x="780.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#127a7a">Workspaces</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">envs/dev/main.tf</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">replicas 1, small, debug</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">own terraform.tfstate</text>
+<rect x="65.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">envs/prod/main.tf</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">replicas 3, large, warn</text>
+<text x="83.0" y="338.1" font-size="13" fill="#4a5565">+ runbook (plain resource)</text>
+<rect x="435.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">modules/service</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">random_pet x replicas</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">config file per replica</text>
+<text x="453.0" y="235.1" font-size="13" fill="#4a5565">rules: prod &gt;= 2 replicas, no</text>
+<text x="453.0" y="254.1" font-size="13" fill="#4a5565">debug</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">workspaces/main.tf</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">terraform workspace select</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">-var-file=env/&lt;ws&gt;.tfvars</text>
+<rect x="805.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">workspace_guard</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">precondition: workspace ==</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">environment</text>
+<text x="823.0" y="357.1" font-size="13" fill="#4a5565">default workspace refused</text>
+<rect x="805.0" y="406.0" width="250.0" height="96.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">terraform.tfstate.d/</text>
+<text x="823.0" y="460.1" font-size="13" fill="#4a5565">dev/terraform.tfstate</text>
+<text x="823.0" y="479.1" font-size="13" fill="#4a5565">prod/terraform.tfstate</text>
+<polyline points="315.0,191.0 375.0,191.0 375.0,210.0 435.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,210.0 425.0,215.0 425.0,205.0" fill="#3d4756"/>
+<polyline points="315.0,313.0 375.0,313.0 375.0,210.0 435.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,210.0 425.0,215.0 425.0,205.0" fill="#3d4756"/>
+<polyline points="805.0,191.0 745.0,191.0 745.0,210.0 685.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,210.0 695.0,205.0 695.0,215.0" fill="#3d4756"/>
+<polyline points="930.0,239.0 930.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,265.0 925.0,255.0 935.0,255.0" fill="#3d4756"/>
+<polyline points="930.0,380.0 930.0,406.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,406.0 925.0,396.0 935.0,396.0" fill="#3d4756"/>
+<text x="40.0" y="576.0" font-size="15" fill="#4a5565">- Folders: values are code, every environment reviewed on its own; workspaces: one code path, values in tfvars.</text>
+<text x="40.0" y="599.0" font-size="15" fill="#4a5565">- Both produce the identical module plan for the same environment (regression test).</text>
+</svg>

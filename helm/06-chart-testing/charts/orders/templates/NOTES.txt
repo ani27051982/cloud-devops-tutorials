@@ -1,0 +1,14 @@
+{{- /*
+Printed after install and upgrade: how to reach the release. Author: Animesh Kumar Dubey
+*/ -}}
+{{ include "orders.fullname" . }} {{ .Values.image.tag | default .Chart.AppVersion }} is {{ if .Release.IsInstall }}installed{{ else }}upgraded (revision {{ .Release.Revision }}){{ end }} in namespace {{ .Release.Namespace }}.
+
+Reach it from your machine:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "orders.fullname" . }} 8080:{{ .Values.service.port }}
+  curl -s localhost:8080/version
+
+History and rollback:
+
+  helm history {{ .Release.Name }} -n {{ .Release.Namespace }}
+  helm rollback {{ .Release.Name }} <revision> -n {{ .Release.Namespace }} --wait

@@ -1,0 +1,7 @@
+[
+  "terraform_documented_variables main.tf:31",
+  "terraform_naming_convention main.tf:41",
+  "terraform_required_version main.tf:5",
+  "terraform_typed_variables main.tf:31",
+  "terraform_unused_declarations main.tf:35"
+]

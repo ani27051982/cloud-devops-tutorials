@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="602" viewBox="0 0 1120 602" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="602" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Orders on Cloud Run</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">one service YAML for ingress, identity, secrets, probes and scale; checked before deploy, run locally under the same contract</text>
+<rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Ingress</text>
+<rect x="410.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Instance (orders:1.4.2)</text>
+<rect x="780.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Platform</text>
+<rect x="65.0" y="143.0" width="250.0" height="137.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">external HTTPS load</text>
+<text x="83.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">balancer</text>
+<text x="83.0" y="219.1" font-size="13" fill="#4a5565">ingress</text>
+<text x="83.0" y="238.1" font-size="13" fill="#4a5565">internal-and-cloud-load-balancing</text>
+<text x="83.0" y="257.1" font-size="13" fill="#4a5565">100% to latest revision</text>
+<rect x="65.0" y="306.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="334.9" font-size="16" font-weight="bold" fill="#1d2430">Cloud Run front end</text>
+<text x="83.0" y="360.1" font-size="13" fill="#4a5565">routes to started instances</text>
+<text x="83.0" y="379.1" font-size="13" fill="#4a5565">up to 80 requests each</text>
+<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">PORT=9090</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">injected from containerPort</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">never set by hand</text>
+<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">startup probe</text>
+<text x="453.0" y="319.1" font-size="13" fill="#4a5565">/healthz/ready, 2 s x 30</text>
+<text x="453.0" y="338.1" font-size="13" fill="#4a5565">traffic only after it passes</text>
+<rect x="435.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">liveness probe</text>
+<text x="453.0" y="441.1" font-size="13" fill="#4a5565">/healthz/live, 10 s x 3</text>
+<text x="453.0" y="460.1" font-size="13" fill="#4a5565">restart if hung</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Secret Manager</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">DATABASE_URL via the</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">orders-api service account</text>
+<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">autoscaler</text>
+<text x="823.0" y="319.1" font-size="13" fill="#4a5565">1 to 20 instances</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">1 vCPU and 512 MiB each</text>
+<rect x="805.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">SIGTERM</text>
+<text x="823.0" y="441.1" font-size="13" fill="#4a5565">SIGKILL 10 s later</text>
+<text x="823.0" y="460.1" font-size="13" fill="#4a5565">shutdown grace 8 s</text>
+<polyline points="190.0,280.0 190.0,306.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,306.0 185.0,296.0 195.0,296.0" fill="#3d4756"/>
+<polyline points="315.0,354.0 375.0,354.0 375.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
+<polyline points="805.0,191.0 685.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,191.0 695.0,186.0 695.0,196.0" fill="#3d4756"/>
+<polyline points="805.0,435.0 685.0,435.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,435.0 695.0,430.0 695.0,440.0" fill="#3d4756"/>
+<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- Cloud Run gives 10 seconds between SIGTERM and SIGKILL and has no setting to change it: the drain has to fit, not the platform.</text>
+</svg>

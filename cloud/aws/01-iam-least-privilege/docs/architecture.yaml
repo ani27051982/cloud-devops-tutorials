@@ -1,0 +1,36 @@
+# Diagram spec for cloud/aws/01-iam-least-privilege (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: IAM least privilege for the orders task role
+subtitle: every request passes guardrails, boundary and identity policy; an explicit deny anywhere wins
+columns:
+  - name: Caller
+    color: gray
+    boxes:
+      - {id: task, title: orders task, lines: [ECS task role, "tag tenant=acme"]}
+      - {id: ci, title: GitHub Actions, lines: [OIDC token, main branch only]}
+  - name: Trust
+    color: purple
+    boxes:
+      - {id: sts, title: STS AssumeRole, lines: [trust policy conditions, 15 min to 12 h credentials]}
+  - name: Evaluation
+    color: blue
+    boxes:
+      - {id: deny, title: "1. explicit deny?", lines: [guardrails, boundary, identity]}
+      - {id: scp, title: "2. guardrails allow?", lines: [EU regions only, TLS only]}
+      - {id: ident, title: "3. identity allows?", lines: [named actions and ARNs, conditions]}
+      - {id: bound, title: "4. boundary allows?", lines: [data plane only, never iam:*]}
+  - name: Resources
+    color: green
+    boxes:
+      - {id: ddb, title: DynamoDB orders, lines: [own tenant keys only]}
+      - {id: s3, title: S3 exports/, lines: [SSE-KMS uploads only]}
+      - {id: sns, title: SNS orders-events, lines: [publish only]}
+arrows:
+  - {from: task, to: sts, label: assume}
+  - {from: ci, to: sts, label: web identity}
+  - {from: sts, to: deny, label: signed request}
+  - {from: ident, to: ddb, label: allow}
+  - {from: ident, to: s3, label: allow}
+  - {from: ident, to: sns, label: allow}
+notes:
+  - 19 scenarios in iam_policy/scenarios.py; 7 allowed, 12 denied (tests/regression/golden/decisions.json).

@@ -1,0 +1,26 @@
+# Lesson 09: one HTTP listener for orders.test and its subdomains.
+# Author: Animesh Kumar Dubey
+#
+# The Gateway is owned by the platform team (class, listeners, TLS); routes are
+# owned by application teams and attach to it with parentRefs.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: orders
+spec:
+  gatewayClassName: cdt-lesson-09
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.orders.test"
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: http-apex
+      protocol: HTTP
+      port: 80
+      hostname: orders.test
+      allowedRoutes:
+        namespaces:
+          from: Same

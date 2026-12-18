@@ -1,0 +1,37 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.reports",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "reports",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "after": {
+          "bucket": "orders-reports-renamed",
+          "tags": {
+            "owner": "payments",
+            "cost-center": "cc-1042"
+          }
+        }
+      },
+      "action_reason": "replace_because_cannot_update"
+    },
+    {
+      "address": "aws_security_group.bastion",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "bastion",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "after": null
+      }
+    }
+  ]
+}

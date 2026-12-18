@@ -1,0 +1,31 @@
+{
+  "identity": "id-orders-api (first draft)",
+  "needs": [
+    {"action": "blob:read", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports"},
+    {"action": "blob:write", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports"},
+    {"action": "servicebus:send", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ServiceBus/namespaces/sb-orders/queues/orders"},
+    {"action": "secrets:get", "resource": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.KeyVault/vaults/kv-orders/secrets/database-url"}
+  ],
+  "assignments": [
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders",
+     "description": "it needs storage, so Contributor on the resource group"},
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports",
+     "description": "Reader to read blobs"},
+    {"principalId": "11111111-2222-3333-4444-555555555555",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.ServiceBus/namespaces/sb-orders",
+     "description": "Service Bus access"},
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+     "description": "secrets"},
+    {"principalId": "11111111-2222-3333-4444-555555555555", "principalType": "ServicePrincipal",
+     "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders/providers/Microsoft.Storage/storageAccounts/stordersexports/blobServices/default/containers/exports",
+     "condition": "@Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringStartsWith 'exports/'"}
+  ]
+}

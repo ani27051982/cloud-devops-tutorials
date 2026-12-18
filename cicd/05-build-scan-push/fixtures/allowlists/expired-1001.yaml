@@ -1,0 +1,7 @@
+# Allowlist fixture for the build-scan-push lesson: the same acceptance, expired on 2026-01-31.
+# Author: Animesh Kumar Dubey
+accepted:
+  - id: CVE-0000-1001
+    package: stdlib
+    reason: the vulnerable function is not reachable from the orders binary (govulncheck)
+    expires: 2026-01-31

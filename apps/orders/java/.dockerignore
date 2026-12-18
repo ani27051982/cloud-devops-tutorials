@@ -1,0 +1,8 @@
+# Keep the build context small and the layer cache stable: only pom.xml and src/main.
+# Author: Animesh Kumar Dubey
+target
+src/test
+.idea
+*.iml
+README.md
+Dockerfile*

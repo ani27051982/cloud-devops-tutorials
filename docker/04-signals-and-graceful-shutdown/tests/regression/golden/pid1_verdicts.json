@@ -1,0 +1,102 @@
+{
+  "01-layers-and-cache/Dockerfile.fast": {
+    "stage0": {
+      "pid1": "python (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "01-layers-and-cache/Dockerfile.slow": {
+    "stage0": {
+      "pid1": "python (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "02-multi-stage-builds/go/Dockerfile": {
+    "runtime": {
+      "pid1": "/orders (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "02-multi-stage-builds/go/Dockerfile.single-stage": {
+    "stage0": {
+      "pid1": "/usr/local/bin/orders (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "02-multi-stage-builds/java/Dockerfile": {
+    "runtime": {
+      "pid1": "/opt/jre/bin/java (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "02-multi-stage-builds/python/Dockerfile": {
+    "runtime": {
+      "pid1": "python (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "03-minimal-nonroot-images/java/Dockerfile": {
+    "runtime": {
+      "pid1": "java (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "03-minimal-nonroot-images/python/Dockerfile": {
+    "runtime": {
+      "pid1": "python (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "04-signals-and-graceful-shutdown/Dockerfile": {
+    "exec-form": {
+      "pid1": "/orders (exec form)",
+      "sigterm_reaches_app": true
+    },
+    "script-exec": {
+      "pid1": "/entrypoint.sh, then the app after exec",
+      "sigterm_reaches_app": true
+    },
+    "script-no-exec": {
+      "pid1": "/bin/sh running /entrypoint.sh (no exec)",
+      "sigterm_reaches_app": false
+    },
+    "shell-form": {
+      "pid1": "/bin/sh -c (shell form; a pipe or subshell keeps the shell)",
+      "sigterm_reaches_app": false
+    },
+    "tini": {
+      "pid1": "tini (forwards signals, reaps zombies)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "05-healthchecks/Dockerfile": {
+    "runtime": {
+      "pid1": "/orders (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "07-buildkit-cache-and-secrets/Dockerfile": {
+    "runtime": {
+      "pid1": "python (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "07-buildkit-cache-and-secrets/Dockerfile.leaky": {
+    "stage0": {
+      "pid1": "true (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "07-buildkit-cache-and-secrets/Dockerfile.multiarch": {
+    "runtime": {
+      "pid1": "/orders (exec form)",
+      "sigterm_reaches_app": true
+    }
+  },
+  "08-tags-digests-and-registries/Dockerfile.pinned": {
+    "runtime": {
+      "pid1": "/orders (exec form)",
+      "sigterm_reaches_app": true
+    }
+  }
+}

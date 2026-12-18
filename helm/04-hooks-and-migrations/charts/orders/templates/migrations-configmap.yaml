@@ -1,0 +1,26 @@
+{{/*
+The migration script and SQL files, as a hook: it must exist before the Job (weight -5 < 0),
+and a pre-install hook runs before the release's ordinary objects are created.
+Author: Animesh Kumar Dubey
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "orders.fullname" . }}-migrations
+  labels:
+    {{- include "orders.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  migrate.sh: |
+    {{- .Files.Get "files/migrate.sh" | nindent 4 }}
+  {{- range $path, $_ := .Files.Glob "migrations/*.sql" }}
+  {{ base $path }}: |
+    {{- $.Files.Get $path | nindent 4 }}
+  {{- end }}
+  {{- range $name, $sql := .Values.migrations.extra }}
+  {{ $name }}: |
+    {{- $sql | nindent 4 }}
+  {{- end }}

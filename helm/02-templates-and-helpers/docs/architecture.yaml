@@ -1,0 +1,33 @@
+# Diagram spec for the templates-and-helpers lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Named templates and a config checksum that rolls the pods
+subtitle: the ConfigMap's rendered text is hashed into the pod template, so only a config change restarts pods
+columns:
+  - name: values
+    color: gray
+    boxes:
+      - {id: image, title: image, lines: ["registry, repository (required)", "tag (default appVersion)"]}
+      - {id: config, title: config, lines: ["greeting via tpl", "featureFlags map"]}
+      - {id: lists, title: "extraEnv, ingress.hosts", lines: ["range: map sorted by key", "with: skipped when empty"]}
+  - name: _helpers.tpl
+    color: purple
+    boxes:
+      - {id: hname, title: orders.fullname, lines: ["orders.labels", "orders.selectorLabels"]}
+      - {id: himage, title: orders.image, lines: ["required, trimSuffix /"]}
+      - {id: henv, title: orders.env, lines: ["fixed vars, configMapKeyRef", "then range extraEnv"]}
+  - name: rendered objects
+    color: blue
+    boxes:
+      - {id: cm, title: ConfigMap, lines: ["greeting, feature.* keys"]}
+      - {id: dep, title: Deployment, lines: ["checksum/config: sha256", "of configmap.yaml as rendered"]}
+      - {id: ing, title: Ingress (optional), lines: ["one rule per host", "$ for the root scope"]}
+arrows:
+  - {from: image, to: himage}
+  - {from: config, to: cm, label: tpl}
+  - {from: lists, to: henv}
+  - {from: himage, to: dep}
+  - {from: henv, to: dep}
+  - {from: cm, to: dep, label: sha256sum}
+  - {from: hname, to: ing}
+notes:
+  - "replicaCount 2 -> 3 keeps both pods; config.greeting changes the hash and replaces all three."

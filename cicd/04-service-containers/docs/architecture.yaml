@@ -1,0 +1,27 @@
+# Diagram spec for the service-containers lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Two ways a job reaches its PostgreSQL service
+subtitle: the runner creates a network, starts the service, waits for its health check, then runs the steps
+columns:
+  - name: runner setup
+    color: gray
+    boxes:
+      - {id: net, title: docker network create, lines: ["one bridge network per job"]}
+      - {id: svc, title: "postgres:17.12", lines: ["alias postgres, env from the job", "health: pg_isready, 10 tries"]}
+  - name: the two jobs (in parallel)
+    color: blue
+    boxes:
+      - {id: vm, title: "on-runner: steps on the VM", lines: ["localhost:5432 (published)", "go build, db-smoke.sh"]}
+      - {id: ctr, title: "in-container: golang:1.27.5", lines: ["postgres:5432 (network alias)", "no ports published"]}
+  - name: db-smoke.sh
+    color: purple
+    boxes:
+      - {id: smoke, title: checks, lines: ["store is postgres", "order survives a restart", "psql counts the row"]}
+arrows:
+  - {from: net, to: svc}
+  - {from: svc, to: vm, label: healthy}
+  - {from: svc, to: ctr}
+  - {from: vm, to: smoke}
+  - {from: ctr, to: smoke}
+notes:
+  - "services_to_docker.py prints the same docker commands, and the integration test runs both jobs' variants locally."

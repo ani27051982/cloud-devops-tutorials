@@ -1,0 +1,93 @@
+# The cloud/aws section: unit and regression checks, then integration tests against Moto.
+# Author: Animesh Kumar Dubey
+#
+# No AWS account and no secret: every AWS API call goes to Moto, started as a job service
+# (motoserver/moto, the same tag the local fixtures use). Lesson 01 also starts a second,
+# short-lived Moto with IAM enforcement through Docker; lesson 06 builds the orders image.
+name: Cloud AWS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloud/aws/**"
+      - "cloud/_lib/**"
+      - "cloud/conftest.py"
+      - ".github/workflows/aws.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  pull_request:
+    paths:
+      - "cloud/aws/**"
+      - "cloud/_lib/**"
+      - "cloud/conftest.py"
+      - ".github/workflows/aws.yml"
+      - "apps/**"
+      - "tools/**"
+      - "conftest.py"
+      - "pyproject.toml"
+      - "requirements-dev.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Unit and regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            cloud/aws/requirements.txt
+      - run: pip install -r requirements-dev.txt -r cloud/aws/requirements.txt
+      - name: Unit and regression tests
+        env:
+          CI: "true"
+        run: python -m pytest -m "unit or regression" cloud/aws
+
+  integration:
+    name: Integration against Moto
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      moto:
+        image: motoserver/moto:5.2.7
+        ports:
+          - 5000:5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            cloud/aws/requirements.txt
+      - run: pip install -r requirements-dev.txt -r cloud/aws/requirements.txt
+      - name: Pull the Moto image for the IAM-enforcing instance (lesson 01)
+        run: docker pull -q motoserver/moto:5.2.7
+      - name: Build orders:dev (lesson 06 adds its health-check binary on top)
+        run: docker build -t orders:dev apps/orders/go
+      - name: Integration tests
+        env:
+          CI: "true"
+          MOTO_ENDPOINT: http://127.0.0.1:5000
+        run: python -m pytest -m integration cloud/aws
+      - name: Docker state on failure
+        if: failure()
+        run: docker ps -a

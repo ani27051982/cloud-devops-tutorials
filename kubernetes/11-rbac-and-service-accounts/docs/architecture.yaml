@@ -1,0 +1,35 @@
+# Diagram spec for lesson 11 (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: RBAC and ServiceAccounts - one identity per job, one Role per identity, no token unless asked for
+subtitle: kubectl auth can-i asks the API server's authorizer for each ServiceAccount; only config-check carries a token, projected and short-lived.
+columns:
+  - name: Identities (ServiceAccounts)
+    color: gray
+    boxes:
+      - {id: reader, title: config-reader, lines: [used by Job config-check, "projected token, 600 s"]}
+      - {id: deployer, title: deployer, lines: [used by CI, impersonated in tests]}
+      - {id: orders, title: orders, lines: ["the app, no RoleBinding", no token mounted]}
+  - name: RoleBindings
+    color: purple
+    boxes:
+      - {id: rbr, title: RoleBinding config-reader, lines: [subject without namespace, "= this namespace"]}
+      - {id: rbd, title: RoleBinding deployer}
+  - name: Roles
+    color: blue
+    boxes:
+      - {id: rr, title: Role config-reader, lines: ["get configmaps", "resourceNames: orders-config"]}
+      - {id: rd, title: Role deployer, lines: ["read deployments, rs, pods", "patch/update orders (+ /scale)"]}
+  - name: API server says
+    color: green
+    boxes:
+      - {id: yes, title: allowed, lines: ["get orders-config", "scale + rollout orders"]}
+      - {id: no, title: Forbidden (403), lines: [orders-flags, list configmaps, "secrets, pods/exec, delete", other namespaces]}
+arrows:
+  - {from: reader, to: rbr}
+  - {from: deployer, to: rbd}
+  - {from: rbr, to: rr}
+  - {from: rbd, to: rd}
+  - {from: rr, to: yes}
+  - {from: rd, to: yes}
+notes:
+  - No ClusterRoles, no wildcards, no Secrets, and resourceNames only on verbs it can actually restrict.

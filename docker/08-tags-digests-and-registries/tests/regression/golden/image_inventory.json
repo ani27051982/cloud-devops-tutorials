@@ -1,0 +1,73 @@
+{
+  "docker.io/cdt-docker/orders-health:05": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "05-healthchecks/kubernetes-probes.yaml"
+    ]
+  },
+  "docker.io/library/busybox:1.37.0": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "04-signals-and-graceful-shutdown/Dockerfile",
+      "07-buildkit-cache-and-secrets/Dockerfile.leaky"
+    ]
+  },
+  "docker.io/library/golang:1.27": {
+    "tag_and_digest": [
+      "08-tags-digests-and-registries/Dockerfile.pinned"
+    ],
+    "tag_only": [
+      "02-multi-stage-builds/go/Dockerfile",
+      "02-multi-stage-builds/go/Dockerfile.single-stage",
+      "04-signals-and-graceful-shutdown/Dockerfile",
+      "05-healthchecks/Dockerfile",
+      "07-buildkit-cache-and-secrets/Dockerfile.multiarch"
+    ]
+  },
+  "docker.io/library/maven:3.9.11-eclipse-temurin-21": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "02-multi-stage-builds/java/Dockerfile",
+      "03-minimal-nonroot-images/java/Dockerfile"
+    ]
+  },
+  "docker.io/library/postgres:17.12": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "06-compose-local-stack/compose.yaml"
+    ]
+  },
+  "docker.io/library/python:3.13.18-slim-trixie": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "01-layers-and-cache/Dockerfile.fast",
+      "01-layers-and-cache/Dockerfile.slow",
+      "02-multi-stage-builds/python/Dockerfile",
+      "03-minimal-nonroot-images/python/Dockerfile",
+      "07-buildkit-cache-and-secrets/Dockerfile"
+    ]
+  },
+  "gcr.io/distroless/base-debian12:nonroot": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "02-multi-stage-builds/java/Dockerfile"
+    ]
+  },
+  "gcr.io/distroless/java21-debian12:nonroot": {
+    "tag_and_digest": [],
+    "tag_only": [
+      "03-minimal-nonroot-images/java/Dockerfile"
+    ]
+  },
+  "gcr.io/distroless/static-debian12:nonroot": {
+    "tag_and_digest": [
+      "08-tags-digests-and-registries/Dockerfile.pinned"
+    ],
+    "tag_only": [
+      "02-multi-stage-builds/go/Dockerfile",
+      "04-signals-and-graceful-shutdown/Dockerfile",
+      "05-healthchecks/Dockerfile",
+      "07-buildkit-cache-and-secrets/Dockerfile.multiarch"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+# Diagram spec for the progressive-delivery lesson (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Rolling, canary and blue/green for the same pod template
+subtitle: one Deployment and two Argo Rollouts on kind; only the update strategy differs
+columns:
+  - name: rolling (Deployment)
+    color: gray
+    boxes:
+      - {id: roll, title: "maxSurge 1, maxUnavailable 0", lines: ["5 pods, one new pod at a time", "both versions serve", "undo: another rollout"]}
+  - name: canary (Rollout)
+    color: blue
+    boxes:
+      - {id: w20, title: setWeight 20, lines: ["1 new pod, 4 old"]}
+      - {id: gate, title: "pause {}", lines: ["waits for promote.sh"]}
+      - {id: w60, title: "setWeight 60, pause 15s", lines: ["3 new, 2 old, then 5 new"]}
+  - name: blue/green (Rollout)
+    color: green
+    boxes:
+      - {id: green, title: green ReplicaSet, lines: ["3 new pods, orders-preview", "orders-active still blue"]}
+      - {id: switch, title: promote, lines: ["orders-active to green", "blue kept 30s for rollback"]}
+  - name: controller
+    color: purple
+    boxes:
+      - {id: argo, title: Argo Rollouts v1.10.2, lines: ["server-side apply of the", "tagged manifest, image pinned"]}
+arrows:
+  - {from: w20, to: gate}
+  - {from: gate, to: w60, label: promote}
+  - {from: green, to: switch, label: promote}
+  - {from: argo, to: switch}
+notes:
+  - "Integration on kind: rolling update and undo; canary pauses with 1 new and 4 old pods; blue/green switches the active Service only on promote."

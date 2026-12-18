@@ -1,0 +1,37 @@
+[
+  [
+    "IAM005",
+    "#0",
+    "statement has no Sid; reviews and diffs need names"
+  ],
+  [
+    "IAM001",
+    "#0",
+    "action dynamodb:* grants a whole service"
+  ],
+  [
+    "IAM002",
+    "#0",
+    "Resource * for dynamodb:*; name the ARNs"
+  ],
+  [
+    "IAM001",
+    "S3Everything",
+    "action s3:* grants a whole service"
+  ],
+  [
+    "IAM002",
+    "PassAnyRole",
+    "Resource * for iam:PassRole; name the ARNs"
+  ],
+  [
+    "IAM004",
+    "PassAnyRole",
+    "iam:PassRole needs role ARNs and an iam:PassedToService condition"
+  ],
+  [
+    "IAM003",
+    "EverythingButIam",
+    "Allow with NotAction/NotResource also allows every future action"
+  ]
+]

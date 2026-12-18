@@ -1,0 +1,29 @@
+# Diagram spec for cloud/azure/05-cosmos-db (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders in Cosmos DB (NoSQL API)
+subtitle: partition key from the workload, RUs as the budget, etags for writers, batches inside one partition
+columns:
+  - name: Access
+    color: gray
+    boxes:
+      - {id: read, title: read one order, lines: [id + partition key, 1 RU per KB]}
+      - {id: list, title: "a customer's orders", lines: [one partition, newest first]}
+      - {id: dash, title: orders in a status, lines: [fan-out to every partition, composite index]}
+  - name: Container orders
+    color: blue
+    boxes:
+      - {id: part, title: "partition key /customerId", lines: ["47,135 values in the sample", "largest 9.7 GB of 20"]}
+      - {id: items, title: "items in partition c-42", lines: [order (etag), outbox event]}
+  - name: Writes
+    color: green
+    boxes:
+      - {id: batch, title: transactional batch, lines: [order + outbox, all or nothing]}
+      - {id: etag, title: replace with etag, lines: [412 to the second writer]}
+      - {id: patch, title: patch incr, lines: [server-side counter]}
+arrows:
+  - {from: read, to: part}
+  - {from: list, to: items}
+  - {from: batch, to: part}
+  - {from: etag, to: items}
+notes:
+  - "/status would put 80% of writes on one value and 305 GB in one logical partition; /createdDay sends every new order to today."

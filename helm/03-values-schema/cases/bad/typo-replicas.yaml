@@ -1,0 +1,4 @@
+# A typo: replicas instead of replicaCount. Without additionalProperties false Helm ignores it silently.
+# Author: Animesh Kumar Dubey
+# expect: additional properties 'replicas' not allowed
+replicas: 3

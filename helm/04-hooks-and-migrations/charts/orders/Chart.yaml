@@ -1,0 +1,10 @@
+# Chart metadata for the hooks lesson: the orders service plus a pre-install/pre-upgrade migration Job.
+# Author: Animesh Kumar Dubey
+apiVersion: v2
+name: orders
+description: The orders service on PostgreSQL; a hook Job applies SQL migrations before any pod of a new revision starts.
+type: application
+version: 0.4.0
+appVersion: "dev"
+maintainers:
+  - name: Animesh Kumar Dubey

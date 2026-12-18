@@ -1,0 +1,29 @@
+# Diagram spec for cloud/gcp/06-cloud-run (rendered by tools/render_diagrams.py).
+# Author: Animesh Kumar Dubey
+title: Orders on Cloud Run
+subtitle: one service YAML for ingress, identity, secrets, probes and scale; checked before deploy, run locally under the same contract
+columns:
+  - name: Ingress
+    color: gray
+    boxes:
+      - {id: lb, title: external HTTPS load balancer, lines: ["ingress internal-and-cloud-load-balancing", 100% to latest revision]}
+      - {id: router, title: Cloud Run front end, lines: [routes to started instances, up to 80 requests each]}
+  - name: Instance (orders:1.4.2)
+    color: blue
+    boxes:
+      - {id: port, title: "PORT=9090", lines: [injected from containerPort, never set by hand]}
+      - {id: startup, title: startup probe, lines: ["/healthz/ready, 2 s x 30", traffic only after it passes]}
+      - {id: live, title: liveness probe, lines: ["/healthz/live, 10 s x 3", restart if hung]}
+  - name: Platform
+    color: green
+    boxes:
+      - {id: sm, title: Secret Manager, lines: [DATABASE_URL via the orders-api service account]}
+      - {id: scale, title: autoscaler, lines: [1 to 20 instances, 1 vCPU and 512 MiB each]}
+      - {id: stop, title: SIGTERM, lines: [SIGKILL 10 s later, shutdown grace 8 s]}
+arrows:
+  - {from: lb, to: router}
+  - {from: router, to: startup}
+  - {from: sm, to: port}
+  - {from: stop, to: live}
+notes:
+  - "Cloud Run gives 10 seconds between SIGTERM and SIGKILL and has no setting to change it: the drain has to fit, not the platform."

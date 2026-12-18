@@ -1,0 +1,18 @@
+# chart-testing (ct) configuration for this lesson; run from the repository root (paths are relative to it).
+# Author: Animesh Kumar Dubey
+#
+#   docker run --rm -v "$PWD:/repo" -w /repo quay.io/helmpack/chart-testing:v3.13.0 \
+#     ct lint --config helm/06-chart-testing/ct.yaml
+chart-dirs:
+  - helm/06-chart-testing/charts
+charts:
+  - helm/06-chart-testing/charts/orders
+target-branch: main
+# Both checks need GitHub or a release history; this repository has neither for the lesson chart.
+validate-maintainers: false
+check-version-increment: false
+validate-chart-schema: true
+validate-yaml: true
+chart-yaml-schema: helm/06-chart-testing/ct/chart_schema.yaml
+lint-conf: helm/06-chart-testing/ct/lintconf.yaml
+helm-extra-args: --timeout 600s

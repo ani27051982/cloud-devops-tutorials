@@ -1,0 +1,11 @@
+# The orders service as Argo CD sees it: this folder is pushed to the in-cluster Git server by the lesson's test.
+# Author: Animesh Kumar Dubey
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: orders
+      app.kubernetes.io/managed-by: argocd
+resources:
+  - deployment.yaml
+  - service.yaml

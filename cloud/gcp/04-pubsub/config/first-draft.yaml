@@ -1,0 +1,15 @@
+# The first draft of the same topology, kept to show what the checks catch.
+# Author: Animesh Kumar Dubey
+processing:
+  p99Seconds: 12
+iam: []
+topics:
+  - name: order-created
+  - name: order-created-dlq
+subscriptions:
+  - name: order-created-worker
+    topic: order-created
+    ackDeadlineSeconds: 10
+    filter: attributes.type == "order.created"
+    deadLetterPolicy: {deadLetterTopic: order-created-dlq, maxDeliveryAttempts: 200}
+    messageRetentionDuration: 3600s

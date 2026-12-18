@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="564" viewBox="0 0 1120 564" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="564" fill="white"/>
+<text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Least privilege, from the image to the docker run flags</text>
+<text x="40.0" y="76.0" font-size="15" fill="#4a5565">an attacker who gets code execution finds no root, no shell, no writable disk and no capabilities</text>
+<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">image</text>
+<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">runtime flags</text>
+<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">container</text>
+<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">USER 10001 / 65532</text>
+<text x="83.0" y="197.1" font-size="13" fill="#4a5565">numeric, so Kubernetes</text>
+<text x="83.0" y="216.1" font-size="13" fill="#4a5565">runAsNonRoot can verify it</text>
+<rect x="65.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">setuid bits removed</text>
+<text x="83.0" y="319.1" font-size="13" fill="#4a5565">no su, no passwd escalation</text>
+<rect x="65.0" y="368.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="83.0" y="396.9" font-size="16" font-weight="bold" fill="#1d2430">no shell (distroless)</text>
+<text x="83.0" y="422.1" font-size="13" fill="#4a5565">docker exec sh fails</text>
+<rect x="435.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">--read-only</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">--tmpfs /tmp noexec, 64 MB</text>
+<rect x="435.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">--cap-drop ALL</text>
+<text x="453.0" y="300.1" font-size="13" fill="#4a5565">CapEff 0000000000000000</text>
+<rect x="435.0" y="349.0" width="250.0" height="77.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="453.0" y="377.9" font-size="16" font-weight="bold" fill="#1d2430">no-new-privileges</text>
+<text x="453.0" y="403.1" font-size="13" fill="#4a5565">pids 256, memory 512 MB</text>
+<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders process</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">uid 10001, gid 10001</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">serves the contract</text>
+<polyline points="315.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="51.8" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">runs as</text>
+<polyline points="685.0,181.5 745.0,181.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="157.5" width="58.4" height="20" fill="white"/>
+<text x="691.0" y="170.7" font-size="12" fill="#4a5565">confines</text>
+<polyline points="685.0,284.5 745.0,284.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="260.5" width="58.4" height="20" fill="white"/>
+<text x="691.0" y="273.7" font-size="12" fill="#4a5565">confines</text>
+<polyline points="685.0,387.5 745.0,387.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<rect x="687.0" y="363.5" width="58.4" height="20" fill="white"/>
+<text x="691.0" y="376.7" font-size="12" fill="#4a5565">confines</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- Java needs a writable /tmp (Tomcat work dir); without the tmpfs it exits 1.</text>
+</svg>
