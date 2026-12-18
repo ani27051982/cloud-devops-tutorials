@@ -1,4 +1,4 @@
-# Lesson 10: versions accepted by both Terraform (1.17.3) and OpenTofu (1.13.5); exact provider pins.
+# Lesson 10: versions accepted by both Terraform (1.17.3) and OpenTofu (1.13.2); exact provider pins.
 # Author: Animesh Kumar Dubey
 #
 # Terraform reads hashicorp/local from registry.terraform.io, OpenTofu from registry.opentofu.org:

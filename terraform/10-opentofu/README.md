@@ -2,7 +2,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Terraform 1.17.3 and OpenTofu 1.13.5 (state encryption needs 1.7+, variables in the encryption block
+> Terraform 1.17.3 and OpenTofu 1.13.2 (state encryption needs 1.7+, variables in the encryption block
 > 1.8+), hashicorp/local 2.5.3, hashicorp/random 3.7.2. Run `make test` from inside this folder; the
 > OpenTofu tests skip on a machine without `tofu`.
 
@@ -17,7 +17,7 @@ the section; the [section index](../README.md) lists them all.
 ```mermaid
 flowchart LR
   TF[*.tf] --> T[Terraform 1.17.3<br/>registry.terraform.io]
-  TF --> O[OpenTofu 1.13.5<br/>registry.opentofu.org]
+  TF --> O[OpenTofu 1.13.2<br/>registry.opentofu.org]
   ENC[encryption.tofu] --> O
   T --> S1[terraform.tfstate<br/>plain JSON]
   O --> S2[terraform.tfstate<br/>encrypted_data]
@@ -88,7 +88,7 @@ terraform {
 }
 ```
 
-| | Terraform 1.17.3 | OpenTofu 1.13.5 |
+| | Terraform 1.17.3 | OpenTofu 1.13.2 |
 |---|---|---|
 | Licence | BUSL 1.1 | MPL 2.0 |
 | Default registry | registry.terraform.io | registry.opentofu.org |

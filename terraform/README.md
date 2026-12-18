@@ -2,7 +2,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Terraform 1.17.3, OpenTofu 1.13.5, tflint v0.66.0 (aws ruleset 0.39.0), Checkov 3.4.15, conftest
+> Terraform 1.17.3, OpenTofu 1.13.2, tflint v0.66.0 (aws ruleset 0.39.0), Checkov 3.4.15, conftest
 > v0.71.1, Moto 5.2.7. Providers pinned exactly in every root: hashicorp/local 2.5.3, hashicorp/random
 > 3.7.2, hashicorp/aws 6.8.0, kreuzwerker/docker 3.6.2. Run one lesson with `make test` inside its
 > folder, or the whole section from the repository root with `make test SECTION=terraform`. CI:
@@ -69,7 +69,7 @@ For your own projects:
 
 ## Running locally
 
-* `terraform` 1.17.3 on PATH (and `tofu` 1.13.5 for lesson 10), Docker, Python with
+* `terraform` 1.17.3 on PATH (and `tofu` 1.13.2 for lesson 10), Docker, Python with
   `requirements-dev.txt`.
 * Without registry access the tests that need `init` skip locally (they fail in CI instead).
 * Lessons 02, 08 (import part) and 09 use the local Docker daemon; lessons 04, 06 and 07 start Moto

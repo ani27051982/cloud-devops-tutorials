@@ -42,7 +42,7 @@ from testkit import IN_CI, docker_run, golden, need, sh, wait_http
 
 SECTION = Path(__file__).resolve().parent.parent
 TERRAFORM_VERSION = "1.17.3"
-TOFU_VERSION = "1.13.5"
+TOFU_VERSION = "1.13.2"
 MOTO_IMAGE = "motoserver/moto:5.2.7"
 CONFTEST_IMAGE = "openpolicyagent/conftest:v0.71.1"
 CHECKOV_IMAGE = "bridgecrew/checkov:3.4.15"

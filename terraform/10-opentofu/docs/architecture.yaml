@@ -12,7 +12,7 @@ columns:
     color: purple
     boxes:
       - {id: terraform, title: Terraform 1.17.3, lines: ["registry.terraform.io", "ignores *.tofu"]}
-      - {id: opentofu, title: OpenTofu 1.13.5, lines: ["registry.opentofu.org", "reads both"]}
+      - {id: opentofu, title: OpenTofu 1.13.2, lines: ["registry.opentofu.org", "reads both"]}
   - name: State at rest
     color: teal
     boxes:
