@@ -17,7 +17,8 @@
     "actions": [
       "forget"
     ],
-    "address": "local_file.legacy_note"
+    "address": "local_file.legacy_note",
+    "reason": "delete_because_no_resource_config"
   },
   {
     "actions": [

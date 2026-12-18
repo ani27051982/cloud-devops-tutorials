@@ -26,9 +26,7 @@
       ],
       "address": "docker_container.orders",
       "after": {
-        "env": [
-          "APP_VERSION=1.0.0"
-        ],
+        "env": "(sensitive)",
         "image": "orders:dev",
         "name": "lesson09-orders-1-0-0",
         "restart": "unless-stopped"

@@ -147,5 +147,5 @@ def test_the_section_shares_one_terraform_version_everywhere():
     """README, helper and workflow agree on Terraform 1.17.3 and OpenTofu's pinned release."""
     workflow = (SECTION.parent / ".github/workflows/terraform.yml").read_text()
     assert f'terraform_version: "{tfkit.TERRAFORM_VERSION}"' in workflow
-    assert f'tofu_version: "{tfkit.TOFU_VERSION}"' in workflow
+    assert f"tofu_{tfkit.TOFU_VERSION}_linux_amd64" in workflow
     assert tfkit.TERRAFORM_VERSION in (SECTION / "README.md").read_text()

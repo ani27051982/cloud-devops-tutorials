@@ -63,6 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
           if ! gh release download v1.13.2 -R opentofu/opentofu -p 'tofu_1.13.2_linux_amd64.tar.gz' -O /tmp/tofu.tgz; then
             echo "Assets of v1.13.2:"; gh release view v1.13.2 -R opentofu/opentofu --json assets --jq '.assets[].name'; exit 1
           fi
@@ -120,6 +121,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
           if ! gh release download v1.13.2 -R opentofu/opentofu -p 'tofu_1.13.2_linux_amd64.tar.gz' -O /tmp/tofu.tgz; then
             echo "Assets of v1.13.2:"; gh release view v1.13.2 -R opentofu/opentofu --json assets --jq '.assets[].name'; exit 1
           fi

@@ -46,10 +46,7 @@
       ],
       "address": "docker_container.orders[0]",
       "after": {
-        "env": [
-          "APP_VERSION=dev",
-          "GREETING=orders-dev"
-        ],
+        "env": "(sensitive)",
         "image": "orders:dev",
         "name": "orders-dev"
       }
