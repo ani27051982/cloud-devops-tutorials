@@ -2,7 +2,7 @@
 # Author: Animesh Kumar Dubey
 
 locals {
-  container_name = "${var.instance}-orders-${replace(var.app_version, ".", "-")}"
+  container_name = "${var.instance}-orders-${replace(var.app_version, ".", "-")}-${var.config_version}"
 }
 
 # Holds the configuration version; the container is replaced whenever this changes.

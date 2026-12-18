@@ -64,7 +64,7 @@ def test_refresh_only_reports_drift_and_apply_reverts_it(stack):
     tf.run("apply", "-input=false", "-no-color", "tfplan")
     restored = tf.outputs()["container_name"]
     assert _inspect(restored)["HostConfig"]["RestartPolicy"]["Name"] == "unless-stopped"
-    assert conf.read_text(encoding="utf-8").startswith(f"container = {instance}-orders-1-0-0")
+    assert conf.read_text(encoding="utf-8").startswith(f"container = {instance}-orders-1-0-0-v1")
     code, text = tf.plan_exit()
     assert code == 0 and "No changes." in text
 

@@ -13,7 +13,9 @@ import lintkit
 import tfkit
 
 LESSON = Path(__file__).resolve().parents[2]
-LOCAL_CHECKS = {"CKV_AWS_23", "CKV_AWS_24", "CKV_AWS_79", "CKV_AWS_8"}  # need no cross-resource graph
+# Checks that need no cross-resource graph. CKV_AWS_23 (rule description) is left out: Checkov reports it
+# on the HCL (see the unit test) but not on a plan, where AWS fills in an empty description.
+LOCAL_CHECKS = {"CKV_AWS_24", "CKV_AWS_79", "CKV_AWS_8"}
 
 
 def _plan(root: Path, name: str, endpoint: str) -> None:

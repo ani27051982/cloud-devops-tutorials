@@ -72,4 +72,6 @@ def test_tofu_refuses_a_passphrase_that_is_too_short(workdir):
     if p.returncode == 0:
         p = tofu.run("plan", "-input=false", "-no-color", check=False)
     assert p.returncode != 0
-    assert "at least 16 characters" in tfkit.flat(p.stdout + p.stderr)
+    text = tfkit.flat(p.stdout + p.stderr)
+    # Our validation or OpenTofu's own PBKDF2 check, whichever runs first.
+    assert "at least 16 characters" in text or "minimum 16 characters" in text, text

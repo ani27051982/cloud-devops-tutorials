@@ -70,7 +70,7 @@ by hand.
 
 ```hcl
 resource "docker_container" "orders" {
-  name    = local.container_name      # includes app_version: old and new can coexist
+  name    = local.container_name      # includes app_version and config_version: old and new can coexist
   restart = "unless-stopped"
   ports { internal = 8080 }           # no fixed host port for the same reason
 

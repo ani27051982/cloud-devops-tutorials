@@ -10,7 +10,7 @@
       "actions": [
         "create"
       ],
-      "value": "lesson09-orders-1-0-0"
+      "value": "lesson09-orders-1-0-0-v1"
     },
     "volume_name": {
       "actions": [
@@ -28,7 +28,7 @@
       "after": {
         "env": "(sensitive)",
         "image": "orders:dev",
-        "name": "lesson09-orders-1-0-0",
+        "name": "lesson09-orders-1-0-0-v1",
         "restart": "unless-stopped"
       }
     },
@@ -57,7 +57,7 @@
       ],
       "address": "local_file.rendered_config",
       "after": {
-        "content": "container = lesson09-orders-1-0-0\nconfig    = v1\n",
+        "content": "container = lesson09-orders-1-0-0-v1\nconfig    = v1\n",
         "file_permission": "0644",
         "filename": "./out/orders.conf"
       }
