@@ -1,5 +1,7 @@
 # Tags, digests and registries: push to a real registry, move a tag, and pull the old release by digest
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--docker-08-tags-digests-and-registries.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+
 Author: Animesh Kumar Dubey
 
 > Docker Engine 29, `registry:3.1.4` (CNCF Distribution), the Go orders image, Python 3.13 for [pin.py](pin.py). From this folder: `make test`; `make registry release V=1.0.0 pin` runs the flow by hand.

@@ -41,6 +41,8 @@ jobs:
     name: Unit and regression
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write  # the last step publishes the coverage badges to the badges branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,12 +65,43 @@ jobs:
       - name: Unit and regression tests
         env:
           CI: "true"
-        run: python -m pytest -m "unit or regression" docker
+        run: python -m pytest -m "unit or regression" docker --cov=docker --cov-report=
+      - name: Go unit tests (lesson 05 probe)
+        working-directory: docker/05-healthchecks/probe
+        run: go test -count=1 -coverprofile="$GITHUB_WORKSPACE/probe.cover" ./...
+      - name: Coverage gate (90% per lesson) and badges
+        run: |
+          rc=0
+          for dir in docker/_lib docker/[0-9][0-9]-*; do
+            name="docker--${dir//\//-}"
+            reports=()
+            if find "$dir" -name '*.py' -not -path '*/tests/*' -not -name conftest.py | grep -q .; then
+              python -m coverage xml -q -o "$name.xml" --include="$dir/*"
+              reports+=(--report "$name.xml")
+            fi
+            if [ "$dir" = docker/05-healthchecks ]; then
+              reports+=(--report probe.cover)
+            fi
+            if [ "${#reports[@]}" -eq 0 ]; then
+              echo "$dir: Dockerfiles and YAML only, no code to measure"
+              continue
+            fi
+            python3 .github/scripts/coverage_badge.py "${reports[@]}" --name "$name" --fail-under 90 || rc=1
+          done
+          exit "$rc"
+      - name: Publish coverage badges
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: docker
+          BADGE_GROUP_LABEL: docker coverage (lowest)
 
   apps:
     name: Orders service unit tests (Python, Java)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write  # the last step publishes the coverage badges to the badges branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -80,7 +113,7 @@ jobs:
         working-directory: apps/orders/python
         run: |
           pip install -r requirements-test.txt
-          python -m pytest
+          python -m pytest --cov=orders --cov-report=xml:coverage.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,6 +131,20 @@ jobs:
         run: |
           mvn -v
           mvn -B test
+      - name: Coverage gate (90% per service) and badges
+        run: |
+          rc=0
+          python3 .github/scripts/coverage_badge.py --report apps/orders/python/coverage.xml \
+            --name docker--apps-orders-python --fail-under 90 || rc=1
+          python3 .github/scripts/coverage_badge.py --report apps/orders/java/target/site/jacoco/jacoco.xml \
+            --name docker--apps-orders-java --fail-under 90 || rc=1
+          exit "$rc"
+      - name: Publish coverage badges
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: docker
+          BADGE_GROUP_LABEL: docker coverage (lowest)
 
   integration:
     name: Build and run the images

@@ -1,6 +1,7 @@
-# Test dependencies: the runtime pins plus pytest and the HTTP client FastAPI's TestClient needs.
+# Test dependencies: the runtime pins plus pytest, pytest-cov (line coverage) and the HTTP client FastAPI's TestClient needs.
 # Author: Animesh Kumar Dubey
 -r requirements.txt
+coverage==7.18.0
 httpcore2==2.18.1
 httpx2==2.18.1
 iniconfig==2.3.1
@@ -8,4 +9,5 @@ packaging==26.4
 pluggy==1.7.0
 Pygments==2.21.0
 pytest==9.2.0
+pytest-cov==7.1.0
 truststore==0.10.5

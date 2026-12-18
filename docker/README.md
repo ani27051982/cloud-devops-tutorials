@@ -1,5 +1,7 @@
 # Docker: building, hardening, stopping, composing and shipping the orders service in Go, Java and Python
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--docker-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--apps-orders-python.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--apps-orders-java.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+
 Author: Animesh Kumar Dubey
 
 > Docker Engine 29 with BuildKit and buildx, Docker Compose v2, Go 1.27, Java 21 (Temurin, Spring Boot 3.5, Maven 3.9.11), Python 3.13, PostgreSQL 17.12, `registry:3.1.4`, distroless Debian 12. Every lesson builds an image of the orders service ([apps/orders](../apps/orders/contract.md), one contract in three languages). Run one lesson with `make test` inside its folder, or the whole section from the repository root with `make test SECTION=docker`. CI: [.github/workflows/docker.yml](../.github/workflows/docker.yml).

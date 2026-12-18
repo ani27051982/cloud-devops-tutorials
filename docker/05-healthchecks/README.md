@@ -1,5 +1,7 @@
 # Healthchecks: a 5.9 MB probe in a shell-less image, `starting` to `healthy`, and what `unhealthy` does not do
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--docker-05-healthchecks.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+
 Author: Animesh Kumar Dubey
 
 > Docker Engine 29, `golang:1.27`, `gcr.io/distroless/static-debian12:nonroot`, `postgres:17.12` for the outage test, kubeconform v0.7.0. From this folder: `make test`; `make image watch` prints the health status while the service starts.

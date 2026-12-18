@@ -16,6 +16,9 @@ import (
 	"time"
 )
 
+// exit is os.Exit; the tests replace it to see the exit code without ending the test binary.
+var exit = os.Exit
+
 func main() {
 	path := "/healthz/ready"
 	if len(os.Args) > 1 {
@@ -29,12 +32,13 @@ func main() {
 	resp, err := client.Get("http://127.0.0.1:" + port + path)
 	if err != nil {
 		fmt.Println("probe:", err)
-		os.Exit(1)
+		exit(1)
+		return
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
 	fmt.Printf("%d %s\n", resp.StatusCode, strings.TrimSpace(string(body)))
 	if resp.StatusCode != http.StatusOK {
-		os.Exit(1)
+		exit(1)
 	}
 }

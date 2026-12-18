@@ -72,6 +72,26 @@ class OrdersContractTest {
     @Test
     void idMustBeANumber() throws Exception {
         mvc.perform(get("/orders/abc")).andExpect(status().isBadRequest());
+        // digits, but more than a long holds: still "not a number" rather than a server error
+        mvc.perform(get("/orders/99999999999999999999")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("id must be a number"));
+    }
+
+    @Test
+    void readinessReportsAStoreThatIsDown() {
+        OrderStore down = new OrderStore() {
+            @Override
+            public boolean ping() {
+                return false;
+            }
+        };
+        AppState up = new AppState();
+        up.started.set(true);
+        var controller = new OrdersController(Config.fromEnv(java.util.Map.of()), down, up,
+                new com.fasterxml.jackson.databind.ObjectMapper());
+        var reply = controller.ready();
+        assertThat(reply.getStatusCode().value()).isEqualTo(503);
+        assertThat(reply.getBody()).isEqualTo(java.util.Map.of("status", "DB_DOWN"));
     }
 
     @Test
@@ -95,5 +115,7 @@ class OrdersContractTest {
     void burnClampsDuration() throws Exception {
         mvc.perform(get("/burn?ms=5")).andExpect(jsonPath("$.burnedMs").value(5));
         mvc.perform(get("/burn?ms=-3")).andExpect(jsonPath("$.burnedMs").value(100));
+        // too many digits for an int: the longest burn, not an error
+        mvc.perform(get("/burn?ms=99999999999")).andExpect(jsonPath("$.burnedMs").value(2000));
     }
 }

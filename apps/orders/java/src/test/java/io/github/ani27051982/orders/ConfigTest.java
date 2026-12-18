@@ -21,6 +21,19 @@ class ConfigTest {
     }
 
     @Test
+    void valuesThatAreSet() {
+        Config c = Config.fromEnv(Map.of("PORT", "9090", "APP_VERSION", "1.2.3", "GREETING", "hi",
+                "DRAIN_DELAY_SECONDS", "2", "DATABASE_URL", "postgres://db/orders"));
+        assertThat(c.port()).isEqualTo(9090);
+        assertThat(c.version()).isEqualTo("1.2.3");
+        assertThat(c.greeting()).isEqualTo("hi");
+        assertThat(c.drainDelay()).isEqualTo(Duration.ofSeconds(2));
+        assertThat(c.databaseUrl()).isEqualTo("postgres://db/orders");
+        assertThat(Config.fromEnv(Map.of("PORT", "eighty")).port()).isEqualTo(8080);
+        assertThat(Config.fromEnv(Map.of("STARTUP_DELAY_SECONDS", "Infinity")).startupDelay()).isEqualTo(Duration.ZERO);
+    }
+
+    @Test
     void fractionalSeconds() {
         assertThat(Config.fromEnv(Map.of("STARTUP_DELAY_SECONDS", "1.5")).startupDelay()).isEqualTo(Duration.ofMillis(1500));
     }

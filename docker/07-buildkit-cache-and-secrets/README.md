@@ -1,5 +1,7 @@
 # BuildKit cache mounts, build secrets and multi-arch: fast rebuilds, a token found in 0 places, one build for amd64 and arm64
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--docker-07-buildkit-cache-and-secrets.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+
 Author: Animesh Kumar Dubey
 
 > Docker Engine 29 with BuildKit and buildx, `python:3.13.18-slim-trixie`, `golang:1.27`, `busybox:1.37.0`, `gcr.io/distroless/static-debian12:nonroot`; QEMU (`docker/setup-qemu-action@v3`) in CI for the arm64 run. From this folder: `make test`; `make image leaky multiarch` runs the three demos.

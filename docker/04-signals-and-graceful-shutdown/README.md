@@ -1,5 +1,7 @@
 # Signals and graceful shutdown: who is PID 1 decides whether `docker stop` drains or kills
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/docker--docker-04-signals-and-graceful-shutdown.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/docker.yml)
+
 Author: Animesh Kumar Dubey
 
 > Docker Engine 29, `golang:1.27`, `busybox:1.37.0`, tini v0.19.0, `gcr.io/distroless/static-debian12:nonroot`, the orders services in Go, Java and Python. From this folder: `make test`; `make images stop-all` builds five start-up styles and stops each one.
