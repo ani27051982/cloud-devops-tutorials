@@ -1,5 +1,7 @@
 # Cosmos DB: choosing the partition key from the workload, budgeting request units, and writing safely with etags and batches
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-05-cosmos-db.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, azure-cosmos 4.17.2, the Cosmos DB Linux emulator `mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-EN20261123` (NoSQL API over http) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (12 unit and regression tests, 11 integration tests; the emulator starts in about 10 seconds).

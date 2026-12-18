@@ -1,5 +1,7 @@
 # Firestore: transactions for order invariants, batched writes, paged queries and the composite indexes they need
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-05-firestore.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, google-cloud-firestore 2.34.3, the Firestore emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (15 unit and regression tests, 8 integration tests, about 15 seconds).

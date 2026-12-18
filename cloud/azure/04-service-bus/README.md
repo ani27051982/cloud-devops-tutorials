@@ -1,5 +1,7 @@
 # Service Bus: peek-lock, dead-lettering, duplicate detection and sessions, as one scenario suite run on two brokers
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-04-service-bus.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, azure-servicebus 7.15.0, the Service Bus emulator `mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1` with `mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04` (opt-in, see below), pytest 9.2.0. No Azure subscription. `make test` from inside this folder (26 unit and regression tests; 8 integration tests that skip unless the emulator runs).

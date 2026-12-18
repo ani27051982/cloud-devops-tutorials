@@ -1,5 +1,7 @@
 # Cloud Storage: a bucket baseline, a lifecycle that cuts the bill, generations for safe writes and V4 signed URLs
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-02-cloud-storage.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, google-cloud-storage 3.18.2, cryptography 51.0.1, fake-gcs-server `fsouza/fake-gcs-server:1.56.1` in Docker, pytest 9.2.0. No Google Cloud project and no key file: signed URLs are made with a throwaway RSA key generated at run time. `make test` from inside this folder (34 unit and regression tests, 6 integration tests, a few seconds).

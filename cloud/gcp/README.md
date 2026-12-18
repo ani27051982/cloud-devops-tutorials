@@ -1,5 +1,7 @@
 # Google Cloud: six lessons on the services the orders platform runs on, tested against local emulators
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13 with google-auth 2.63.7, google-cloud-storage 3.18.2, google-cloud-pubsub 2.44.1, google-cloud-firestore 2.34.3, functions-framework 3.10.3 and cryptography 51.0.1 (`requirements.txt`). Emulators as pinned Docker images: `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` (Pub/Sub and Firestore) and `fsouza/fake-gcs-server:1.56.1` (Cloud Storage). No Google Cloud project, no key file, no credentials: clients use anonymous credentials against the emulators, and signed URLs use a throwaway RSA key generated at run time. CI: [.github/workflows/gcp.yml](../../.github/workflows/gcp.yml).

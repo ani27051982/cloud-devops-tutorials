@@ -1,5 +1,7 @@
 # Azure Functions: the orders API in the Python v2 model, tested as plain Python and in the real Functions host
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-03-functions.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, azure-functions 2.4.0, the Functions host image `mcr.microsoft.com/azure-functions/python:4.1056.250-2-python3.13`, Azurite 3.38.0, azure-storage-blob 12.31.1 and azure-storage-queue 12.18.2 for the test's own checks, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (23 unit and regression tests, 6 integration tests; the integration tests build the image, about 1 minute the first time).

@@ -1,5 +1,7 @@
 # Blob Storage: order exports with a hardened account, short SAS links, safe concurrent writers and lifecycle tiers
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-02-blob-storage.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, azure-storage-blob 12.31.1, Azurite 3.38.0 (`mcr.microsoft.com/azure-storage/azurite:3.38.0`) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (22 unit and regression tests, 9 integration tests).

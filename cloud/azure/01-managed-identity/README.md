@@ -1,5 +1,7 @@
 # Managed identity: the orders API with no secrets, a predictable credential, and role assignments checked against what it needs
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-01-managed-identity.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, azure-identity 1.27.1, azure-storage-blob 12.31.1, Azurite 3.38.0 in Docker, pytest 9.2.0. No Azure subscription and no Entra ID calls: tokens come from a local stand-in for the platform's identity endpoint. `make test` from inside this folder (25 unit and regression tests, 5 integration tests).

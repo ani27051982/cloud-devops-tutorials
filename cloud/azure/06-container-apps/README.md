@@ -1,5 +1,7 @@
 # Container Apps: the orders service with probes that match its contract, Key Vault secrets and an HTTP scale rule
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-azure-06-container-apps.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Azure subscription: the app YAML is checked statically and the same container runs locally with the YAML's env and probes. `make test` from inside this folder (29 unit and regression tests, 4 integration tests that run the container, about 15 seconds).

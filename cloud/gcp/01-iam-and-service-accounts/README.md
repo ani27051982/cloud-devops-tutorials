@@ -1,5 +1,7 @@
 # IAM and service accounts on Google Cloud: allow and deny policies, conditions, and deploying from GitHub with no key
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-01-iam-and-service-accounts.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, google-auth 2.63.7, cryptography 51.0.1, pytest 9.2.0. No Google Cloud project: decisions come from a model of IAM's evaluation order, and the workload identity federation flow runs the real google-auth code against local stand-ins for STS and IAM Credentials. `make test` from inside this folder (60 unit and regression tests, 9 integration tests, a few seconds).

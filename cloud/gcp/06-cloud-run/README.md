@@ -1,5 +1,7 @@
 # Cloud Run: the orders service with the PORT contract, a startup probe, Secret Manager and a drain that fits in 10 seconds
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-06-cloud-run.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Google Cloud project: the service YAML is checked statically and the same container runs locally the way Cloud Run runs it (PORT injected from `containerPort`, traffic after the startup probe, SIGKILL 10 s after SIGTERM). `make test` from inside this folder (17 unit and regression tests, 5 integration tests that run the container, about 20 seconds).

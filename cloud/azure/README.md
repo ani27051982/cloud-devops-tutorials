@@ -1,5 +1,7 @@
 # Azure: six lessons on the services the orders platform runs on, tested against local emulators
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/azure--cloud-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/azure.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13 with azure-identity 1.27.1, azure-storage-blob 12.31.1, azure-storage-queue 12.18.2, azure-servicebus 7.15.0, azure-cosmos 4.17.2 and azure-functions 2.4.0 (`requirements.txt`). Emulators as pinned Docker images: Azurite 3.38.0, the Cosmos DB Linux emulator `vnext-EN20261123`, the Azure Functions Python host `4.1056.250-2-python3.13`, and (opt-in) the Service Bus emulator 2.0.1 with SQL Server 2022 CU27. No Azure subscription, no credentials: clients use the emulators' published development keys. CI: [.github/workflows/azure.yml](../../.github/workflows/azure.yml).

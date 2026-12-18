@@ -1,5 +1,7 @@
 # Cloud Functions: an HTTP function and a Pub/Sub event function for orders, run locally with functions-framework
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-03-cloud-functions.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, functions-framework 3.10.3, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project: the functions run in functions-framework, the server Cloud Functions itself uses. `make test` from inside this folder (31 unit and regression tests, 4 integration tests, about 15 seconds).

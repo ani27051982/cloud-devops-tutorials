@@ -1,5 +1,7 @@
 # Pub/Sub: ordering keys, filters, ack deadlines and dead-letter topics for order events
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/gcp--cloud-gcp-04-pubsub.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/gcp.yml)
+
 Author: Animesh Kumar Dubey
 
 > Python 3.13, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (28 unit and regression tests, 7 integration tests, about 50 seconds: two tests wait out a 10-second ack deadline on purpose).

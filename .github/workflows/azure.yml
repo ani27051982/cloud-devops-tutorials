@@ -49,6 +49,8 @@ jobs:
     name: Unit and regression
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write  # the last step publishes the coverage badges to the badges branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,7 +64,23 @@ jobs:
       - name: Unit and regression tests
         env:
           CI: "true"
-        run: python -m pytest -m "unit or regression" cloud/azure
+        run: python -m pytest -m "unit or regression" cloud/azure cloud/_lib --cov=cloud/azure --cov=cloud/_lib --cov-report=
+      - name: Coverage gate (90% per lesson) and badges
+        run: |
+          rc=0
+          for dir in cloud/_lib cloud/azure/[0-9][0-9]-*; do
+            name="azure--${dir//\//-}"
+            python -m coverage xml -q -o "$name.xml" --include="$dir/*"
+            reports=(--report "$name.xml")
+            python3 .github/scripts/coverage_badge.py "${reports[@]}" --name "$name" --fail-under 90 || rc=1
+          done
+          exit "$rc"
+      - name: Publish coverage badges
+        run: bash .github/scripts/publish_coverage_badges.sh
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BADGE_GROUP: azure
+          BADGE_GROUP_LABEL: azure coverage (lowest)
 
   integration:
     name: Integration against Azurite, Cosmos DB emulator, Functions host
