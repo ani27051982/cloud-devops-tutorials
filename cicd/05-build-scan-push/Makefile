@@ -46,4 +46,5 @@ scan: $(WORK)/orders.tar
 	$(PYTHON) scripts/trivy_gate.py $(WORK)/trivy.json --fail-on CRITICAL --ignore-unfixed --allowlist allowlist.yaml
 
 sbom: $(WORK)/orders.tar
-	docker run --rm $(USER_ARGS) -e SYFT_CHECK_FOR_APP_UPDATE=false -v $(WORK):/work $(SYFT) scan docker-archive:/work/orders.tar -o spdx-json=/work/sbom.spdx.json
+	mkdir -p $(WORK)/tmp $(WORK)/cache
+	docker run --rm $(USER_ARGS) -e SYFT_CHECK_FOR_APP_UPDATE=false -e TMPDIR=/work/tmp -e XDG_CACHE_HOME=/work/cache -v $(WORK):/work $(SYFT) scan docker-archive:/work/orders.tar -o spdx-json=/work/sbom.spdx.json

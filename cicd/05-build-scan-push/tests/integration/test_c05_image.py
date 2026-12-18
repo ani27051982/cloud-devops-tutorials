@@ -103,7 +103,11 @@ def test_trivy_report_and_gate(image_tar, tmp_path):
 
 def test_syft_sbom(image_tar):
     pull_or_skip(SYFT)
+    # As a non-root user Syft cannot write the image's /tmp or /.cache: give it both under /work.
+    for sub in ("tmp", "cache"):
+        (image_tar / sub).mkdir(exist_ok=True)
     run = docker("run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "SYFT_CHECK_FOR_APP_UPDATE=false",
+                 "-e", "TMPDIR=/work/tmp", "-e", "XDG_CACHE_HOME=/work/cache",
                  "-v", f"{image_tar}:/work", SYFT,
                  "scan", "docker-archive:/work/orders.tar", "-o", "spdx-json=/work/sbom.spdx.json", check=False)
     assert run.returncode == 0, run.stderr[-3000:]
