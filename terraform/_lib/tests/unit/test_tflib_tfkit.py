@@ -144,10 +144,11 @@ def test_tf_runs_in_its_folder_with_automation_settings(tf, tools, tmp_path):
     (call,) = tools.calls()
     assert call["tool"] == "terraform" and call["args"] == ["init", "-input=false", "-no-color", "-backend=false"]
     assert call["cwd"] == str(tf.cwd)
-    assert call["env"] == {"TF_IN_AUTOMATION": "1", "TF_INPUT": "0", "CHECKPOINT_DISABLE": "1",
-                           "TF_PLUGIN_CACHE_DIR": str(tmp_path / "cache"),
-                           "TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE": "1", "PWD": str(tf.cwd),
-                           "TF_VAR_env": "dev"}
+    # the workflow's own TF_* variables (TF_GOLDEN_ACTUAL_DIR) pass through as well
+    expected = {"TF_IN_AUTOMATION": "1", "TF_INPUT": "0", "CHECKPOINT_DISABLE": "1",
+                "TF_PLUGIN_CACHE_DIR": str(tmp_path / "cache"), "TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE": "1",
+                "PWD": str(tf.cwd), "TF_VAR_env": "dev"}
+    assert call["env"].items() >= expected.items()
     tf.run("validate", env={"TF_LOG": "WARN"})
     assert tools.calls()[1]["env"]["TF_LOG"] == "WARN"
 
