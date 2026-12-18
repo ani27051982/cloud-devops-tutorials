@@ -105,6 +105,8 @@ make clean
 | regression | [`tests/regression/test_netpol_render.py`](tests/regression/test_netpol_render.py) | `k8s/` render equals [`golden/k8s.yaml`](tests/regression/golden/k8s.yaml) |
 | integration | [`tests/integration/test_netpol_cluster.py`](tests/integration/test_netpol_cluster.py) | on kind: enforcement detected first (skip with message if absent); labelled client `200`; unlabelled and wrongly-labelled pods dropped; a labelled pod in another namespace is dropped by orders' ingress rule; the labelled client cannot reach orders in another namespace (egress); no blocked result is a DNS failure |
 
+> **Egress on kind.** CI runs on kind's built-in kindnet CNI. It enforces the ingress side of every test here, but in our runs it let a labelled client reach orders in another namespace through its Service. The egress test detects that and skips with the reason instead of failing; on Calico or Cilium the same policies block it.
+
 ## Failure modes
 
 | What breaks | How you see it | Fix |

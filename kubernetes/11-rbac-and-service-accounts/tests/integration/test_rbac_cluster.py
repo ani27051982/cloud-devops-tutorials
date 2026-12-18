@@ -77,14 +77,14 @@ def test_impersonated_requests(ns):
                   "-o", "jsonpath={.data.GREETING}")
     assert out.stdout == "hello from orders-config"
     denied = kubectl("get", "configmap", "orders-flags", "-n", ns, sa(ns, "config-reader"), check=False)
-    assert denied.returncode != 0 and "Forbidden" in denied.stderr, denied.stderr
+    assert denied.returncode != 0 and "forbidden" in denied.stderr.lower(), denied.stderr
 
     kubectl("scale", "deployment/orders", "--replicas=2", "-n", ns, sa(ns, "deployer"))
     kubectl("rollout", "status", "deployment/orders", "-n", ns, "--timeout=180s", sa(ns, "deployer"), timeout=240)
     assert kl.jsonpath(ns, "deployment/orders", "{.status.readyReplicas}") == "2"
     for args in (["delete", "deployment", "orders"], ["get", "secrets"], ["create", "configmap", "x"]):
         denied = kubectl(*args, "-n", ns, sa(ns, "deployer"), check=False)
-        assert denied.returncode != 0 and "Forbidden" in denied.stderr, (args, denied.stderr)
+        assert denied.returncode != 0 and "forbidden" in denied.stderr.lower(), (args, denied.stderr)
 
 
 def test_orders_pods_have_no_api_token(ns):

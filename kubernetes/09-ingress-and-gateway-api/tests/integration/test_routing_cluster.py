@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+import yaml
 
 import k8slesson as kl
 from testkit import apply_text, kubectl, require_cluster, rollout, sh
@@ -84,7 +85,11 @@ def test_gateway_api_objects_are_validated_but_not_served():
 
     with kl.lesson_namespace("k09gw") as ns:
         try:
-            kl.apply_kustomize(ns, LESSON / "k8s")
+            # The backends only: the Ingress objects claim hosts that the ingress test's namespace
+            # may still hold while it is being deleted, and ingress-nginx's webhook refuses duplicates.
+            backends = [d for d in yaml.safe_load_all(kl.build(LESSON / "k8s", namespace=ns))
+                        if d and d.get("kind") != "Ingress"]
+            apply_text(ns, yaml.safe_dump_all(backends))
             kl.apply_kustomize(ns, LESSON / "gateway")
             route = json.loads(kubectl("get", "httproute", "orders", "-n", ns, "-o", "json").stdout)
             weights = [b.get("weight") for b in route["spec"]["rules"][2]["backendRefs"]]
