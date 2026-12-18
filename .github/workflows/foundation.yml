@@ -52,7 +52,7 @@ jobs:
       - name: Image runs as nonroot and answers its probes
         run: |
           docker run -d --name orders -p 8080:8080 orders:dev
-          for i in $(seq 1 30); do curl -fs localhost:8080/healthz/ready && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -fs localhost:8080/healthz/ready && break; sleep 1; done
           test "$(docker inspect orders --format '{{.Config.User}}')" = "nonroot:nonroot"
           docker stop -t 15 orders
           test "$(docker inspect orders --format '{{.State.ExitCode}}')" = "0"

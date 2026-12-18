@@ -59,10 +59,11 @@ jobs:
         with:
           terraform_version: "1.17.3"
           terraform_wrapper: false
-      - uses: opentofu/setup-opentofu@v1
-        with:
-          tofu_version: "1.13.5"
-          tofu_wrapper: false
+      - name: Install OpenTofu 1.13.5
+        run: |
+          curl -fsSL -o /tmp/tofu.tgz https://github.com/opentofu/opentofu/releases/download/v1.13.5/tofu_1.13.5_linux_amd64.tar.gz
+          sudo tar -xzf /tmp/tofu.tgz -C /usr/local/bin tofu
+          tofu version
       - name: Install tflint
         run: |
           mkdir -p "$HOME/.local/bin"
@@ -111,10 +112,11 @@ jobs:
         with:
           terraform_version: "1.17.3"
           terraform_wrapper: false
-      - uses: opentofu/setup-opentofu@v1
-        with:
-          tofu_version: "1.13.5"
-          tofu_wrapper: false
+      - name: Install OpenTofu 1.13.5
+        run: |
+          curl -fsSL -o /tmp/tofu.tgz https://github.com/opentofu/opentofu/releases/download/v1.13.5/tofu_1.13.5_linux_amd64.tar.gz
+          sudo tar -xzf /tmp/tofu.tgz -C /usr/local/bin tofu
+          tofu version
       - name: Provider plugin cache
         uses: actions/cache@v4
         with:
