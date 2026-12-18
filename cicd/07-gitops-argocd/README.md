@@ -1,5 +1,7 @@
 # GitOps with Argo CD: the cluster follows a Git repository, undoes manual changes and prunes what Git deletes
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-07-gitops-argocd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > Kubernetes on kind v0.33.0, Argo CD v3.6.7 core install (`quay.io/argoproj/argocd:v3.6.7`), kustomize v5.8.3, a `git daemon` in `golang:1.27.5-bookworm`, image `orders:dev`. From this folder: `make test`; `make install-argocd git-server app status` sets it up by hand.

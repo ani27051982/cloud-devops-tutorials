@@ -1,5 +1,7 @@
 # Progressive delivery: rolling, canary and blue/green updates of one service with Argo Rollouts on kind
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-06-progressive-delivery.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > Kubernetes on kind v0.33.0, Argo Rollouts v1.10.2 (controller `quay.io/argoproj/argo-rollouts:v1.10.2`), kustomize v5.8.3, kubeconform v0.7.0, image `orders:dev`. From this folder: `make test`; `make install-rollouts canary update status promote` walks through a canary by hand.

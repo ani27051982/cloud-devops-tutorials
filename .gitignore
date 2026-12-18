@@ -24,3 +24,4 @@ kubeconfig*
 coverage.xml
 *.cover
 .coverage-badges/
+shell.trace

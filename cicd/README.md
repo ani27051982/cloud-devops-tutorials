@@ -1,5 +1,7 @@
 # CI/CD with GitHub Actions: workflows that are linted, least-privilege and tested, from anatomy to GitOps and OIDC
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml) [![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-_lib.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > actionlint 1.7.10, shellcheck, Python 3.13, Go 1.27, Docker, kind v0.33.0, kustomize v5.8.3, kubeconform v0.7.0, Trivy 0.77.0, Syft v1.58.0, Argo Rollouts v1.10.2, Argo CD v3.6.7. Every lesson that runs code uses the shared orders service ([apps/orders](../apps/orders/contract.md)) or its `orders:dev` image. Run one lesson with `make test` inside its folder, or the whole section from the repository root with `make test SECTION=cicd`. CI: [.github/workflows/cicd.yml](../.github/workflows/cicd.yml).

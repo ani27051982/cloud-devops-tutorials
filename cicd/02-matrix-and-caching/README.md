@@ -1,5 +1,7 @@
 # Matrix and caching: six jobs from one definition, and a Go cache keyed so it stays correct
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-02-matrix-and-caching.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > GitHub Actions (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`), actions/cache@v4, actions/setup-go@v5, Go 1.27, postgres:17.12, Python 3.13. From this folder: `make test`; `make expand` prints the jobs the matrix starts.

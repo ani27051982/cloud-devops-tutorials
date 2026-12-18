@@ -1,5 +1,7 @@
 # Actions anatomy: events, jobs, steps, contexts, expressions and outputs in one workflow
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-01-actions-anatomy.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > GitHub Actions (ubuntu-24.04 runners), actionlint v1.7.10, Python 3.13, bash. From this folder: `make test`; `make lint` runs actionlint and the repository rules, `make version` shows the version script for three events.

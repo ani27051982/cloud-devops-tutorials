@@ -1,5 +1,7 @@
 # Reusable workflows and composite actions: one Go CI with a typed contract, and the checks that keep callers honest
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-03-reusable-workflows-and-composite-actions.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > GitHub Actions (`workflow_call`, composite actions), actions/setup-go@v5, actionlint v1.7.10, Go 1.27, Python 3.13. From this folder: `make test`; `make contract` checks the caller against the callee, `make coverage` runs the gate on the orders service.

@@ -1,5 +1,7 @@
 # Build, scan, push: one image built once, gated on fixable CRITICAL findings, with an SBOM, pushed only from main or a tag
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-05-build-scan-push.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > docker/build-push-action@v6 (buildx), aquasec/trivy:0.77.0, anchore/syft:v1.58.0, docker/metadata-action@v5, registry:3.1.4 for the tests, Python 3.13. From this folder: `make test`; `make gate` runs the gate on every fixture, `make scan` and `make sbom` run Trivy and Syft on `orders:dev`.

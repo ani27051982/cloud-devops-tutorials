@@ -1,5 +1,7 @@
 # Service containers: the orders service tested against a real PostgreSQL, in CI and on your laptop
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-04-service-containers.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > GitHub Actions service containers, postgres:17.12, golang:1.27.5-bookworm, Go 1.27, Docker. From this folder: `make test`; `make db-up smoke db-down` runs the workflow's database and smoke test on your machine.

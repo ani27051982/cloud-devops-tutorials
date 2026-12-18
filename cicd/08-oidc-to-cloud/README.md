@@ -1,5 +1,7 @@
 # OIDC to cloud: deploy to AWS, Azure and GCP with short-lived credentials and no stored keys
 
+[![coverage](https://github.com/ani27051982/cloud-devops-tutorials/raw/badges/cicd--cicd-08-oidc-to-cloud.svg)](https://github.com/ani27051982/cloud-devops-tutorials/actions/workflows/cicd.yml)
+
 Author: Animesh Kumar Dubey
 
 > aws-actions/configure-aws-credentials@v6, azure/login@v3, google-github-actions/auth@v3 and setup-gcloud@v3, actionlint 1.7.10, Python 3.13. No cloud account needed: nothing here calls AWS, Azure or GCP. From this folder: `make test`; `make check` runs the policy checker on the good settings, `make bad` on every bad one.
