@@ -41,6 +41,7 @@ spec:
           readOnlyRootFilesystem: true
       securityContext:
         runAsNonRoot: true
+        runAsUser: 100
         seccompProfile:
           type: RuntimeDefault
       terminationGracePeriodSeconds: 1

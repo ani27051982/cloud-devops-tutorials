@@ -136,5 +136,5 @@ def test_dockerfile_builds_a_static_nonroot_binary():
     text = (OPERATOR / "Dockerfile").read_text()
     assert "FROM golang:1.27 AS builder" in text
     assert "CGO_ENABLED=0" in text
-    assert "FROM gcr.io/distroless/static-debian12:nonroot" in text and "USER nonroot:nonroot" in text
+    assert "FROM gcr.io/distroless/static-debian12:nonroot" in text and "USER 65532:65532" in text
     assert "orders-operator" in by_kind(kl.docs(LESSON / "config" / "operator"), "Deployment")[0]["metadata"]["name"]

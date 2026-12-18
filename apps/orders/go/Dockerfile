@@ -19,5 +19,6 @@ COPY --from=builder /out/orders /orders
 ARG VERSION=dev
 ENV APP_VERSION=${VERSION}
 EXPOSE 8080
-USER nonroot:nonroot
+# Numeric, so Kubernetes runAsNonRoot can verify it (65532 is distroless "nonroot").
+USER 65532:65532
 ENTRYPOINT ["/orders"]

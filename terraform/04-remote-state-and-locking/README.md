@@ -135,6 +135,8 @@ resource "aws_security_group" "app" {
 
 **The slow step.** `terraform_data.slow_step` runs `sleep` in a `local-exec` provisioner and writes a
 marker file while it does; the test waits for the marker, so it knows A holds the lock before starting B.
+Provisioners run only when a resource is created, so `triggers_replace = var.apply_delay_seconds` replaces
+the step whenever the delay changes; a plain `input` would update in place and never sleep.
 
 | Engineer B runs | While A holds the lock | Result |
 |---|---|---|

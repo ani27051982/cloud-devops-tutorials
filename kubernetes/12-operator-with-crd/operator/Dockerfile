@@ -15,5 +15,6 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=builder /out/manager /manager
-USER nonroot:nonroot
+# Numeric, so Kubernetes runAsNonRoot can verify it (65532 is distroless "nonroot").
+USER 65532:65532
 ENTRYPOINT ["/manager"]

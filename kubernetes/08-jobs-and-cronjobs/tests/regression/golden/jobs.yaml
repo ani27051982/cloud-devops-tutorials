@@ -140,6 +140,7 @@ spec:
       restartPolicy: Never
       securityContext:
         runAsNonRoot: true
+        runAsUser: 100
         seccompProfile:
           type: RuntimeDefault
   ttlSecondsAfterFinished: 600

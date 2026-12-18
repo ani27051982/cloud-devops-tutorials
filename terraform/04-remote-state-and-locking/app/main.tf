@@ -47,9 +47,10 @@ resource "aws_security_group" "app" {
 }
 
 # Stands in for a slow resource (a database takes 5-15 minutes). The marker file tells the
-# lock demo that this apply holds the lock; it is removed when the step ends.
+# lock demo that this apply holds the lock; it is removed when the step ends. Provisioners run
+# only on create, so a new delay replaces the resource (triggers_replace) to run it again.
 resource "terraform_data" "slow_step" {
-  input = var.apply_delay_seconds
+  triggers_replace = var.apply_delay_seconds
 
   provisioner "local-exec" {
     command = "echo started > .apply-in-progress && sleep ${var.apply_delay_seconds} && rm -f .apply-in-progress"
