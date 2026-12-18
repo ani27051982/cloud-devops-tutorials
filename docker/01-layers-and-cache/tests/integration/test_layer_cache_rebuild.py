@@ -75,4 +75,5 @@ def test_history_has_the_planned_layers(context, dockerfile):
     writes = [r["Size"] > 0 for r in own]
     for wrote, p in zip(writes, planned):
         assert wrote <= p["writes_layer"], "only COPY, ADD, RUN and WORKDIR may add bytes"
-    assert sum(writes) >= 3
+    # COPY and RUN always write; WORKDIR writes a layer on the containerd store but not on the classic one.
+    assert sum(writes) >= 2
