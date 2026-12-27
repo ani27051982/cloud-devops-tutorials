@@ -22,7 +22,7 @@ flowchart LR
 
 ## The problem
 
-Work that runs to completion does not fit a Deployment: a Deployment restarts a container that exits 0, forever. Running it with `kubectl run` or a bare Pod has the opposite problem: a node failure loses the work and nobody retries it. A Job retries, but its defaults bite: `backoffLimit` is 6 with exponential backoff (10 s, 20 s, 40 s ... capped at 6 minutes), so a job that can never succeed (a bad config, a missing table) spends about 10 minutes and 7 pods failing before anyone hears about it; without `activeDeadlineSeconds` a hung job runs forever; without `ttlSecondsAfterFinished` finished Jobs and pods pile up in etcd (a CronJob every minute leaves 1,440 a day if its history limits are raised carelessly). CronJobs add scheduling problems: the schedule was in the controller manager's time zone before `timeZone` existed, a slow run overlaps the next one unless `concurrencyPolicy` says otherwise, and after a controller outage the CronJob either catches up on missed runs or, past 100 missed schedules, stops scheduling with an error.
+Work that runs to completion does not fit a Deployment: a Deployment restarts a container that exits 0, forever. Running it with `kubectl run` or a bare Pod has the opposite problem: a node failure loses the work and nobody retries it. A Job retries, but its defaults bite: `backoffLimit` is 6 with exponential backoff (10 s, 20 s, 40 s ... capped at 10 minutes), so a job that can never succeed (a bad config, a missing table) spends about 10 minutes and 7 pods failing before anyone hears about it; without `activeDeadlineSeconds` a hung job runs forever; without `ttlSecondsAfterFinished` finished Jobs and pods pile up in etcd (a CronJob every minute leaves 1,440 a day if its history limits are raised carelessly). CronJobs add scheduling problems: the schedule was in the controller manager's time zone before `timeZone` existed, a slow run overlaps the next one unless `concurrencyPolicy` says otherwise, and after a controller outage the CronJob starts one run, for the most recent missed schedule, and the earlier missed ones never run (past 100 missed schedules it also records a warning event).
 
 ## When to use it and when not to
 
@@ -137,13 +137,13 @@ make clean
 | Overlapping runs | two digests at once, double emails or row locks | `concurrencyPolicy: Forbid` (or `Replace`) |
 | Finished Jobs pile up | thousands of Job and Pod objects, slow `kubectl get pods` | `ttlSecondsAfterFinished`, small history limits |
 | Schedule in the wrong time zone | the 06:00 job runs at 06:00 UTC for a team in another zone | `timeZone` |
-| Missed runs after an outage | CronJob event `Cannot determine if job needs to be started: too many missed start times` | `startingDeadlineSeconds` |
+| Missed runs after an outage | one late run for the latest missed schedule, none for the others; past 100 a `TooManyMissedTimes` warning event | `startingDeadlineSeconds` decides how late a run may still start |
 | Non-idempotent work | a retried pod creates duplicates (the seed job would create 7 orders if index 2 crashed after its POST) | idempotency keys, upserts; Indexed mode makes the shard explicit |
 | Pod evicted during a drain counts as a failure | Job fails during node upgrades | `Ignore` on `DisruptionTarget` |
 
 ## Real-world notes
 
 - Database migrations as Jobs are common (a Helm `pre-upgrade` hook or an Argo CD `PreSync` hook); they must be idempotent and safe to run twice, because "exactly once" is not something the Job controller promises.
-- Indexed Jobs plus a headless Service (pods addressable as `job-name-<index>.<service>`) are how MPI and distributed training run on plain Kubernetes; `successPolicy` (beta in 1.31) lets a leader index decide when the whole Job succeeded.
+- Indexed Jobs plus a headless Service (pods addressable as `job-name-<index>.<service>`) are how MPI and distributed training run on plain Kubernetes; `successPolicy` (GA in 1.33) lets a leader index decide when the whole Job succeeded.
 - Large batch platforms put a queueing layer in front of Jobs (Kueue) so a burst of 1,000 Jobs waits for quota instead of overwhelming the scheduler and the cluster autoscaler.
 - CronJob timing is best-effort: the controller checks every 10 s, a run can start a little late, and in rare controller failovers twice. Anything financial runs from a real scheduler with exactly-once bookkeeping, or makes the job idempotent.

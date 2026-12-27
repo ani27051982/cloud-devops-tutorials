@@ -31,7 +31,7 @@ NetworkPolicy fixes this with allow-lists, but it has sharp edges: a policy that
 **Use something else, or more, when**
 
 - you need identity-based (mTLS, SPIFFE) rather than label-and-IP-based rules, or rules on HTTP paths and methods: a service mesh (Istio, Linkerd) or Cilium's L7 policies;
-- you need cluster-wide guard rails that namespace owners cannot remove (always allow monitoring, never allow metadata): `AdminNetworkPolicy` and `BaselineAdminNetworkPolicy` from SIG Network, or CNI-specific cluster policies (Calico `GlobalNetworkPolicy`, `CiliumClusterwideNetworkPolicy`);
+- you need cluster-wide guard rails that namespace owners cannot remove (always allow monitoring, never allow metadata): `ClusterNetworkPolicy` from SIG Network (it replaces the earlier `AdminNetworkPolicy` and `BaselineAdminNetworkPolicy`), or CNI-specific cluster policies (Calico `GlobalNetworkPolicy`, `CiliumClusterwideNetworkPolicy`);
 - you need egress to external names (`api.stripe.com`): NetworkPolicy only knows CIDRs; use FQDN policies (Cilium, Calico) or an egress gateway.
 
 ## Requirements

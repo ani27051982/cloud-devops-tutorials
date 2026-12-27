@@ -26,8 +26,11 @@ columns:
 arrows:
   - {from: curl, to: nginx, label: ":8080 -> :80"}
   - {from: nginx, to: ing}
-  - {from: gw, to: route, label: parentRefs}
+  - {from: nginx, to: ing2}
+  - {from: gw, to: route, label: parent}
   - {from: ing, to: v1}
+  - {from: ing, to: v2}
   - {from: ing2, to: v2}
+  - {from: route, to: v2, label: refs only}
 notes:
   - ingress-nginx is retired upstream (best-effort maintenance ended in 2026); Gateway API is the successor.

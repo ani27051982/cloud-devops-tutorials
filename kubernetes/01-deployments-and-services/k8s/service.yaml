@@ -1,8 +1,8 @@
 # Lesson 01: a stable virtual IP and DNS name (orders.<namespace>.svc) in front of the pods.
 # Author: Animesh Kumar Dubey
 #
-# The Service finds pods by label, not by name: every ready pod whose labels match
-# the selector becomes an endpoint in the Service's EndpointSlice.
+# The Service finds pods by label, not by name: every pod whose labels match the
+# selector becomes an endpoint in the Service's EndpointSlice, and the ready ones get traffic.
 apiVersion: v1
 kind: Service
 metadata:

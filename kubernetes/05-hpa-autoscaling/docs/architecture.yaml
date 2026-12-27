@@ -31,6 +31,7 @@ arrows:
   - {from: ms, to: api}
   - {from: api, to: hpa, label: every 15 s}
   - {from: hpa, to: beh}
+  - {from: beh, to: dep, label: sets replicas}
 notes:
   - Under full load one pod reads 500% (500m of a 100m request), so the path is 1 to 3 to 5 replicas.
   - The integration test waits up to 7 minutes for at least 3 replicas and checks the SuccessfulRescale event.

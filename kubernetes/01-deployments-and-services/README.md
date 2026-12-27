@@ -6,15 +6,15 @@ Author: Animesh Kumar Dubey
 
 First lesson of the [kubernetes](../) section; every later lesson builds on the Deployment and Service written here. Related in engineering-tutorials: [stateless-services](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/stateless-services) (why a pod must be safe to add and remove) and [load-balancing](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/load-balancing) (what a Service does with its endpoints).
 
-![A Deployment owns ReplicaSets which create pods; a ClusterIP Service selects the ready pods by label and lists them in an EndpointSlice](docs/architecture.png)
+![A Deployment owns ReplicaSets which create pods; a ClusterIP Service selects the pods by label, lists them in an EndpointSlice and sends traffic to the ready ones](docs/architecture.png)
 
 *Rendered by [`../../tools/render_diagrams.py`](../../tools/render_diagrams.py) from [`docs/architecture.yaml`](docs/architecture.yaml) ([SVG](docs/architecture.svg)). The Mermaid diagram shows the same flow.*
 
 ```mermaid
 flowchart LR
   C[kubectl port-forward<br/>svc/orders 8080:80] -->|GET /version| S[Service orders<br/>ClusterIP :80]
-  S --> E[EndpointSlice<br/>ready pods only]
-  E -->|selector name=orders,<br/>component=api| P[orders pods<br/>:8080]
+  S --> E[EndpointSlice<br/>pods and their ready condition]
+  E -->|ready pods with name=orders,<br/>component=api| P[orders pods<br/>:8080]
   D[Deployment orders<br/>replicas 2] -->|owns| R1[ReplicaSet 1.0.0]
   D -->|owns| R2[ReplicaSet 1.1.0]
   R1 -->|creates| P
@@ -94,7 +94,7 @@ The Service finds pods the same way, and targets a port by name:
       targetPort: http
 ```
 
-The endpoints controller writes every pod that matches the selector **and is ready** into an EndpointSlice; kube-proxy on every node turns that list into iptables or nftables rules for the virtual IP. A pod that fails readiness stays running but leaves the slice. `targetPort: http` means the container can move from 8080 to 9090 without touching the Service.
+The EndpointSlice controller writes every pod that matches the selector into an EndpointSlice, with a `ready` condition; kube-proxy on every node turns the **ready** ones into iptables or nftables rules for the virtual IP. A pod that fails readiness stays running and stays in the slice as `ready: false`, but gets no traffic. `targetPort: http` means the container can move from 8080 to 9090 without touching the Service.
 
 The rollout settings:
 
@@ -108,7 +108,7 @@ The rollout settings:
 
 A template change creates a new ReplicaSet. With 2 replicas, `maxSurge: 1` and `maxUnavailable: 0` the controller goes 2+0, 2+1, 1+1, 1+2, 0+2: at most 3 pods, never fewer than 2 ready. The annotation `kubernetes.io/change-cause` on the Deployment is copied into the new ReplicaSet and is what `rollout history` prints; set it in the manifest with each release (the old `--record` flag is gone).
 
-What the integration test does, in order: apply, wait for 2 ready endpoints, create an order through `kubectl port-forward svc/orders` (port-forward pins one pod; the store is in memory per pod, so a second request through the Service could land on a pod that has never seen the order, which is what [07](../07-statefulset-postgres/) fixes), `kubectl scale --replicas=3` and wait for 3 endpoints, apply the manifest with 1.1.0 (replicas goes back to 2), check history, `kubectl rollout undo`, check that `/version` says 1.0.0 again, that there are still exactly 2 ReplicaSets, and that the revision is 3.
+What the integration test does, in order: apply, wait for 2 ready endpoints, create an order through `kubectl port-forward svc/orders` (port-forward picks one pod behind the Service and tunnels to it, around the virtual IP; the store is in memory per pod, so a second request through the Service could land on a pod that has never seen the order, which is what [07](../07-statefulset-postgres/) fixes), `kubectl scale --replicas=3` and wait for 3 endpoints, apply the manifest with 1.1.0 (replicas goes back to 2), check history, `kubectl rollout undo`, check that `/version` says 1.0.0 again, that there are still exactly 2 ReplicaSets, and that the revision is 3.
 
 ## Run it
 
@@ -138,7 +138,7 @@ make clean
 | `kubectl scale` then `kubectl apply` | replicas jump back to the file's value (the test shows 3 to 2) | change the file, or leave `replicas` out when an HPA owns it ([05](../05-hpa-autoscaling/)) |
 | Bad release | pods crash-loop; with `maxUnavailable: 0` the old pods keep serving and the rollout stalls | `kubectl rollout undo`; [03](../03-probes-and-zero-downtime-rollouts/) adds `progressDeadlineSeconds` and probes that catch it |
 | History too short | `undo --to-revision=N` fails with `unable to find specified revision` | raise `revisionHistoryLimit`, or roll forward from Git |
-| Two Deployments with overlapping selectors | they fight over the same pods and both scale up and down | one selector per workload; label the component |
+| Two Deployments with overlapping selectors | a Service with those labels sends traffic to the pods of both, and two HPAs on them stop with `AmbiguousSelector`; the Deployments tell their own pods apart only by owner references (the Kubernetes documentation warns not to rely on it) | one selector per workload; label the component |
 
 ## Real-world notes
 

@@ -17,8 +17,9 @@ sequenceDiagram
   participant O as old pod
   participant N as new pod
   N->>N: startupProbe /healthz/live passes
-  N->>N: readiness 503 for 5 s, then 200, then minReadySeconds 2
-  Note over K,N: new pod added to the EndpointSlice
+  N->>N: readiness 503 for 5 s, then 200
+  Note over K,N: new pod ready in the EndpointSlice, gets traffic
+  N->>N: ready for minReadySeconds 2: counts as available
   Note over O: marked Terminating, removed from the EndpointSlice
   K-->>O: still routes new connections for up to ~1 s
   O->>O: preStop sleep 5 s (still serving)
@@ -75,7 +76,7 @@ The three probes do different jobs:
             httpGet: {path: /healthz/live, port: http}
             periodSeconds: 1
             failureThreshold: 30
-          readinessProbe:        # in the EndpointSlice only while 200
+          readinessProbe:        # gets traffic from the Service only while 200
             httpGet: {path: /healthz/ready, port: http}
             periodSeconds: 2
             failureThreshold: 2

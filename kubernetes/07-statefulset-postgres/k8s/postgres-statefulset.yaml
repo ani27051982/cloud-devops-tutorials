@@ -27,7 +27,7 @@ spec:
         app.kubernetes.io/name: postgres
     spec:
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 30        # time for a clean checkpoint on SIGTERM
+      terminationGracePeriodSeconds: 30        # time for a checkpoint; the image stops on SIGINT (fast shutdown)
       securityContext:
         runAsNonRoot: true
         runAsUser: 70                          # the postgres user of the alpine image

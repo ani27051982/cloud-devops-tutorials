@@ -61,24 +61,32 @@
 <text x="1193.0" y="216.1" font-size="13" fill="#4a5565">in-memory store</text>
 <polyline points="315.0,181.5 375.0,181.5 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="315.0,197.5 391.0,197.5 391.0,300.0 435.0,300.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,300.0 425.0,305.0 425.0,295.0" fill="#3d4756"/>
+<polyline points="315.0,197.5 391.0,197.5 391.0,422.0 435.0,422.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,422.0 425.0,427.0 425.0,417.0" fill="#3d4756"/>
 <polyline points="315.0,284.5 375.0,284.5 375.0,576.0 435.0,576.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,576.0 425.0,581.0 425.0,571.0" fill="#3d4756"/>
 <polyline points="190.0,349.0 190.0,323.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="190.0,323.0 195.0,333.0 185.0,333.0" fill="#3d4756"/>
-<polyline points="685.0,200.5 745.0,200.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
+<polyline points="685.0,168.5 745.0,168.5 745.0,175.0 805.0,175.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,175.0 795.0,180.0 795.0,170.0" fill="#3d4756"/>
 <polyline points="685.0,332.0 745.0,332.0 745.0,324.0 805.0,324.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,324.0 795.0,329.0 795.0,319.0" fill="#3d4756"/>
 <polyline points="685.0,454.0 745.0,454.0 745.0,468.0 805.0,468.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,468.0 795.0,473.0 795.0,463.0" fill="#3d4756"/>
 <polyline points="685.0,576.0 745.0,576.0 745.0,591.5 805.0,591.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,591.5 795.0,596.5 795.0,586.5" fill="#3d4756"/>
-<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<polyline points="685.0,232.5 745.0,232.5 745.0,252.0 1115.0,252.0 1115.0,223.0 1175.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,223.0 1165.0,228.0 1165.0,218.0" fill="#3d4756"/>
+<polyline points="685.0,544.0 745.0,544.0 1115.0,544.0 1115.0,223.0 1175.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,223.0 1165.0,228.0 1165.0,218.0" fill="#3d4756"/>
 <rect x="197.0" y="326.0" width="81.1" height="20" fill="white"/>
 <text x="201.0" y="339.2" font-size="12" fill="#4a5565">jobTemplate</text>
-<rect x="1057.0" y="167.0" width="58.2" height="20" fill="white"/>
-<text x="1061.0" y="180.2" font-size="12" fill="#4a5565">POST x6</text>
+<rect x="687.0" y="208.5" width="58.2" height="20" fill="white"/>
+<text x="691.0" y="221.7" font-size="12" fill="#4a5565">POST x6</text>
+<rect x="687.0" y="520.0" width="78.3" height="20" fill="white"/>
+<text x="691.0" y="533.2" font-size="12" fill="#4a5565">GET /orders</text>
 <text x="40.0" y="704.0" font-size="15" fill="#4a5565">- Every Job has activeDeadlineSeconds and ttlSecondsAfterFinished, so nothing runs or lingers forever.</text>
 <text x="40.0" y="739.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
 <rect x="150.0" y="727.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>

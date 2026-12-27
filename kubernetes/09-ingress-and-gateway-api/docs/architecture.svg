@@ -47,16 +47,24 @@
 <polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
 <polyline points="685.0,191.0 745.0,191.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,223.0 745.0,223.0 745.0,300.0 805.0,300.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,300.0 795.0,305.0 795.0,295.0" fill="#3d4756"/>
 <polyline points="685.0,313.0 745.0,313.0 745.0,463.5 805.0,463.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,463.5 795.0,468.5 795.0,458.5" fill="#3d4756"/>
 <polyline points="1055.0,200.5 1115.0,200.5 1115.0,181.5 1175.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,181.5 1165.0,186.5 1165.0,176.5" fill="#3d4756"/>
+<polyline points="1055.0,200.5 1115.0,200.5 1115.0,284.5 1175.0,284.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,284.5 1165.0,289.5 1165.0,279.5" fill="#3d4756"/>
 <polyline points="1055.0,332.0 1115.0,332.0 1115.0,284.5 1175.0,284.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,284.5 1165.0,289.5 1165.0,279.5" fill="#3d4756"/>
+<polyline points="1055.0,463.5 1115.0,463.5 1115.0,284.5 1175.0,284.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,284.5 1165.0,289.5 1165.0,279.5" fill="#3d4756"/>
 <rect x="317.0" y="203.5" width="84.0" height="20" fill="white"/>
 <text x="321.0" y="216.7" font-size="12" fill="#4a5565">:8080 -&gt; :80</text>
-<rect x="687.0" y="289.0" width="73.0" height="20" fill="white"/>
-<text x="691.0" y="302.2" font-size="12" fill="#4a5565">parentRefs</text>
+<rect x="687.0" y="289.0" width="47.4" height="20" fill="white"/>
+<text x="691.0" y="302.2" font-size="12" fill="#4a5565">parent</text>
+<rect x="1057.0" y="466.5" width="59.7" height="20" fill="white"/>
+<text x="1061.0" y="479.7" font-size="12" fill="#4a5565">refs only</text>
 <text x="40.0" y="595.0" font-size="15" fill="#4a5565">- ingress-nginx is retired upstream (best-effort maintenance ended in 2026); Gateway API is the successor.</text>
 <text x="40.0" y="630.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
 <rect x="150.0" y="618.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>

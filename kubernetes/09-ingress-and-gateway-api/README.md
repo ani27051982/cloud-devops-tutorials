@@ -155,4 +155,4 @@ make clean clean-gateway  # the namespace and the cluster-wide GatewayClass
 - Cloud load balancer controllers implement both: the AWS Load Balancer Controller and GKE's Gateway controller provision a cloud load balancer per Gateway, so the GatewayClass choice is also a billing choice.
 - Weighted `backendRefs` are how Argo Rollouts and Flagger drive canaries through the Gateway API: they patch the weights step by step while watching metrics.
 - TLS certificates attach at the Gateway listener (`certificateRefs`), and cert-manager can issue them from Gateway objects directly, keeping keys out of application namespaces.
-- Gateway API conformance reports are published per implementation and release; check the features you rely on (for example `HTTPRouteURLRewrite`, which is extended, not core) are listed for yours.
+- Gateway API conformance reports are published per implementation and release; check the features you rely on (for example `HTTPRoutePathRewrite`, which is extended, not core) are listed for yours.

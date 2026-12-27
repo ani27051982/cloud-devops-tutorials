@@ -17,7 +17,7 @@
 <text x="83.0" y="235.1" font-size="13" fill="#4a5565">prints each status code</text>
 <rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
 <text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Service orders</text>
-<text x="453.0" y="197.1" font-size="13" fill="#4a5565">EndpointSlice = ready pods</text>
+<text x="453.0" y="197.1" font-size="13" fill="#4a5565">traffic to ready endpoints only</text>
 <text x="453.0" y="216.1" font-size="13" fill="#4a5565">kube-proxy lags about 1 s</text>
 <rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">startupProbe</text>

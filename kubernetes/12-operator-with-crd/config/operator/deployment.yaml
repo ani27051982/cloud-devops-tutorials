@@ -17,7 +17,7 @@ spec:
         app.kubernetes.io/name: orders-operator
     spec:
       serviceAccountName: orders-operator
-      automountServiceAccountToken: true   # the one workload in this section that calls the API server
+      automountServiceAccountToken: true   # the operator calls the API server; the orders pods it creates get no token
       securityContext:
         runAsNonRoot: true
         seccompProfile:

@@ -23,10 +23,10 @@ flowchart LR
 
 ## The problem
 
-Before Kubernetes 1.24, every pod got a non-expiring token for its namespace's `default` ServiceAccount mounted at `/var/run/secrets/kubernetes.io/serviceaccount`, whether it needed one or not. Today tokens are short-lived (an hour, refreshed by the kubelet), but they are still mounted by default, and a token is only as dangerous as the permissions behind it. The common shortcuts make that a lot:
+Before Kubernetes 1.22, every pod got a non-expiring token for its namespace's `default` ServiceAccount mounted at `/var/run/secrets/kubernetes.io/serviceaccount`, whether it needed one or not. Today tokens are short-lived (an hour, refreshed by the kubelet), but they are still mounted by default, and a token is only as dangerous as the permissions behind it. The common shortcuts make that a lot:
 
 - binding `cluster-admin` (or `edit` cluster-wide) to a CI ServiceAccount, because a deploy failed with Forbidden once: a token leaked from CI logs then owns every namespace;
-- `verbs: ["*"]` on `pods`, which includes `pods/exec` through the `create` verb, so "manage pods" quietly means "shell into any container and read its environment";
+- `resources: ["*"]` (or `pods/*`) with `create`, which includes `pods/exec`, so "manage pods" quietly means "shell into any container and read its environment"; `pods` alone does not include it, but whoever can create pods can run anything as any ServiceAccount of the namespace;
 - `get secrets` granted for one Secret but written as a `list`, which returns every Secret in the namespace;
 - every app sharing the `default` ServiceAccount, so a permission added for one workload applies to all.
 
@@ -111,7 +111,7 @@ volumes:
 
 The token is bound to the pod (invalid once the pod is deleted), expires in 10 minutes and is refreshed by the kubelet. The Job calls four URLs and prints the API server's status codes.
 
-**Asking the authorizer.** `kubectl auth can-i VERB RESOURCE --as=system:serviceaccount:NS:NAME` sends a SubjectAccessReview as the cluster admin impersonating the ServiceAccount; the answer is the real authorizer's. `--list` prints everything an identity may do, which is the quickest review of a Role.
+**Asking the authorizer.** `kubectl auth can-i VERB RESOURCE --as=system:serviceaccount:NS:NAME` sends a SelfSubjectAccessReview while the cluster admin impersonates the ServiceAccount; the answer is the real authorizer's. `--list` prints everything an identity may do, which is the quickest review of a Role.
 
 ## Run it
 

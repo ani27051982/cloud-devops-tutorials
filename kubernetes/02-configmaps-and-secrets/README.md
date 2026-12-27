@@ -23,7 +23,7 @@ flowchart LR
 
 ## The problem
 
-The service reads `GREETING` from its environment. The environment of a running process never changes, so editing a ConfigMap that feeds it does nothing: the API server says `configmap/orders-plain patched`, and every pod keeps serving the old value until something restarts it. In the integration test the pods are unchanged 20 seconds after the edit (and would be forever). Then three things happen in real clusters: someone runs `kubectl rollout restart` and forgets the next time; a node reboot restarts half the pods, so for hours half the fleet runs the new value and half the old; and a rollback of the Deployment does not roll back the config, because the ConfigMap was edited in place and the old value is gone. Files mounted from a mutable ConfigMap are updated by the kubelet (within the sync period plus the cache TTL, typically 60 to 90 seconds), but only an app that re-reads them notices, every pod notices at a different moment, and a `subPath` mount never updates at all. And every mutable ConfigMap is watched by every kubelet that mounts it: thousands of watches on the API server in a large cluster.
+The service reads `GREETING` from its environment. The environment of a running process never changes, so editing a ConfigMap that feeds it does nothing: the API server says `configmap/orders-plain patched`, and every pod keeps serving the old value until something restarts it. In the integration test the pods are unchanged 20 seconds after the edit (and would be forever). Then three things happen in real clusters: someone runs `kubectl rollout restart` and forgets the next time; a node reboot restarts half the pods, so for hours half the fleet runs the new value and half the old; and a rollback of the Deployment does not roll back the config, because the ConfigMap was edited in place and the old value is gone. Files mounted from a mutable ConfigMap are updated by the kubelet (within its sync period, one minute, plus the time its cache needs to see the change), but only an app that re-reads them notices, every pod notices at a different moment, and a `subPath` mount never updates at all. And every mutable ConfigMap is watched by every kubelet that mounts it: thousands of watches on the API server in a large cluster.
 
 ## When to use it and when not to
 
@@ -75,9 +75,9 @@ configMapGenerator:
       - config/orders.env
 ```
 
-`kustomize build` emits `orders-env-k4m8k7h6k2` (a hash of name, data and options) and rewrites every reference it knows (`configMapRef`, `configMap` volumes, `secretName`, `valueFrom`). The pod template now contains the hash, so a different value means a different template and the Deployment controller starts a normal rolling update. The old object is not deleted (kustomize has no state; `kubectl apply --prune` or Argo CD's pruning cleans up later), which is exactly what makes `rollout undo` work: the old ReplicaSet still points at an object that exists.
+`kustomize build` emits `orders-env-k4m8k7h6k2` (a hash of the object's name and content; a changed value changes it, `immutable` does not) and rewrites every reference it knows (`configMapRef`, `configMap` volumes, `secretName`, `valueFrom`). The pod template now contains the hash, so a different value means a different template and the Deployment controller starts a normal rolling update. The old object is not deleted (kustomize has no state; `kubectl apply --prune` or Argo CD's pruning cleans up later), which is exactly what makes `rollout undo` work: the old ReplicaSet still points at an object that exists.
 
-`immutable: true` does two things: the API server rejects any change to `data` (`Forbidden: field is immutable when 'immutable' is set`), and kubelets stop watching the object, which removes load from the API server.
+`immutable: true` does two things: the API server rejects any change to `data` (``Forbidden: field is immutable when `immutable` is set``), and kubelets stop watching the object, which removes load from the API server.
 
 Environment versus files:
 
@@ -130,7 +130,7 @@ make clean
 | ConfigMap edited in place, consumed as env | nothing changes; after the next node reboot half the pods differ | generated names (this lesson) or a checksum annotation on the template |
 | `subPath` mount of a ConfigMap key | the file never updates, even for mutable objects | mount the directory, or roll the pods (hash names) |
 | Old generated objects pile up | hundreds of `orders-env-*` ConfigMaps | prune with your CD tool (Argo CD prune, `kubectl apply --prune -l ...`), keep as many as `revisionHistoryLimit` |
-| Referenced ConfigMap missing | pod stuck in `CreateContainerConfigError` | apply generated objects in the same `kustomize build` as the Deployment; never hand-create them |
+| Referenced ConfigMap missing | pod stuck in `CreateContainerConfigError` (used as environment) or `ContainerCreating` with `FailedMount` events (used as a volume) | apply generated objects in the same `kustomize build` as the Deployment; never hand-create them |
 | Secret committed to Git | it is in the history forever, base64 is not encryption | External Secrets / Sealed Secrets / CSI driver; rotate anything that leaked |
 | Secret file readable by everyone | `defaultMode` 0644 default | `0440` (or `0400`) plus `fsGroup` |
 | Token printed in logs or env | `kubectl describe`, log aggregation, crash reports | mount as a file, log sizes or hashes only |
@@ -138,7 +138,7 @@ make clean
 ## Real-world notes
 
 - Helm users get the same effect with `checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}` on the pod template; Argo CD and Flux apply kustomize generators natively, and both prune the old objects after a successful sync.
-- Immutable ConfigMaps and Secrets were introduced to cut kubelet watch load: in a cluster with 10,000 pods each mounting 3 objects, that is 30,000 fewer watches.
+- Immutable ConfigMaps and Secrets were introduced to cut kubelet watch load: a kubelet keeps one watch per object its pods use, so in a cluster with 10,000 pods each mounting 3 objects that is up to 30,000 fewer watches.
 - Some teams deliberately keep one mutable ConfigMap per service for "live" settings, with a reloader (Stakater Reloader) that triggers a rollout on change. That is the same idea as hash names, implemented by a controller instead of at build time.
-- Secrets in etcd are only base64-encoded unless the API server has an `EncryptionConfiguration` (or a KMS plugin); managed clusters usually enable it, kind does not.
+- Secrets are stored unencrypted in etcd (the base64 is only how the API shows them) unless the API server has an `EncryptionConfiguration` (or a KMS plugin); managed clusters usually enable it, kind does not.
 - Size matters: a ConfigMap is capped at 1 MiB, and every one is cached by every controller that lists ConfigMaps. Big reference data belongs in an image or an object store.

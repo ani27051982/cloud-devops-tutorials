@@ -93,7 +93,7 @@ Credentials without putting the password in the manifest:
 
 `$(VAR)` is expanded by the kubelet from variables defined **earlier** in the same list (the unit test checks the order). kustomize rewrites `postgres-credentials` to its hash-suffixed name in both the StatefulSet's `envFrom` and the orders `secretKeyRef`.
 
-Start-up and failure handling: the orders service retries the database for 60 s before it starts listening, so its `startupProbe` allows 90 s; its readiness answers `503 DB_DOWN` while PostgreSQL is away, which takes it out of the Service instead of failing requests. The PostgreSQL probes all run `pg_isready` against 127.0.0.1; the startup probe allows 120 s for the first `initdb`.
+Start-up and failure handling: the orders service retries the database for 60 s before it starts listening, so its `startupProbe` allows 90 s; its readiness answers `503 DB_DOWN` while PostgreSQL is away, which takes it out of the Service after three failed probes, up to 9 s here. Until then requests get a `500`; after that both replicas are out, because they share the database, and clients get a refused connection. Readiness cannot hide a lost shared database, it only stops sending traffic to pods that cannot answer. The PostgreSQL probes all run `pg_isready` against 127.0.0.1; the startup probe allows 120 s for the first `initdb`.
 
 Running PostgreSQL as uid 70 with a read-only root filesystem works because everything it writes lives in mounted volumes: `PGDATA` on the PVC, the Unix socket in an `emptyDir` at `/var/run/postgresql`, temporary files in an `emptyDir` at `/tmp`.
 
@@ -126,7 +126,7 @@ make clean         # deletes the namespace, the PVC and (local-path) the data
 | `PGDATA` at the volume root | `initdb: directory ... exists but is not empty` (lost+found on ext4) | a sub-directory |
 | Node with the local volume is gone | pod Pending forever (`volume node affinity conflict`) | network storage via CSI; for local storage, restore from backup |
 | PVC deleted with the StatefulSet | data lost on `kubectl delete sts` with `whenDeleted: Delete` | `Retain` (here) and backups |
-| Clients use the headless name before the pod is ready | connection refused at start | readiness on the database, app-side retries (orders retries 60 s) |
+| Clients use the headless name before the pod is ready | `could not resolve host`: a headless Service publishes the name only while the pod is ready (unless `publishNotReadyAddresses` is set) | readiness on the database, app-side retries (orders retries 60 s) |
 | Credentials in Git | they are in the history forever | External Secrets or Sealed Secrets; rotate |
 | Changing `volumeClaimTemplates` | `spec: Forbidden: updates to statefulset spec for fields other than ...` | resize PVCs directly (if the StorageClass allows expansion) or migrate |
 

@@ -11,7 +11,7 @@ columns:
     color: blue
     boxes:
       - {id: svc, title: Service orders, lines: [ClusterIP, port 80 to targetPort http, "selector: name=orders, component=api"]}
-      - {id: eps, title: EndpointSlice, lines: [one entry per ready pod, 2 then 3 after scaling]}
+      - {id: eps, title: EndpointSlice, lines: ["one entry per pod: ready or not", 2 then 3 ready after scaling]}
   - name: Pods
     color: teal
     boxes:

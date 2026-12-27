@@ -98,10 +98,10 @@ Every 15 s the controller computes `desired = ceil(current x currentUtilization 
 |---|---|---|---|---|---|
 | 1 | 1 | 500% (capped by the 500m limit) | ceil(1 x 500/50) = 10 | max(+100% = 2, +2 = 3) = 3 | 3 |
 | 2 | 3 | 500% | 30 | max(6, 5) = 6, then maxReplicas | 5 |
-| after the load | 5 | ~0% | 1 | 60 s window, then -50% per 30 s | 5, 3, 2, 1 |
+| after the load | 5 | ~0% | 1 | 60 s window, then -50% per 30 s | 5, 2, 1 (half of 5 is rounded down to 2) |
 | tolerance | 4 | 54% | 4 x 1.08 = within 10% | | 4 |
 
-The CPU limit is what makes the first reading 500% instead of "everything the node has": the 4 loops would happily use 4 cores. With 5 pods at 500m each the load generator's 4 concurrent requests are spread out and utilization falls toward the target.
+The CPU limit is what makes the first reading 500% instead of "everything the node has": the 4 loops would happily use 4 cores. At 5 pods the 4 loops are still served by up to 4 busy pods at their 500m limit (measured on kind: 1.8 CPUs in total, about 360% per pod), far above the 50% target, so the HPA stays at `maxReplicas` and reports `ScalingLimited`.
 
 ## Run it
 

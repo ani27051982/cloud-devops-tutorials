@@ -1,7 +1,8 @@
 # Lesson 09: header canary, a prefix rewrite and a 90/10 weighted split, all without annotations.
 # Author: Animesh Kumar Dubey
 #
-# Rules are matched most specific first (a header match beats a bare prefix);
+# Rules are matched most specific first: the longest path prefix, then the most header
+# matches (x-canary beats the bare / but not /v2, which goes to v2 anyway);
 # backendRefs weights split the traffic of one rule.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

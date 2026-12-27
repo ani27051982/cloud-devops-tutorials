@@ -1,4 +1,4 @@
-# Lesson 05: 4 parallel curl loops on /burn?ms=100: about 0.4 CPU of demand per loop.
+# Lesson 05: 4 parallel curl loops on /burn?ms=100, back to back: each loop keeps about 1 CPU busy if it can.
 # Author: Animesh Kumar Dubey
 apiVersion: apps/v1
 kind: Deployment

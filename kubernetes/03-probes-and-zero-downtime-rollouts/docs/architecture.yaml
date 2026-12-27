@@ -10,7 +10,7 @@ columns:
   - name: Service
     color: blue
     boxes:
-      - {id: svc, title: Service orders, lines: [EndpointSlice = ready pods, kube-proxy lags about 1 s]}
+      - {id: svc, title: Service orders, lines: [traffic to ready endpoints only, kube-proxy lags about 1 s]}
   - name: New pod
     color: green
     boxes:

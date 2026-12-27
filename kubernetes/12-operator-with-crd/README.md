@@ -52,7 +52,7 @@ An operator moves that knowledge into the cluster. Teams write a 6-line `OrderSe
 
 **Non-functional (measured)**
 
-- Go: `gofmt`, `go vet` and 11 unit tests against controller-runtime's fake client, including "a second reconcile writes nothing";
+- Go: `gofmt`, `go vet` and 24 unit tests, 13 of them against controller-runtime's fake client, including "a second reconcile writes nothing";
 - on kind: Deployment created within 120 s of the OrderService, `Available=True` with 2 ready replicas, `GET /version` through the operator's Service returns the spec's greeting; replica changes (patch and `kubectl scale`) reach the Deployment within 60 s; a manual scale is reverted within 60 s; `replicas: 11` is rejected by the API server; children are garbage-collected within 120 s of deleting the OrderService.
 
 ## How it works
@@ -93,7 +93,7 @@ ctrl.NewControllerManagedBy(mgr).
 
 **Owner references do the deletion.** `SetControllerReference` adds an owner reference with `controller: true` and `blockOwnerDeletion: true`. The operator has no delete permission and no finalizer: when the OrderService is deleted, the garbage collector deletes its children. (`blockOwnerDeletion` needs `update` on `orderservices/finalizers` on clusters with the `OwnerReferencesPermissionEnforcement` admission plugin, so the ClusterRole grants it.)
 
-**Status through its own subresource.** With `subresources.status` in the CRD, a normal update ignores `.status` and `Status().Update` ignores everything else, so the user and the operator never overwrite each other's half. `observedGeneration` tells a reader whether the status describes the latest spec. The `scale` subresource maps `.spec.replicas` and `.status.readyReplicas`, so `kubectl scale` and an HPA can target an OrderService.
+**Status through its own subresource.** With `subresources.status` in the CRD, a normal update ignores `.status` and `Status().Update` ignores everything else, so the user and the operator never overwrite each other's half. `observedGeneration` tells a reader whether the status describes the latest spec. The `scale` subresource maps `.spec.replicas` and `.status.readyReplicas`, so `kubectl scale` can target an OrderService. An HPA cannot yet: it also needs `labelSelectorPath`, a status field with the pods' label selector as a string, which this CRD leaves out.
 
 **The CRD and the Go types are kept in step by a test.** The CRD is written by hand here so every line can be read; in a kubebuilder project `controller-gen` generates both the CRD and the deep copies from markers in `types.go`. Since nothing generates them here, a unit test compares the CRD's property names with the Go struct's json tags and the CRD default with `DefaultReplicas`.
 

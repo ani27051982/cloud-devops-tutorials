@@ -14,7 +14,7 @@ spec:
   completions: 6
   parallelism: 3
   completionMode: Indexed
-  backoffLimit: 3                  # at most 3 failed pods in total, then the Job fails
+  backoffLimit: 3                  # 3 retries for the whole Job; the 4th failed pod fails it
   activeDeadlineSeconds: 300
   ttlSecondsAfterFinished: 600     # the Job and its pods are garbage-collected 10 min after finishing
   template:

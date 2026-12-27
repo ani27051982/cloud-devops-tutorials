@@ -23,7 +23,7 @@ flowchart LR
 
 ## The problem
 
-Requests and limits look like two numbers and do four different things. The **request** is what the scheduler reserves on a node and what CPU shares are weighted by; the **limit** is what the kernel enforces. A pod without requests is scheduled onto a node as if it needed nothing, so ten of them can land on a node that has room for two, and when memory runs short they are the first evicted. A CPU limit is a CFS quota: with `cpu: 250m` the container gets 25 ms of CPU per 100 ms period and is then **paused** until the next period, even if the node has 3 idle cores. A request that needs 200 ms of CPU therefore takes at least 800 ms of wall time, and a 4-thread burst is throttled in almost every period (the integration test requires a throttled ratio above 20% and typically sees far more). A memory limit is not a slowdown: one byte over and the kernel kills the process (`OOMKilled`, exit 137), the pod restarts, and in a Deployment that becomes `CrashLoopBackOff`.
+Requests and limits look like two numbers and do four different things. The **request** is what the scheduler reserves on a node and what CPU shares are weighted by; the **limit** is what the kernel enforces. A pod without requests is scheduled onto a node as if it needed nothing, so ten of them can land on a node that has room for two, and when memory runs short they are the first evicted. A CPU limit is a CFS quota: with `cpu: 250m` the container gets 25 ms of CPU per 100 ms period and is then **paused** until the next period, even if the node has 3 idle cores. A request that needs 200 ms of CPU therefore takes at least 725 ms of wall time (eight slices of 25 ms with seven pauses of 75 ms between them), and a 4-thread burst is throttled in almost every period (the integration test requires a throttled ratio above 20% and typically sees far more). A memory limit is not a slowdown: when the container needs more and the kernel can reclaim nothing, it kills the process (`OOMKilled`, exit 137), the pod restarts, and in a Deployment that becomes `CrashLoopBackOff`.
 
 ## When to use it and when not to
 
@@ -92,7 +92,7 @@ The memory hog:
         limits: {cpu: 100m, memory: 64Mi}
 ```
 
-`stress` forks a worker that touches 128 MB; at 64 MiB the cgroup's OOM killer fires. On cgroup v2 the kubelet sets `memory.oom.group`, so the whole container is killed (exit 137); the container runtime records the OOM event and the kubelet reports `reason: OOMKilled`. QoS class does not protect you here: the hog is Guaranteed. QoS decides who is evicted when the **node** runs out of memory, not what happens at a container's own limit.
+`stress` forks a worker that touches 128 MB; at 64 MiB the cgroup's OOM killer fires. On cgroup v2 the kubelet sets `memory.oom.group`, so the whole container is killed (exit 137); the container runtime records the OOM event and the kubelet reports `reason: OOMKilled`. QoS class does not protect you here: the hog is Guaranteed. QoS matters when the **node** runs out of memory, not at a container's own limit. Even there the kubelet does not sort by class: it evicts pods that use more than their requests first (a BestEffort pod always does), lower priority first, and Guaranteed pods last.
 
 ## Run it
 
@@ -130,4 +130,4 @@ make clean
 - Memory is the opposite: limit equals request (or close) is the common rule, so a pod is never scheduled on memory it may not get.
 - Throttling hides in averages: a pod at "40% of its limit" averaged over a minute can be throttled in most 100 ms periods during bursts. Alert on the throttled ratio, not on utilization.
 - Namespaces get a `LimitRange` (default requests and limits for containers that set none) and a `ResourceQuota` (total requests and limits) so one team cannot fill the cluster; with a quota on `requests.cpu`, every pod must set requests or be rejected.
-- In-place pod resize (`resize` subresource, beta since 1.33) changes requests and limits without restarting the container; VPA can use it instead of evicting pods.
+- In-place pod resize (`resize` subresource, GA since 1.35) changes requests and limits without restarting the container; VPA can use it instead of evicting pods.

@@ -29,12 +29,15 @@ columns:
       - {id: o, title: orders, lines: [1 replica, in-memory store]}
 arrows:
   - {from: apply, to: seed}
+  - {from: apply, to: doomed}
+  - {from: apply, to: bad}
   - {from: manual, to: dig}
   - {from: cron, to: manual, label: jobTemplate}
   - {from: seed, to: ok}
   - {from: doomed, to: f1}
   - {from: bad, to: f2}
   - {from: dig, to: log}
-  - {from: ok, to: o, label: POST x6}
+  - {from: seed, to: o, label: POST x6}
+  - {from: dig, to: o, label: GET /orders}
 notes:
   - Every Job has activeDeadlineSeconds and ttlSecondsAfterFinished, so nothing runs or lingers forever.

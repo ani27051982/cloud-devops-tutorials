@@ -77,7 +77,13 @@ def test_tolerance_and_scale_down_arithmetic():
     assert recommend(4, 56, 50) == 5      # 4 * 1.12 = 4.48 -> 5
     assert recommend(5, 10, 50) == 1      # 5 * 0.2 = 1
     down = hpa()["spec"]["behavior"]["scaleDown"]["policies"][0]
-    assert (down["type"], down["value"]) == ("Percent", 50)   # 5 -> 3 -> 2 -> 1, every 30 s at most
+    assert (down["type"], down["value"]) == ("Percent", 50)
+    path, current = [5], 5
+    while current > 1:
+        # calculateScaleDownLimitWithBehaviors truncates (the scale-up limit rounds up): half of 5 is 2.
+        current = max(int(current * (1 - down["value"] / 100)), recommend(current, 0, 50), hpa()["spec"]["minReplicas"])
+        path.append(current)
+    assert path == [5, 2, 1], "every 30 s at most"
 
 
 def test_metrics_server_addon_is_pinned_and_patched_for_kind():
