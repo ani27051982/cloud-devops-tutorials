@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="629" viewBox="0 0 1490 629" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="629" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="629" viewBox="0 0 1860 629" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1860" height="629" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">The orders API as an Azure Functions app</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">Python v2 model; bindings move data, plain functions decide; the queue decouples accept from store</text>
 <rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -10,6 +10,8 @@
 <text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Storage (Azurite locally)</text>
 <rect x="1150.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="1162.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Background functions</text>
+<rect x="1520.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fffbf3" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1532.0" y="125.9" font-size="16" font-weight="bold" fill="#b7791f">Log</text>
 <rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
 <text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">client</text>
 <text x="83.0" y="197.1" font-size="13" fill="#4a5565">x-functions-key</text>
@@ -43,6 +45,10 @@
 <text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">nightly_report</text>
 <text x="1193.0" y="319.1" font-size="13" fill="#4a5565">timer 02:00 UTC</text>
 <text x="1193.0" y="338.1" font-size="13" fill="#4a5565">use_monitor</text>
+<rect x="1545.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="1563.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">function log</text>
+<text x="1563.0" y="197.1" font-size="13" fill="#4a5565">nightly report line</text>
+<text x="1563.0" y="216.1" font-size="13" fill="#4a5565">with pastDue</text>
 <polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
 <polyline points="685.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
@@ -57,6 +63,8 @@
 <polygon points="1055.0,390.5 1065.0,385.5 1065.0,395.5" fill="#3d4756"/>
 <polyline points="1175.0,191.0 1115.0,191.0 1115.0,303.5 1055.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1055.0,303.5 1065.0,298.5 1065.0,308.5" fill="#3d4756"/>
+<polyline points="1425.0,313.0 1485.0,313.0 1485.0,191.0 1545.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1545.0,191.0 1535.0,196.0 1535.0,186.0" fill="#3d4756"/>
 <rect x="317.0" y="167.0" width="39.6" height="20" fill="white"/>
 <text x="321.0" y="180.2" font-size="12" fill="#4a5565">POST</text>
 <rect x="687.0" y="167.0" width="89.0" height="20" fill="white"/>
@@ -71,6 +79,8 @@
 <text x="1061.0" y="406.7" font-size="12" fill="#4a5565">after 5 dequeues</text>
 <rect x="1117.0" y="194.0" width="44.4" height="20" fill="white"/>
 <text x="1121.0" y="207.2" font-size="12" fill="#4a5565">writes</text>
+<rect x="1427.0" y="316.0" width="77.9" height="20" fill="white"/>
+<text x="1431.0" y="329.2" font-size="12" fill="#4a5565">one log line</text>
 <text x="40.0" y="519.0" font-size="15" fill="#4a5565">- store_order writes orders/{id}.json with its blob output binding; the id comes from the queue message.</text>
 <text x="40.0" y="542.0" font-size="15" fill="#4a5565">- Unit tests call each function with stand-in bindings; the integration test runs the same app in the Functions host image.</text>
 <text x="40.0" y="577.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
@@ -82,6 +92,8 @@
 <text x="438.8" y="577.1" font-size="13" fill="#1d2430">Storage (Azurite locally)</text>
 <rect x="621.7" y="565.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="655.7" y="577.1" font-size="13" fill="#1d2430">Background functions</text>
+<rect x="823.2" y="565.0" width="26.0" height="16.0" rx="4" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="857.2" y="577.1" font-size="13" fill="#1d2430">Log</text>
 <polyline points="150.0,597.0 190.0,597.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="190.0,597.0 180.0,602.0 180.0,592.0" fill="#3d4756"/>
 <text x="200.0" y="601.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>

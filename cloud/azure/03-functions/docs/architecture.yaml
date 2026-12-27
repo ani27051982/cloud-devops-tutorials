@@ -24,6 +24,10 @@ columns:
     boxes:
       - {id: store, title: store_order, lines: [queue trigger, "blob output orders/{id}.json"]}
       - {id: report, title: nightly_report, lines: [timer 02:00 UTC, use_monitor]}
+  - name: Log
+    color: amber
+    boxes:
+      - {id: log, title: function log, lines: [nightly report line, with pastDue]}
 arrows:
   - {from: client, to: create, label: POST}
   - {from: create, to: queue, label: queue output}
@@ -32,6 +36,7 @@ arrows:
   - {from: get, to: blob, label: blob input}
   - {from: queue, to: poison, label: after 5 dequeues}
   - {from: store, to: blob, label: writes}
+  - {from: report, to: log, label: one log line}
 notes:
   - store_order writes orders/{id}.json with its blob output binding; the id comes from the queue message.
   - Unit tests call each function with stand-in bindings; the integration test runs the same app in the Functions host image.

@@ -3,6 +3,10 @@
 title: Rolling, canary and blue/green for the same pod template
 subtitle: one Deployment and two Argo Rollouts on kind; only the update strategy differs
 columns:
+  - name: app template
+    color: teal
+    boxes:
+      - {id: tpl, title: shared pod template, lines: ["image orders:dev", "same probe, limits and", "security settings", "only the app label differs"]}
   - name: rolling (Deployment)
     color: gray
     boxes:
@@ -23,6 +27,9 @@ columns:
     boxes:
       - {id: argo, title: Argo Rollouts v1.10.2, lines: ["server-side apply of the", "tagged manifest, image pinned"]}
 arrows:
+  - {from: tpl, to: roll, label: used by}
+  - {from: tpl, to: w20}
+  - {from: tpl, to: green, label: used by}
   - {from: w20, to: gate}
   - {from: gate, to: w60, label: promote}
   - {from: green, to: switch, label: promote}

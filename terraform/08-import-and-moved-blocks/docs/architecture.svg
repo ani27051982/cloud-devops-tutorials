@@ -1,65 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="579" viewBox="0 0 1120 579" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="579" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="585" viewBox="0 0 1490 585" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="585" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Import and moved blocks - adopt and refactor without recreating</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">import adopts objects made outside Terraform; moved renames addresses in state; removed forgets without destroying</text>
-<rect x="40.0" y="99.0" width="300.0" height="355.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">Outside Terraform</text>
-<rect x="410.0" y="99.0" width="300.0" height="355.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">import/</text>
-<rect x="780.0" y="99.0" width="300.0" height="355.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#127a7a">refactor/ (v1 -&gt; v2)</text>
-<rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">hand-made objects</text>
-<text x="83.0" y="197.1" font-size="13" fill="#4a5565">volumes cdt-legacy-data, extras</text>
-<text x="83.0" y="216.1" font-size="13" fill="#4a5565">shard = 15 from a script</text>
-<rect x="65.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">one more volume</text>
-<text x="83.0" y="319.1" font-size="13" fill="#4a5565">no resource block yet</text>
-<rect x="435.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">import blocks</text>
-<text x="453.0" y="197.1" font-size="13" fill="#4a5565">docker_volume.legacy</text>
-<text x="453.0" y="216.1" font-size="13" fill="#4a5565">docker_volume.extra (for_each)</text>
-<text x="453.0" y="235.1" font-size="13" fill="#4a5565">random_integer.shard (15,1,50)</text>
-<rect x="435.0" y="284.0" width="250.0" height="99.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="453.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">plan</text>
-<text x="453.0" y="334.9" font-size="16" font-weight="bold" fill="#1d2430">-generate-config-out</text>
-<text x="453.0" y="360.1" font-size="13" fill="#4a5565">writes the resource block</text>
-<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
-<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">v1 state</text>
-<text x="823.0" y="197.1" font-size="13" fill="#4a5565">random_pet.name</text>
-<text x="823.0" y="216.1" font-size="13" fill="#4a5565">local_file.config[0], [1]</text>
-<text x="823.0" y="235.1" font-size="13" fill="#4a5565">local_file.readme, legacy_note</text>
-<rect x="805.0" y="284.0" width="250.0" height="134.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
-<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">v2 + refactor.tf</text>
-<text x="823.0" y="338.1" font-size="13" fill="#4a5565">random_pet.service_name</text>
-<text x="823.0" y="357.1" font-size="13" fill="#4a5565">config["blue"], ["green"]</text>
-<text x="823.0" y="376.1" font-size="13" fill="#4a5565">module.docs.local_file.this</text>
-<text x="823.0" y="395.1" font-size="13" fill="#4a5565">removed: legacy_note</text>
-<polyline points="315.0,191.0 375.0,191.0 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
-<polyline points="315.0,303.5 375.0,303.5 375.0,333.5 435.0,333.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,333.5 425.0,338.5 425.0,328.5" fill="#3d4756"/>
-<polyline points="930.0,258.0 930.0,284.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="930.0,284.0 925.0,274.0 935.0,274.0" fill="#3d4756"/>
-<polyline points="560.0,284.0 560.0,258.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="560.0,258.0 565.0,268.0 555.0,268.0" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="74.9" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">4 to import</text>
-<rect x="937.0" y="261.0" width="125.8" height="20" fill="white"/>
-<text x="941.0" y="274.2" font-size="12" fill="#4a5565">4 moved + 1 forget</text>
-<rect x="567.0" y="261.0" width="108.3" height="20" fill="white"/>
-<text x="571.0" y="274.2" font-size="12" fill="#4a5565">tidy, then merge</text>
-<text x="40.0" y="491.9" font-size="15" fill="#4a5565">- Both plans have 0 to add and 0 to destroy; the integration test also checks that volume data and file timestamps are unchanged.</text>
-<text x="40.0" y="527.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
-<rect x="150.0" y="515.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="184.0" y="527.1" font-size="13" fill="#1d2430">Outside Terraform</text>
-<rect x="326.8" y="515.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="360.8" y="527.1" font-size="13" fill="#1d2430">import/</text>
-<rect x="434.0" y="515.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
-<text x="468.0" y="527.1" font-size="13" fill="#1d2430">refactor/ (v1 -&gt; v2)</text>
-<polyline points="150.0,547.0 190.0,547.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="190.0,547.0 180.0,552.0 180.0,542.0" fill="#3d4756"/>
-<text x="200.0" y="551.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
-<rect x="563.8" y="539.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="597.8" y="551.1" font-size="13" fill="#1d2430">one group of boxes</text>
+<rect x="40.0" y="105.0" width="300.0" height="355.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="131.9" font-size="16" font-weight="bold" fill="#5f6b7a">Outside Terraform</text>
+<rect x="410.0" y="105.0" width="300.0" height="355.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="131.9" font-size="16" font-weight="bold" fill="#2f6fb0">import/</text>
+<rect x="780.0" y="105.0" width="300.0" height="355.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="131.9" font-size="16" font-weight="bold" fill="#127a7a">refactor/ (v1 -&gt; v2)</text>
+<rect x="1150.0" y="105.0" width="300.0" height="355.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="131.9" font-size="16" font-weight="bold" fill="#2e8b57">terraform plan</text>
+<rect x="65.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">hand-made objects</text>
+<text x="83.0" y="203.1" font-size="13" fill="#4a5565">volumes cdt-legacy-data, extras</text>
+<text x="83.0" y="222.1" font-size="13" fill="#4a5565">shard = 15 from a script</text>
+<rect x="65.0" y="271.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="299.9" font-size="16" font-weight="bold" fill="#1d2430">one more volume</text>
+<text x="83.0" y="325.1" font-size="13" fill="#4a5565">no resource block yet</text>
+<rect x="435.0" y="149.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">import blocks</text>
+<text x="453.0" y="203.1" font-size="13" fill="#4a5565">docker_volume.legacy</text>
+<text x="453.0" y="222.1" font-size="13" fill="#4a5565">docker_volume.extra (for_each)</text>
+<text x="453.0" y="241.1" font-size="13" fill="#4a5565">random_integer.shard (15,1,50)</text>
+<rect x="435.0" y="290.0" width="250.0" height="99.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="453.0" y="318.9" font-size="16" font-weight="bold" fill="#1d2430">plan</text>
+<text x="453.0" y="340.9" font-size="16" font-weight="bold" fill="#1d2430">-generate-config-out</text>
+<text x="453.0" y="366.1" font-size="13" fill="#4a5565">writes the resource block</text>
+<rect x="805.0" y="149.0" width="250.0" height="115.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">v1 state</text>
+<text x="823.0" y="203.1" font-size="13" fill="#4a5565">random_pet.name</text>
+<text x="823.0" y="222.1" font-size="13" fill="#4a5565">local_file.config[0], [1]</text>
+<text x="823.0" y="241.1" font-size="13" fill="#4a5565">local_file.readme, legacy_note</text>
+<rect x="805.0" y="290.0" width="250.0" height="134.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="823.0" y="318.9" font-size="16" font-weight="bold" fill="#1d2430">v2 + refactor.tf</text>
+<text x="823.0" y="344.1" font-size="13" fill="#4a5565">random_pet.service_name</text>
+<text x="823.0" y="363.1" font-size="13" fill="#4a5565">config["blue"], ["green"]</text>
+<text x="823.0" y="382.1" font-size="13" fill="#4a5565">module.docs.local_file.this</text>
+<text x="823.0" y="401.1" font-size="13" fill="#4a5565">removed: legacy_note</text>
+<rect x="1175.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">both plans</text>
+<text x="1193.0" y="203.1" font-size="13" fill="#4a5565">0 to add, 0 to destroy</text>
+<text x="1193.0" y="222.1" font-size="13" fill="#4a5565">nothing is recreated</text>
+<polyline points="315.0,197.0 375.0,197.0 375.0,206.5 435.0,206.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,206.5 425.0,211.5 425.0,201.5" fill="#3d4756"/>
+<polyline points="315.0,309.5 375.0,309.5 375.0,339.5 435.0,339.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,339.5 425.0,344.5 425.0,334.5" fill="#3d4756"/>
+<polyline points="930.0,264.0 930.0,290.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,290.0 925.0,280.0 935.0,280.0" fill="#3d4756"/>
+<polyline points="560.0,290.0 560.0,264.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,264.0 565.0,274.0 555.0,274.0" fill="#3d4756"/>
+<polyline points="660.0,149.0 660.0,91.0 1115.0,91.0 1115.0,165.0 1175.0,165.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,165.0 1165.0,170.0 1165.0,160.0" fill="#3d4756"/>
+<polyline points="1055.0,357.0 1115.0,357.0 1115.0,197.0 1175.0,197.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,197.0 1165.0,202.0 1165.0,192.0" fill="#3d4756"/>
+<rect x="317.0" y="173.0" width="74.9" height="20" fill="white"/>
+<text x="321.0" y="186.2" font-size="12" fill="#4a5565">4 to import</text>
+<rect x="937.0" y="267.0" width="125.8" height="20" fill="white"/>
+<text x="941.0" y="280.2" font-size="12" fill="#4a5565">4 moved + 1 forget</text>
+<rect x="567.0" y="267.0" width="108.3" height="20" fill="white"/>
+<text x="571.0" y="280.2" font-size="12" fill="#4a5565">tidy, then merge</text>
+<rect x="667.0" y="110.0" width="77.4" height="20" fill="white"/>
+<text x="671.0" y="123.2" font-size="12" fill="#4a5565">import plan</text>
+<rect x="1057.0" y="360.0" width="85.0" height="20" fill="white"/>
+<text x="1061.0" y="373.2" font-size="12" fill="#4a5565">refactor plan</text>
+<text x="40.0" y="497.9" font-size="15" fill="#4a5565">- Both plans have 0 to add and 0 to destroy; the integration test also checks that volume data and file timestamps are unchanged.</text>
+<text x="40.0" y="533.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="521.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="533.1" font-size="13" fill="#1d2430">Outside Terraform</text>
+<rect x="326.8" y="521.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="360.8" y="533.1" font-size="13" fill="#1d2430">import/</text>
+<rect x="434.0" y="521.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="468.0" y="533.1" font-size="13" fill="#1d2430">refactor/ (v1 -&gt; v2)</text>
+<rect x="619.6" y="521.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="653.6" y="533.1" font-size="13" fill="#1d2430">terraform plan</text>
+<polyline points="150.0,553.0 190.0,553.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,553.0 180.0,558.0 180.0,548.0" fill="#3d4756"/>
+<text x="200.0" y="557.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="545.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="557.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

@@ -18,10 +18,16 @@ columns:
     boxes:
       - {id: v1, title: v1 state, lines: ["random_pet.name", "local_file.config[0], [1]", "local_file.readme, legacy_note"]}
       - {id: v2, title: v2 + refactor.tf, lines: ["random_pet.service_name", "config[\"blue\"], [\"green\"]", "module.docs.local_file.this", "removed: legacy_note"]}
+  - name: terraform plan
+    color: green
+    boxes:
+      - {id: plan, title: both plans, lines: ["0 to add, 0 to destroy", "nothing is recreated"]}
 arrows:
   - {from: shard, to: imp, label: 4 to import}
   - {from: vols, to: gen}
   - {from: v1, to: v2, label: 4 moved + 1 forget}
   - {from: gen, to: imp, label: "tidy, then merge"}
+  - {from: imp, to: plan, label: import plan}
+  - {from: v2, to: plan, label: refactor plan}
 notes:
   - "Both plans have 0 to add and 0 to destroy; the integration test also checks that volume data and file timestamps are unchanged."

@@ -3,11 +3,12 @@
 title: Drift and lifecycle - outside changes, and how Terraform may replace
 subtitle: plan -refresh-only shows drift without proposing fixes; lifecycle rules decide how each object may be replaced
 columns:
-  - name: Outside Terraform
+  - name: What changes
     color: gray
     boxes:
-      - {id: upd, title: docker update, lines: ["--restart=no", "restart policy drifts"]}
-      - {id: edit, title: edit orders.conf, lines: ["local provider: file gone"]}
+      - {id: upd, title: docker update, lines: ["outside Terraform", "restart policy drifts"]}
+      - {id: edit, title: edit orders.conf, lines: ["by hand, outside Terraform", "local provider: file gone"]}
+      - {id: newmotd, title: "new motd value", lines: ["-var motd=...", "plan says No changes"]}
   - name: Managed, drift reverted
     color: blue
     boxes:
@@ -22,5 +23,6 @@ arrows:
   - {from: upd, to: ctr, label: drift}
   - {from: edit, to: conf, label: drift}
   - {from: ctr, to: vol, label: mounts /data}
+  - {from: newmotd, to: motd, label: ignored}
 notes:
   - "terraform_data.config_version holds the config version; changing it replaces the container even though nothing in the container changed."

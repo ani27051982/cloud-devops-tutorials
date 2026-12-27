@@ -1,69 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="615" viewBox="0 0 1490 615" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="615" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="615" viewBox="0 0 1860 615" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1860" height="615" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Rolling, canary and blue/green for the same pod template</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">one Deployment and two Argo Rollouts on kind; only the update strategy differs</text>
-<rect x="40.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="52.0" y="131.9" font-size="16" font-weight="bold" fill="#5f6b7a">rolling (Deployment)</text>
-<rect x="410.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="422.0" y="131.9" font-size="16" font-weight="bold" fill="#2f6fb0">canary (Rollout)</text>
-<rect x="780.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="792.0" y="131.9" font-size="16" font-weight="bold" fill="#2e8b57">blue/green (Rollout)</text>
-<rect x="1150.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="1162.0" y="131.9" font-size="16" font-weight="bold" fill="#6b46c1">controller</text>
-<rect x="65.0" y="149.0" width="250.0" height="137.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">maxSurge 1,</text>
-<text x="83.0" y="199.9" font-size="16" font-weight="bold" fill="#1d2430">maxUnavailable 0</text>
-<text x="83.0" y="225.1" font-size="13" fill="#4a5565">5 pods, one new pod at a time</text>
-<text x="83.0" y="244.1" font-size="13" fill="#4a5565">both versions serve</text>
-<text x="83.0" y="263.1" font-size="13" fill="#4a5565">undo: another rollout</text>
-<rect x="435.0" y="149.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="453.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">setWeight 20</text>
-<text x="453.0" y="203.1" font-size="13" fill="#4a5565">1 new pod, 4 old</text>
-<rect x="435.0" y="252.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="453.0" y="280.9" font-size="16" font-weight="bold" fill="#1d2430">pause {}</text>
-<text x="453.0" y="306.1" font-size="13" fill="#4a5565">waits for promote.sh</text>
-<rect x="435.0" y="355.0" width="250.0" height="99.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="453.0" y="383.9" font-size="16" font-weight="bold" fill="#1d2430">setWeight 60, pause</text>
-<text x="453.0" y="405.9" font-size="16" font-weight="bold" fill="#1d2430">15s</text>
-<text x="453.0" y="431.1" font-size="13" fill="#4a5565">3 new, 2 old, then 5 new</text>
-<rect x="805.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">green ReplicaSet</text>
-<text x="823.0" y="203.1" font-size="13" fill="#4a5565">3 new pods, orders-preview</text>
-<text x="823.0" y="222.1" font-size="13" fill="#4a5565">orders-active still blue</text>
-<rect x="805.0" y="271.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="299.9" font-size="16" font-weight="bold" fill="#1d2430">promote</text>
-<text x="823.0" y="325.1" font-size="13" fill="#4a5565">orders-active to green</text>
-<text x="823.0" y="344.1" font-size="13" fill="#4a5565">blue kept 30s for rollback</text>
-<rect x="1175.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="1193.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">Argo Rollouts v1.10.2</text>
-<text x="1193.0" y="203.1" font-size="13" fill="#4a5565">server-side apply of the</text>
-<text x="1193.0" y="222.1" font-size="13" fill="#4a5565">tagged manifest, image pinned</text>
-<polyline points="560.0,226.0 560.0,252.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="560.0,252.0 555.0,242.0 565.0,242.0" fill="#3d4756"/>
-<polyline points="560.0,329.0 560.0,355.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="560.0,355.0 555.0,345.0 565.0,345.0" fill="#3d4756"/>
-<polyline points="930.0,245.0 930.0,271.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="930.0,271.0 925.0,261.0 935.0,261.0" fill="#3d4756"/>
-<polyline points="1175.0,197.0 1115.0,197.0 1115.0,319.0 1055.0,319.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1055.0,319.0 1065.0,314.0 1065.0,324.0" fill="#3d4756"/>
-<polyline points="1175.0,165.0 1115.0,165.0 1115.0,91.0 660.0,91.0 660.0,149.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="660.0,149.0 655.0,139.0 665.0,139.0" fill="#3d4756"/>
-<rect x="567.0" y="332.0" width="58.8" height="20" fill="white"/>
-<text x="571.0" y="345.2" font-size="12" fill="#4a5565">promote</text>
-<rect x="937.0" y="248.0" width="58.8" height="20" fill="white"/>
-<text x="941.0" y="261.2" font-size="12" fill="#4a5565">promote</text>
-<rect x="1071.0" y="168.0" width="94.0" height="20" fill="white"/>
-<text x="1075.0" y="181.2" font-size="12" fill="#4a5565">runs the steps</text>
+<rect x="40.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#f5fcfc" stroke="#127a7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="131.9" font-size="16" font-weight="bold" fill="#127a7a">app template</text>
+<rect x="410.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="131.9" font-size="16" font-weight="bold" fill="#5f6b7a">rolling (Deployment)</text>
+<rect x="780.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="131.9" font-size="16" font-weight="bold" fill="#2f6fb0">canary (Rollout)</text>
+<rect x="1150.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="131.9" font-size="16" font-weight="bold" fill="#2e8b57">blue/green (Rollout)</text>
+<rect x="1520.0" y="105.0" width="300.0" height="385.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1532.0" y="131.9" font-size="16" font-weight="bold" fill="#6b46c1">controller</text>
+<rect x="65.0" y="149.0" width="250.0" height="134.0" rx="12" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="83.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">shared pod template</text>
+<text x="83.0" y="203.1" font-size="13" fill="#4a5565">image orders:dev</text>
+<text x="83.0" y="222.1" font-size="13" fill="#4a5565">same probe, limits and</text>
+<text x="83.0" y="241.1" font-size="13" fill="#4a5565">security settings</text>
+<text x="83.0" y="260.1" font-size="13" fill="#4a5565">only the app label differs</text>
+<rect x="435.0" y="149.0" width="250.0" height="137.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="453.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">maxSurge 1,</text>
+<text x="453.0" y="199.9" font-size="16" font-weight="bold" fill="#1d2430">maxUnavailable 0</text>
+<text x="453.0" y="225.1" font-size="13" fill="#4a5565">5 pods, one new pod at a time</text>
+<text x="453.0" y="244.1" font-size="13" fill="#4a5565">both versions serve</text>
+<text x="453.0" y="263.1" font-size="13" fill="#4a5565">undo: another rollout</text>
+<rect x="805.0" y="149.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">setWeight 20</text>
+<text x="823.0" y="203.1" font-size="13" fill="#4a5565">1 new pod, 4 old</text>
+<rect x="805.0" y="252.0" width="250.0" height="77.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="280.9" font-size="16" font-weight="bold" fill="#1d2430">pause {}</text>
+<text x="823.0" y="306.1" font-size="13" fill="#4a5565">waits for promote.sh</text>
+<rect x="805.0" y="355.0" width="250.0" height="99.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="823.0" y="383.9" font-size="16" font-weight="bold" fill="#1d2430">setWeight 60, pause</text>
+<text x="823.0" y="405.9" font-size="16" font-weight="bold" fill="#1d2430">15s</text>
+<text x="823.0" y="431.1" font-size="13" fill="#4a5565">3 new, 2 old, then 5 new</text>
+<rect x="1175.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">green ReplicaSet</text>
+<text x="1193.0" y="203.1" font-size="13" fill="#4a5565">3 new pods, orders-preview</text>
+<text x="1193.0" y="222.1" font-size="13" fill="#4a5565">orders-active still blue</text>
+<rect x="1175.0" y="271.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="299.9" font-size="16" font-weight="bold" fill="#1d2430">promote</text>
+<text x="1193.0" y="325.1" font-size="13" fill="#4a5565">orders-active to green</text>
+<text x="1193.0" y="344.1" font-size="13" fill="#4a5565">blue kept 30s for rollback</text>
+<rect x="1545.0" y="149.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="1563.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">Argo Rollouts v1.10.2</text>
+<text x="1563.0" y="203.1" font-size="13" fill="#4a5565">server-side apply of the</text>
+<text x="1563.0" y="222.1" font-size="13" fill="#4a5565">tagged manifest, image pinned</text>
+<polyline points="315.0,216.0 375.0,216.0 375.0,217.5 435.0,217.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,217.5 425.0,222.5 425.0,212.5" fill="#3d4756"/>
+<polyline points="290.0,149.0 290.0,91.0 745.0,91.0 745.0,171.5 805.0,171.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,171.5 795.0,176.5 795.0,166.5" fill="#3d4756"/>
+<polyline points="290.0,149.0 290.0,91.0 1115.0,91.0 1115.0,165.0 1175.0,165.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,165.0 1165.0,170.0 1165.0,160.0" fill="#3d4756"/>
+<polyline points="930.0,226.0 930.0,252.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,252.0 925.0,242.0 935.0,242.0" fill="#3d4756"/>
+<polyline points="930.0,329.0 930.0,355.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,355.0 925.0,345.0 935.0,345.0" fill="#3d4756"/>
+<polyline points="1300.0,245.0 1300.0,271.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1300.0,271.0 1295.0,261.0 1305.0,261.0" fill="#3d4756"/>
+<polyline points="1545.0,197.0 1485.0,197.0 1485.0,319.0 1425.0,319.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1425.0,319.0 1435.0,314.0 1435.0,324.0" fill="#3d4756"/>
+<polyline points="1545.0,229.0 1485.0,229.0 1485.0,380.0 1115.0,380.0 1115.0,203.5 1055.0,203.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1055.0,203.5 1065.0,198.5 1065.0,208.5" fill="#3d4756"/>
+<rect x="317.0" y="192.0" width="55.4" height="20" fill="white"/>
+<text x="321.0" y="205.2" font-size="12" fill="#4a5565">used by</text>
+<rect x="297.0" y="110.0" width="55.4" height="20" fill="white"/>
+<text x="301.0" y="123.2" font-size="12" fill="#4a5565">used by</text>
+<rect x="937.0" y="332.0" width="58.8" height="20" fill="white"/>
+<text x="941.0" y="345.2" font-size="12" fill="#4a5565">promote</text>
+<rect x="1307.0" y="248.0" width="58.8" height="20" fill="white"/>
+<text x="1311.0" y="261.2" font-size="12" fill="#4a5565">promote</text>
+<rect x="1492.0" y="294.5" width="94.0" height="20" fill="white"/>
+<text x="1496.0" y="307.7" font-size="12" fill="#4a5565">runs the steps</text>
 <text x="40.0" y="528.0" font-size="15" fill="#4a5565">- Integration on kind: rolling update and undo; canary pauses with 1 new and 4 old pods; blue/green switches the active Service only on promote.</text>
 <text x="40.0" y="563.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
-<rect x="150.0" y="551.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="184.0" y="563.1" font-size="13" fill="#1d2430">rolling (Deployment)</text>
-<rect x="344.1" y="551.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="378.1" y="563.1" font-size="13" fill="#1d2430">canary (Rollout)</text>
-<rect x="507.6" y="551.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="541.6" y="563.1" font-size="13" fill="#1d2430">blue/green (Rollout)</text>
-<rect x="696.8" y="551.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="730.8" y="563.1" font-size="13" fill="#1d2430">controller</text>
+<rect x="150.0" y="551.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="184.0" y="563.1" font-size="13" fill="#1d2430">app template</text>
+<rect x="297.3" y="551.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="331.3" y="563.1" font-size="13" fill="#1d2430">rolling (Deployment)</text>
+<rect x="491.4" y="551.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="525.4" y="563.1" font-size="13" fill="#1d2430">canary (Rollout)</text>
+<rect x="654.9" y="551.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="688.9" y="563.1" font-size="13" fill="#1d2430">blue/green (Rollout)</text>
+<rect x="844.1" y="551.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="878.1" y="563.1" font-size="13" fill="#1d2430">controller</text>
 <polyline points="150.0,583.0 190.0,583.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="190.0,583.0 180.0,588.0 180.0,578.0" fill="#3d4756"/>
 <text x="200.0" y="587.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
