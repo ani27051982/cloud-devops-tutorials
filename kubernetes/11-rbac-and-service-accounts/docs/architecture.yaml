@@ -31,5 +31,8 @@ arrows:
   - {from: rbd, to: rd}
   - {from: rr, to: yes}
   - {from: rd, to: yes}
+  - {from: rr, to: no}
+  - {from: rd, to: no}
+  - {from: orders, to: no, label: anything}
 notes:
   - No ClusterRoles, no wildcards, no Secrets, and resourceNames only on verbs it can actually restrict.

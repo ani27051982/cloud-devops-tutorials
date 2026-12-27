@@ -22,6 +22,7 @@ arrows:
   - {from: envl, to: db, label: interpolates}
   - {from: envo, to: orders, label: env_file}
   - {from: db, to: orders, label: service_healthy}
-  - {from: db, to: poly, label: service_healthy}
+  - {from: db, to: tools, label: service_healthy}
+  - {from: envo, to: poly, label: env_file}
 notes:
   - "Orders survive docker compose restart and down/up; only down --volumes removes them."

@@ -28,5 +28,9 @@ arrows:
   - {from: orders, to: ok, label: receive}
   - {from: transient, to: dlq, label: after 5 deliveries}
   - {from: bad, to: dlq, label: at once}
+  - {from: api, to: sessions}
+  - {from: api, to: fast}
+  - {from: orders, to: transient}
+  - {from: orders, to: bad}
 notes:
   - The same eight scenarios run against an in-memory model (unit) and the Service Bus emulator (opt-in integration).

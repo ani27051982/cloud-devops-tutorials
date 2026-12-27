@@ -25,5 +25,8 @@ arrows:
   - {from: list, to: items}
   - {from: batch, to: part}
   - {from: etag, to: items}
+  - {from: dash, to: part, label: fan-out}
+  - {from: patch, to: items, label: incr /payments}
+  - {from: part, to: items, label: one customer}
 notes:
   - "/status would put 80% of writes on one value and 305 GB in one logical partition; /createdDay sends every new order to today."

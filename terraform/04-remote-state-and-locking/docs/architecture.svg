@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="785" viewBox="0 0 1120 785" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="785" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="827" viewBox="0 0 1120 827" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="827" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Remote state in S3 with a lock file, read across configurations</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">bootstrap creates the bucket; network and app keep state in it; a second apply waits or fails on the .tflock object</text>
 <rect x="40.0" y="99.0" width="300.0" height="580.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -44,26 +44,46 @@
 <rect x="805.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">aws_security_group</text>
 <text x="823.0" y="300.1" font-size="13" fill="#4a5565">8080 from the VPC CIDR</text>
-<polyline points="315.0,341.5 375.0,341.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
-<rect x="317.0" y="317.5" width="38.4" height="20" fill="white"/>
-<text x="321.0" y="330.7" font-size="12" fill="#4a5565">state</text>
+<polyline points="315.0,309.5 359.0,309.5 359.0,223.0 435.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,223.0 425.0,228.0 425.0,218.0" fill="#3d4756"/>
 <polyline points="685.0,191.0 745.0,191.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
-<rect x="687.0" y="167.0" width="65.4" height="20" fill="white"/>
-<text x="691.0" y="180.2" font-size="12" fill="#4a5565">describes</text>
 <polyline points="315.0,473.0 375.0,473.0 375.0,425.5 435.0,425.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,425.5 425.0,430.5 425.0,420.5" fill="#3d4756"/>
-<rect x="317.0" y="449.0" width="52.6" height="20" fill="white"/>
-<text x="321.0" y="462.2" font-size="12" fill="#4a5565">acquire</text>
-<polyline points="315.0,595.0 375.0,595.0 375.0,425.5 435.0,425.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,425.5 425.0,430.5 425.0,420.5" fill="#3d4756"/>
-<rect x="317.0" y="571.0" width="64.7" height="20" fill="white"/>
-<text x="321.0" y="584.2" font-size="12" fill="#4a5565">412: held</text>
+<polyline points="315.0,563.0 391.0,563.0 391.0,457.5 435.0,457.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,457.5 425.0,462.5 425.0,452.5" fill="#3d4756"/>
 <polyline points="685.0,303.5 745.0,303.5 745.0,284.5 805.0,284.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,284.5 795.0,289.5 795.0,279.5" fill="#3d4756"/>
-<rect x="687.0" y="279.5" width="65.4" height="20" fill="white"/>
-<text x="691.0" y="292.7" font-size="12" fill="#4a5565">describes</text>
+<polyline points="315.0,200.5 375.0,200.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<polyline points="315.0,473.0 375.0,473.0 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
+<polyline points="315.0,473.0 375.0,473.0 375.0,303.5 435.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,303.5 425.0,308.5 425.0,298.5" fill="#3d4756"/>
+<rect x="317.0" y="285.5" width="38.4" height="20" fill="white"/>
+<text x="321.0" y="298.7" font-size="12" fill="#4a5565">state</text>
+<rect x="687.0" y="194.0" width="65.4" height="20" fill="white"/>
+<text x="691.0" y="207.2" font-size="12" fill="#4a5565">describes</text>
+<rect x="317.0" y="449.0" width="52.6" height="20" fill="white"/>
+<text x="321.0" y="462.2" font-size="12" fill="#4a5565">acquire</text>
+<rect x="317.0" y="539.0" width="64.7" height="20" fill="white"/>
+<text x="321.0" y="552.2" font-size="12" fill="#4a5565">412: held</text>
+<rect x="687.0" y="306.5" width="65.4" height="20" fill="white"/>
+<text x="691.0" y="319.7" font-size="12" fill="#4a5565">describes</text>
+<rect x="328.4" y="167.0" width="96.6" height="20" fill="white"/>
+<text x="332.4" y="180.2" font-size="12" fill="#4a5565">creates bucket</text>
 <text x="40.0" y="717.0" font-size="15" fill="#4a5565">- app reads network's outputs with data.terraform_remote_state (read access to the whole network state object).</text>
 <text x="40.0" y="740.0" font-size="15" fill="#4a5565">- The lock is an S3 conditional write: a second PutObject with If-None-Match fails with 412 PreconditionFailed.</text>
+<text x="40.0" y="775.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="763.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="184.0" y="775.1" font-size="13" fill="#1d2430">Configurations</text>
+<rect x="304.9" y="763.0" width="26.0" height="16.0" rx="4" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="338.9" y="775.1" font-size="13" fill="#1d2430">Moto S3 (cdt-tfstate)</text>
+<rect x="499.8" y="763.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="533.8" y="775.1" font-size="13" fill="#1d2430">Moto EC2</text>
+<polyline points="150.0,795.0 190.0,795.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,795.0 180.0,800.0 180.0,790.0" fill="#3d4756"/>
+<text x="200.0" y="799.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="787.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="799.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

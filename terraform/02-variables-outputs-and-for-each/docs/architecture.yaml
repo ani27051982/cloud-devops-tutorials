@@ -27,5 +27,7 @@ arrows:
   - {from: each, to: files}
   - {from: ports, to: dyn}
   - {from: dyn, to: ctr}
+  - {from: users, to: each}
+  - {from: token, to: secret, label: content}
 notes:
   - "count is an on/off switch for the container (enable_container ? 1 : 0); for_each is for collections with stable keys."

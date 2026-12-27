@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="579" viewBox="0 0 1120 579" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="579" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="621" viewBox="0 0 1120 621" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="621" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">The orders service on ECS Fargate</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">private tasks behind an ALB, two roles, a health check that works in a distroless image</text>
 <rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -41,24 +41,36 @@
 <text x="823.0" y="460.1" font-size="13" fill="#4a5565">non-blocking 25 MB</text>
 <polyline points="315.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
-<rect x="317.0" y="176.5" width="42.6" height="20" fill="white"/>
-<text x="321.0" y="189.7" font-size="12" fill="#4a5565">:8080</text>
 <polyline points="315.0,341.5 375.0,341.5 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
-<rect x="317.0" y="317.5" width="34.4" height="20" fill="white"/>
-<text x="321.0" y="330.7" font-size="12" fill="#4a5565">runs</text>
 <polyline points="560.0,284.0 560.0,258.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="560.0,258.0 565.0,268.0 555.0,268.0" fill="#3d4756"/>
-<rect x="564.0" y="261.0" width="70.2" height="20" fill="white"/>
-<text x="568.0" y="274.2" font-size="12" fill="#4a5565">GET ready</text>
-<polyline points="805.0,200.5 685.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="685.0,200.5 695.0,195.5 695.0,205.5" fill="#3d4756"/>
-<rect x="687.0" y="176.5" width="36.0" height="20" fill="white"/>
-<text x="691.0" y="189.7" font-size="12" fill="#4a5565">start</text>
-<polyline points="805.0,322.5 745.0,322.5 745.0,200.5 685.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="685.0,200.5 695.0,195.5 695.0,205.5" fill="#3d4756"/>
-<rect x="687.0" y="298.5" width="74.2" height="20" fill="white"/>
-<text x="691.0" y="311.7" font-size="12" fill="#4a5565">credentials</text>
+<polyline points="805.0,184.5 685.0,184.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,184.5 695.0,179.5 695.0,189.5" fill="#3d4756"/>
+<polyline points="805.0,306.5 761.0,306.5 761.0,184.5 685.0,184.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,184.5 695.0,179.5 695.0,189.5" fill="#3d4756"/>
 <polyline points="685.0,200.5 745.0,200.5 745.0,435.0 805.0,435.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,435.0 795.0,440.0 795.0,430.0" fill="#3d4756"/>
+<rect x="317.0" y="176.5" width="42.6" height="20" fill="white"/>
+<text x="321.0" y="189.7" font-size="12" fill="#4a5565">:8080</text>
+<rect x="317.0" y="317.5" width="34.4" height="20" fill="white"/>
+<text x="321.0" y="330.7" font-size="12" fill="#4a5565">runs</text>
+<rect x="567.0" y="261.0" width="70.2" height="20" fill="white"/>
+<text x="571.0" y="274.2" font-size="12" fill="#4a5565">GET ready</text>
+<rect x="687.0" y="160.5" width="36.0" height="20" fill="white"/>
+<text x="691.0" y="173.7" font-size="12" fill="#4a5565">start</text>
+<rect x="768.0" y="259.9" width="74.2" height="20" fill="white"/>
+<text x="772.0" y="273.1" font-size="12" fill="#4a5565">credentials</text>
+<text x="40.0" y="569.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="557.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="184.0" y="569.1" font-size="13" fill="#1d2430">Traffic and control</text>
+<rect x="326.8" y="557.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="360.8" y="569.1" font-size="13" fill="#1d2430">Task (512 CPU, 1 GB, ARM64)</text>
+<rect x="578.0" y="557.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="612.0" y="569.1" font-size="13" fill="#1d2430">AWS</text>
+<polyline points="150.0,589.0 190.0,589.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,589.0 180.0,594.0 180.0,584.0" fill="#3d4756"/>
+<text x="200.0" y="593.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="581.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="593.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

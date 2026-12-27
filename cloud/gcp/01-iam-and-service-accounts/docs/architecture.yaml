@@ -25,7 +25,10 @@ arrows:
   - {from: gh, to: sts}
   - {from: sts, to: deployer}
   - {from: sa, to: deny}
-  - {from: people, to: allow}
+  - {from: people, to: deny}
   - {from: allow, to: bucket}
+  - {from: deny, to: allow, label: no rule matches}
+  - {from: allow, to: topics}
+  - {from: allow, to: deployer}
 notes:
   - "A deny rule wins over any allow; a condition that cannot be evaluated never grants and still denies."

@@ -28,6 +28,8 @@ arrows:
   - {from: dep, to: rs1, label: owns}
   - {from: eps, to: pods, label: ready + label}
   - {from: rs1, to: pods, label: creates}
+  - {from: dep, to: rs2, label: owns}
+  - {from: rs2, to: pods, label: creates}
 notes:
   - Labels in the selector never change; the version label is informational only.
   - kubectl apply resets replicas to the file's value; kubectl scale is not durable.

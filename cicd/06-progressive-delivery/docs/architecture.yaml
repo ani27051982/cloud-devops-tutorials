@@ -27,5 +27,6 @@ arrows:
   - {from: gate, to: w60, label: promote}
   - {from: green, to: switch, label: promote}
   - {from: argo, to: switch}
+  - {from: argo, to: w20, label: runs the steps}
 notes:
   - "Integration on kind: rolling update and undo; canary pauses with 1 new and 4 old pods; blue/green switches the active Service only on promote."

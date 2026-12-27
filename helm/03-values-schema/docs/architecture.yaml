@@ -28,3 +28,5 @@ arrows:
   - {from: schema, to: err, label: invalid}
 notes:
   - "A typo (replicas: 3) is an error only because every object says additionalProperties: false."
+key:
+  red: values refused, nothing installed

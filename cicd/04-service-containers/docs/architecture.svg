@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="524" viewBox="0 0 1120 524" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="524" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="566" viewBox="0 0 1120 566" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="566" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Two ways a job reaches its PostgreSQL service</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">the runner creates a network, starts the service, waits for its health check, then runs the steps</text>
 <rect x="40.0" y="99.0" width="300.0" height="342.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -34,13 +34,25 @@
 <polygon points="190.0,246.0 185.0,236.0 195.0,236.0" fill="#3d4756"/>
 <polyline points="315.0,294.0 375.0,294.0 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
-<rect x="317.0" y="270.0" width="53.1" height="20" fill="white"/>
-<text x="321.0" y="283.2" font-size="12" fill="#4a5565">healthy</text>
 <polyline points="315.0,294.0 375.0,294.0 375.0,346.0 435.0,346.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,346.0 425.0,351.0 425.0,341.0" fill="#3d4756"/>
 <polyline points="685.0,202.0 745.0,202.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
 <polyline points="685.0,346.0 745.0,346.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
+<rect x="317.0" y="270.0" width="53.1" height="20" fill="white"/>
+<text x="321.0" y="283.2" font-size="12" fill="#4a5565">healthy</text>
 <text x="40.0" y="478.9" font-size="15" fill="#4a5565">- services_to_docker.py prints the same docker commands, and the integration test runs both jobs' variants locally.</text>
+<text x="40.0" y="514.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="502.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="514.1" font-size="13" fill="#1d2430">runner setup</text>
+<rect x="293.9" y="502.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="327.9" y="514.1" font-size="13" fill="#1d2430">the two jobs (in parallel)</text>
+<rect x="512.3" y="502.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="546.3" y="514.1" font-size="13" fill="#1d2430">db-smoke.sh</text>
+<polyline points="150.0,534.0 190.0,534.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,534.0 180.0,539.0 180.0,529.0" fill="#3d4756"/>
+<text x="200.0" y="538.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="526.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="538.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

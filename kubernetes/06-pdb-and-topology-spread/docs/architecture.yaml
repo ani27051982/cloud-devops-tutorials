@@ -27,6 +27,8 @@ arrows:
   - {from: pdb, to: a1}
   - {from: pdb, to: a2}
   - {from: a1, to: pend}
+  - {from: b1, to: pdb, label: healthy}
+  - {from: b2, to: pdb, label: healthy}
 notes:
   - "Zone constraint: maxSkew 1, DoNotSchedule. Host constraint: maxSkew 1, ScheduleAnyway."
   - kubectl uncordon lets the replacement land in zone-a again; the test then sees 2 and 2 and disruptionsAllowed 1.

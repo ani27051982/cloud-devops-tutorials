@@ -25,5 +25,8 @@ arrows:
   - {from: router, to: startup}
   - {from: sm, to: port}
   - {from: stop, to: live}
+  - {from: port, to: startup}
+  - {from: startup, to: live}
+  - {from: scale, to: startup, label: adds instances}
 notes:
   - "Cloud Run gives 10 seconds between SIGTERM and SIGKILL and has no setting to change it: the drain has to fit, not the platform."

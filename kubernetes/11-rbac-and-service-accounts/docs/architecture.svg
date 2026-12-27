@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="602" viewBox="0 0 1490 602" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="602" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="644" viewBox="0 0 1490 644" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="644" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">RBAC and ServiceAccounts - one identity per job, one Role per identity, no token unless asked for</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">kubectl auth can-i asks the API server's authorizer for each ServiceAccount; only config-check carries a token, projected and short-lived.</text>
 <rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -57,7 +57,29 @@
 <polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
 <polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
-<polyline points="1055.0,313.0 1115.0,313.0 1115.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<polyline points="1055.0,281.0 1099.0,281.0 1099.0,223.0 1175.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,223.0 1165.0,228.0 1165.0,218.0" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1115.0,191.0 1115.0,332.0 1175.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,332.0 1165.0,337.0 1165.0,327.0" fill="#3d4756"/>
+<polyline points="1055.0,313.0 1115.0,313.0 1115.0,332.0 1175.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,332.0 1165.0,337.0 1165.0,327.0" fill="#3d4756"/>
+<polyline points="315.0,403.0 375.0,403.0 1115.0,403.0 1115.0,364.0 1175.0,364.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,364.0 1165.0,369.0 1165.0,359.0" fill="#3d4756"/>
+<rect x="317.0" y="379.0" width="61.0" height="20" fill="white"/>
+<text x="321.0" y="392.2" font-size="12" fill="#4a5565">anything</text>
 <text x="40.0" y="557.0" font-size="15" fill="#4a5565">- No ClusterRoles, no wildcards, no Secrets, and resourceNames only on verbs it can actually restrict.</text>
+<text x="40.0" y="592.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="580.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="592.1" font-size="13" fill="#1d2430">Identities (ServiceAccounts)</text>
+<rect x="392.0" y="580.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="426.0" y="592.1" font-size="13" fill="#1d2430">RoleBindings</text>
+<rect x="535.9" y="580.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="569.9" y="592.1" font-size="13" fill="#1d2430">Roles</text>
+<rect x="630.7" y="580.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="664.7" y="592.1" font-size="13" fill="#1d2430">API server says</text>
+<polyline points="150.0,612.0 190.0,612.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,612.0 180.0,617.0 180.0,607.0" fill="#3d4756"/>
+<text x="200.0" y="616.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="604.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="616.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

@@ -26,5 +26,9 @@ arrows:
   - {from: move, to: orders}
   - {from: orders, to: page}
   - {from: outbox, to: relay}
+  - {from: place, to: outbox}
+  - {from: place, to: cust}
+  - {from: arch, to: orders}
+  - {from: orders, to: status}
 notes:
   - "The emulator runs any query without indexes; the checker compares every query in queries.yaml with firestore.indexes.json."

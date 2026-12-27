@@ -25,5 +25,8 @@ arrows:
   - {from: envoy, to: ready}
   - {from: kv, to: startup}
   - {from: stop, to: ready}
+  - {from: startup, to: live}
+  - {from: startup, to: ready}
+  - {from: keda, to: startup, label: adds replicas}
 notes:
   - "Liveness never checks the database: when it is down every replica would restart at once. Readiness takes the replica out instead."

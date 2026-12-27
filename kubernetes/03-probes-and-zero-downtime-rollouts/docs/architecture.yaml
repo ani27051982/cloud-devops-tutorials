@@ -29,6 +29,8 @@ arrows:
   - {from: start, to: ready}
   - {from: pre, to: drain}
   - {from: drain, to: grace}
+  - {from: start, to: live}
+  - {from: ready, to: pre, label: then one leaves}
 notes:
   - With these settings the test asserts 0 failed requests out of more than 1,000.
   - The broken overlay removes the probes, the preStop and the drain delay; the same test then sees refused connections (000).

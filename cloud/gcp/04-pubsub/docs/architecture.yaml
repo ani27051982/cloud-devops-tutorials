@@ -22,5 +22,7 @@ arrows:
   - {from: api, to: topic}
   - {from: sub, to: worker}
   - {from: dlq, to: inspect}
+  - {from: topic, to: sub}
+  - {from: sub, to: dlq, label: 5th failure}
 notes:
   - "Delivery is at least once: the worker skips an order id it has already processed and acknowledges the copy."

@@ -20,7 +20,7 @@ flowchart LR
   M -->|needs.meta.outputs| B[build<br/>if publish == 'true']
   L --> B
   T --> B
-  B --> S[summary<br/>if: always()]
+  B --> S["summary<br/>if: always()"]
   M --> S
   L --> S
   T --> S

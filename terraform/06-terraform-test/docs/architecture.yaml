@@ -24,5 +24,7 @@ arrows:
   - {from: mod, to: mock, label: plan / apply}
   - {from: mod, to: ex, label: same source}
   - {from: ex, to: moto}
+  - {from: val, to: mod}
+  - {from: ovr, to: mod}
 notes:
   - "Breaking the module (AES256 -> aws:kms) turns the suite into 9 passed, 1 failed."

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="522" viewBox="0 0 1490 522" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="522" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="564" viewBox="0 0 1490 564" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="564" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">An operator - a CRD for the API, a controller that makes the cluster match it</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">The user writes one OrderService; the controller creates and owns a Deployment and a Service, reverts drift, and reports status back.</text>
 <rect x="40.0" y="99.0" width="300.0" height="317.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -41,18 +41,32 @@
 <polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
 <polyline points="560.0,265.0 560.0,239.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="560.0,239.0 565.0,249.0 555.0,249.0" fill="#3d4756"/>
-<rect x="564.0" y="242.0" width="62.5" height="20" fill="white"/>
-<text x="568.0" y="255.2" font-size="12" fill="#4a5565">validates</text>
 <polyline points="685.0,191.0 745.0,191.0 745.0,210.0 805.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,210.0 795.0,215.0 795.0,205.0" fill="#3d4756"/>
-<rect x="687.0" y="167.0" width="44.1" height="20" fill="white"/>
-<text x="691.0" y="180.2" font-size="12" fill="#4a5565">watch</text>
 <polyline points="1055.0,210.0 1115.0,210.0 1115.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
-<rect x="1057.0" y="186.0" width="100.1" height="20" fill="white"/>
-<text x="1061.0" y="199.2" font-size="12" fill="#4a5565">create / update</text>
 <polyline points="1055.0,210.0 1115.0,210.0 1115.0,303.5 1175.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,303.5 1165.0,308.5 1165.0,298.5" fill="#3d4756"/>
+<rect x="567.0" y="242.0" width="62.5" height="20" fill="white"/>
+<text x="571.0" y="255.2" font-size="12" fill="#4a5565">validates</text>
+<rect x="687.0" y="167.0" width="44.1" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">watch</text>
+<rect x="1064.9" y="167.0" width="100.1" height="20" fill="white"/>
+<text x="1068.9" y="180.2" font-size="12" fill="#4a5565">create / update</text>
 <text x="40.0" y="453.9" font-size="15" fill="#4a5565">- Deleting the OrderService deletes the Deployment and Service through owner references (garbage collector).</text>
 <text x="40.0" y="476.9" font-size="15" fill="#4a5565">- Status (readyReplicas, Available, observedGeneration) is written through the status subresource only.</text>
+<text x="40.0" y="512.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="500.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="512.1" font-size="13" fill="#1d2430">User</text>
+<rect x="239.6" y="500.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="273.6" y="512.1" font-size="13" fill="#1d2430">API server</text>
+<rect x="365.5" y="500.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="399.5" y="512.1" font-size="13" fill="#1d2430">Operator</text>
+<rect x="483.6" y="500.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="517.6" y="512.1" font-size="13" fill="#1d2430">Owned (user namespace)</text>
+<polyline points="150.0,532.0 190.0,532.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,532.0 180.0,537.0 180.0,527.0" fill="#3d4756"/>
+<text x="200.0" y="536.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="524.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="536.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

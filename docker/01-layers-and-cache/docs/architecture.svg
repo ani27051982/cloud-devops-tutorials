@@ -1,58 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="564" viewBox="0 0 1120 564" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="564" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="612" viewBox="0 0 1120 612" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="612" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Order the layers by how often they change</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">a one-line code change rebuilds from the first layer whose input changed (fast 0.3 s, slow 7.0 s)</text>
-<rect x="40.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#5f6b7a">build context</text>
-<rect x="410.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#fff7f7" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#c0392b">Dockerfile.slow</text>
-<rect x="780.0" y="99.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Dockerfile.fast</text>
-<rect x="65.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">requirements.txt</text>
-<text x="83.0" y="197.1" font-size="13" fill="#4a5565">changes a few times a month</text>
-<rect x="65.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">orders/*.py</text>
-<text x="83.0" y="300.1" font-size="13" fill="#4a5565">changes on every commit</text>
-<rect x="65.0" y="349.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="83.0" y="377.9" font-size="16" font-weight="bold" fill="#1d2430">.dockerignore</text>
-<text x="83.0" y="403.1" font-size="13" fill="#4a5565">tests, caches, README</text>
-<text x="83.0" y="422.1" font-size="13" fill="#4a5565">never reach the daemon</text>
-<rect x="435.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
-<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">COPY . .</text>
-<text x="453.0" y="197.1" font-size="13" fill="#4a5565">checksum of every file</text>
-<rect x="435.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
-<text x="453.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">RUN pip install</text>
-<text x="453.0" y="300.1" font-size="13" fill="#4a5565">re-runs on any change</text>
-<text x="453.0" y="319.1" font-size="13" fill="#4a5565">about 7 s each time</text>
-<rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">COPY requirements.txt</text>
-<text x="823.0" y="197.1" font-size="13" fill="#4a5565">only this file's checksum</text>
-<rect x="805.0" y="246.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">RUN pip install</text>
-<text x="823.0" y="300.1" font-size="13" fill="#4a5565">CACHED after a code change</text>
-<rect x="805.0" y="349.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="377.9" font-size="16" font-weight="bold" fill="#1d2430">COPY orders/</text>
-<text x="823.0" y="403.1" font-size="13" fill="#4a5565">the only step that re-runs</text>
-<polyline points="315.0,284.5 375.0,284.5 375.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
-<rect x="317.0" y="260.5" width="40.4" height="20" fill="white"/>
-<text x="321.0" y="273.7" font-size="12" fill="#4a5565">busts</text>
-<polyline points="560.0,220.0 560.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="560.0,246.0 555.0,236.0 565.0,236.0" fill="#3d4756"/>
-<rect x="564.0" y="223.0" width="40.4" height="20" fill="white"/>
-<text x="568.0" y="236.2" font-size="12" fill="#4a5565">busts</text>
-<polyline points="315.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
-<rect x="317.0" y="157.5" width="29.0" height="20" fill="white"/>
-<text x="321.0" y="170.7" font-size="12" fill="#4a5565">key</text>
-<polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
-<rect x="934.0" y="223.0" width="51.2" height="20" fill="white"/>
-<text x="938.0" y="236.2" font-size="12" fill="#4a5565">cached</text>
-<polyline points="315.0,284.5 350.0,284.5 350.0,387.5 805.0,387.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,387.5 795.0,392.5 795.0,382.5" fill="#3d4756"/>
-<rect x="317.0" y="260.5" width="40.4" height="20" fill="white"/>
-<text x="321.0" y="273.7" font-size="12" fill="#4a5565">busts</text>
-<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- A late ARG VERSION only busts the steps after it; an early one busts the whole build.</text>
+<rect x="40.0" y="105.0" width="300.0" height="382.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="52.0" y="131.9" font-size="16" font-weight="bold" fill="#5f6b7a">build context</text>
+<rect x="410.0" y="105.0" width="300.0" height="382.0" rx="16" fill="#fff7f7" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="422.0" y="131.9" font-size="16" font-weight="bold" fill="#c0392b">Dockerfile.slow</text>
+<rect x="780.0" y="105.0" width="300.0" height="382.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="792.0" y="131.9" font-size="16" font-weight="bold" fill="#2e8b57">Dockerfile.fast</text>
+<rect x="65.0" y="149.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">requirements.txt</text>
+<text x="83.0" y="203.1" font-size="13" fill="#4a5565">changes a few times a month</text>
+<rect x="65.0" y="252.0" width="250.0" height="77.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="280.9" font-size="16" font-weight="bold" fill="#1d2430">orders/*.py</text>
+<text x="83.0" y="306.1" font-size="13" fill="#4a5565">changes on every commit</text>
+<rect x="65.0" y="355.0" width="250.0" height="96.0" rx="12" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="83.0" y="383.9" font-size="16" font-weight="bold" fill="#1d2430">.dockerignore</text>
+<text x="83.0" y="409.1" font-size="13" fill="#4a5565">tests, caches, README</text>
+<text x="83.0" y="428.1" font-size="13" fill="#4a5565">never reach the daemon</text>
+<rect x="435.0" y="149.0" width="250.0" height="77.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="453.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">COPY . .</text>
+<text x="453.0" y="203.1" font-size="13" fill="#4a5565">checksum of every file</text>
+<rect x="435.0" y="252.0" width="250.0" height="96.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="453.0" y="280.9" font-size="16" font-weight="bold" fill="#1d2430">RUN pip install</text>
+<text x="453.0" y="306.1" font-size="13" fill="#4a5565">re-runs on any change</text>
+<text x="453.0" y="325.1" font-size="13" fill="#4a5565">about 7 s each time</text>
+<rect x="805.0" y="149.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="177.9" font-size="16" font-weight="bold" fill="#1d2430">COPY requirements.txt</text>
+<text x="823.0" y="203.1" font-size="13" fill="#4a5565">only this file's checksum</text>
+<rect x="805.0" y="252.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="280.9" font-size="16" font-weight="bold" fill="#1d2430">RUN pip install</text>
+<text x="823.0" y="306.1" font-size="13" fill="#4a5565">CACHED after a code change</text>
+<rect x="805.0" y="355.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="383.9" font-size="16" font-weight="bold" fill="#1d2430">COPY orders/</text>
+<text x="823.0" y="409.1" font-size="13" fill="#4a5565">the only step that re-runs</text>
+<polyline points="315.0,274.5 375.0,274.5 375.0,203.5 435.0,203.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,203.5 425.0,208.5 425.0,198.5" fill="#3d4756"/>
+<polyline points="560.0,226.0 560.0,252.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,252.0 555.0,242.0 565.0,242.0" fill="#3d4756"/>
+<polyline points="290.0,149.0 290.0,91.0 745.0,91.0 745.0,171.5 805.0,171.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,171.5 795.0,176.5 795.0,166.5" fill="#3d4756"/>
+<polyline points="930.0,226.0 930.0,252.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,252.0 925.0,242.0 935.0,242.0" fill="#3d4756"/>
+<polyline points="315.0,290.5 350.0,290.5 350.0,393.5 805.0,393.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,393.5 795.0,398.5 795.0,388.5" fill="#3d4756"/>
+<polyline points="315.0,403.0 375.0,403.0 375.0,187.5 435.0,187.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,187.5 425.0,192.5 425.0,182.5" fill="#3d4756"/>
+<polyline points="930.0,329.0 930.0,355.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="930.0,355.0 925.0,345.0 935.0,345.0" fill="#3d4756"/>
+<rect x="317.0" y="250.5" width="40.4" height="20" fill="white"/>
+<text x="321.0" y="263.7" font-size="12" fill="#4a5565">busts</text>
+<rect x="567.0" y="229.0" width="40.4" height="20" fill="white"/>
+<text x="571.0" y="242.2" font-size="12" fill="#4a5565">busts</text>
+<rect x="297.0" y="110.0" width="29.0" height="20" fill="white"/>
+<text x="301.0" y="123.2" font-size="12" fill="#4a5565">key</text>
+<rect x="937.0" y="229.0" width="51.2" height="20" fill="white"/>
+<text x="941.0" y="242.2" font-size="12" fill="#4a5565">cached</text>
+<rect x="302.6" y="332.0" width="40.4" height="20" fill="white"/>
+<text x="306.6" y="345.2" font-size="12" fill="#4a5565">busts</text>
+<rect x="317.0" y="406.0" width="42.2" height="20" fill="white"/>
+<text x="321.0" y="419.2" font-size="12" fill="#4a5565">filters</text>
+<rect x="937.0" y="332.0" width="68.5" height="20" fill="white"/>
+<text x="941.0" y="345.2" font-size="12" fill="#4a5565">next layer</text>
+<text x="40.0" y="525.0" font-size="15" fill="#4a5565">- A late ARG VERSION only busts the steps after it; an early one busts the whole build.</text>
+<text x="40.0" y="560.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="548.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="560.1" font-size="13" fill="#1d2430">build context</text>
+<rect x="295.0" y="548.0" width="26.0" height="16.0" rx="4" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="329.0" y="560.1" font-size="13" fill="#1d2430">Dockerfile.slow</text>
+<rect x="453.4" y="548.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="487.4" y="560.1" font-size="13" fill="#1d2430">Dockerfile.fast</text>
+<polyline points="150.0,580.0 190.0,580.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,580.0 180.0,585.0 180.0,575.0" fill="#3d4756"/>
+<text x="200.0" y="584.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="572.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="584.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

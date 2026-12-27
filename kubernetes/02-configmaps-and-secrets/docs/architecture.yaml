@@ -32,6 +32,9 @@ arrows:
   - {from: cm1, to: app, label: envFrom}
   - {from: cm2, to: side, label: files}
   - {from: app, to: roll, label: new hash}
+  - {from: sec, to: side, label: token file}
+  - {from: side, to: roll, label: new hash}
+  - {from: plain, to: app, label: read at start}
 notes:
   - The integration test changes GREETING to hola and checks that every pod is replaced and /version says hola.
   - The broken variant edits a plain ConfigMap; 20 seconds later the pods are unchanged and still say hello.

@@ -22,5 +22,6 @@ arrows:
   - {from: shard, to: imp, label: 4 to import}
   - {from: vols, to: gen}
   - {from: v1, to: v2, label: 4 moved + 1 forget}
+  - {from: gen, to: imp, label: "tidy, then merge"}
 notes:
   - "Both plans have 0 to add and 0 to destroy; the integration test also checks that volume data and file timestamps are unchanged."

@@ -27,5 +27,8 @@ arrows:
   - {from: docs, to: r2}
   - {from: wiki, to: r3}
   - {from: name, to: blog, label: name output}
+  - {from: up, to: wiki, label: "source -> v2"}
+  - {from: name, to: docs}
+  - {from: name, to: wiki}
 notes:
   - "Modules declare provider floors (>= 2.5, < 3.0) and no provider blocks; the root pins the exact version for every module."

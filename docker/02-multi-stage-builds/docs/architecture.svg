@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="643" viewBox="0 0 1120 643" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="643" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="685" viewBox="0 0 1120 685" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="685" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Build with the toolchain, ship without it</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">one orders service, three languages; only the runtime stage becomes the image</text>
 <rect x="40.0" y="99.0" width="300.0" height="461.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -41,19 +41,31 @@
 <text x="823.0" y="235.1" font-size="13" fill="#4a5565">single-stage Go: 1210 MB</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,192.5 435.0,192.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,192.5 425.0,197.5 425.0,187.5" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="80.5" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">COPY --from</text>
 <polyline points="315.0,333.5 375.0,333.5 375.0,327.0 435.0,327.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,327.0 425.0,332.0 425.0,322.0" fill="#3d4756"/>
-<rect x="317.0" y="309.5" width="91.8" height="20" fill="white"/>
-<text x="321.0" y="322.7" font-size="12" fill="#4a5565">4 layer COPYs</text>
 <polyline points="315.0,476.0 375.0,476.0 375.0,450.5 435.0,450.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,450.5 425.0,455.5 425.0,445.5" fill="#3d4756"/>
-<rect x="317.0" y="452.0" width="73.2" height="20" fill="white"/>
-<text x="321.0" y="465.2" font-size="12" fill="#4a5565">COPY venv</text>
-<polyline points="315.0,191.0 350.0,191.0 350.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="57.9" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">dropped</text>
+<polyline points="315.0,223.0 375.0,223.0 375.0,255.0 745.0,255.0 745.0,232.5 805.0,232.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,232.5 795.0,237.5 795.0,227.5" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="80.5" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">COPY --from</text>
+<rect x="317.0" y="336.5" width="91.8" height="20" fill="white"/>
+<text x="321.0" y="349.7" font-size="12" fill="#4a5565">4 layer COPYs</text>
+<rect x="317.0" y="479.0" width="73.2" height="20" fill="white"/>
+<text x="321.0" y="492.2" font-size="12" fill="#4a5565">COPY venv</text>
+<rect x="317.0" y="199.0" width="57.9" height="20" fill="white"/>
+<text x="321.0" y="212.2" font-size="12" fill="#4a5565">dropped</text>
 <text x="40.0" y="598.0" font-size="15" fill="#4a5565">- Sizes are the sum of docker history layers, measured by the integration tests.</text>
+<text x="40.0" y="633.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="621.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="633.1" font-size="13" fill="#1d2430">build stages</text>
+<rect x="288.9" y="621.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="322.9" y="633.1" font-size="13" fill="#1d2430">runtime images</text>
+<rect x="451.5" y="621.0" width="26.0" height="16.0" rx="4" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
+<text x="485.5" y="633.1" font-size="13" fill="#1d2430">what is left behind</text>
+<polyline points="150.0,653.0 190.0,653.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,653.0 180.0,658.0 180.0,648.0" fill="#3d4756"/>
+<text x="200.0" y="657.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="645.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="657.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

@@ -25,7 +25,7 @@ sequenceDiagram
   H-->>C: 202 {"id"}, Location /api/orders/{id}
   Q->>S: message (base64), dequeueCount 1
   S->>B: doc.set(...)  [blob output, {id} from the message]
-  Note over Q,S: an exception: message visible again after 10 s; after 5 dequeues to order-events-poison
+  Note over Q,S: an exception: message visible again after 10 s, after 5 dequeues to order-events-poison
   C->>G: GET /api/orders/{id}
   G->>B: [blob input binding]
   G-->>C: 200 document, or 404 when the binding gives None

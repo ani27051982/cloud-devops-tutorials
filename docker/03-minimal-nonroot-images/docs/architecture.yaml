@@ -24,5 +24,7 @@ arrows:
   - {from: ro, to: proc, label: confines}
   - {from: caps, to: proc, label: confines}
   - {from: nnp, to: proc, label: confines}
+  - {from: suid, to: proc, label: confines}
+  - {from: shell, to: proc, label: confines}
 notes:
   - "Java needs a writable /tmp (Tomcat work dir); without the tmpfs it exits 1."

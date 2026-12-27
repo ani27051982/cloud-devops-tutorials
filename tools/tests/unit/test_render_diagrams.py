@@ -44,6 +44,7 @@ def spec(**over) -> dict:
             {"from": "db", "to": "user", "label": "reply"},      # two columns left
         ],
         "notes": ["Every number is measured by a test.", "Drawn by tools/render_diagrams.py."],
+        "key": {"green": "the service under test"},          # svc has a color that no column has
     }
     base.update(over)
     return base
@@ -80,13 +81,13 @@ def test_layout_of_a_good_spec_has_no_errors_and_routes_every_arrow():
     assert errors == []
     assert c.w == 3 * rd.COL_W + 2 * rd.GAP_X + 80
     paths = [op.args["pts"] for op in c.ops if op.kind == "path"]
-    assert len(paths) == 5
-    down, up, right, far_right, far_left = paths
+    assert len(paths) == 6                                          # five arrows and the sample in the key
+    down, up, right, far_right, far_left, _ = paths
     assert len(down) == 2 and down[0][0] == down[1][0] and down[0][1] < down[1][1]
     assert len(up) == 2 and up[0][1] > up[1][1]
     assert len(right) == 4 and right[1][0] == right[2][0]           # right-angle bend between the columns
     assert far_right[1][0] == far_right[0][0] + rd.GAP_X / 2      # bends in the first gap
-    assert far_left[1][0] == far_left[0][0] - rd.GAP_X / 2
+    assert 0 < far_left[0][0] - far_left[1][0] < rd.GAP_X + 50      # also in the first gap, clear of the arrow before it
     texts = [op.args["s"] for op in c.ops if op.kind == "text"]
     assert texts[:2] == ["Orders <service> & friends", "how a request travels"]
     assert {"down", "restore", "GET", "reply"} <= set(texts)
@@ -104,9 +105,43 @@ def test_boxes_level_with_each_other_get_a_straight_arrow():
          "arrows": [{"from": "a", "to": "b"}]}
     c, errors = rd.layout(s, "flat.yaml")
     assert errors == []
-    (pts,) = [op.args["pts"] for op in c.ops if op.kind == "path"]
+    pts, _ = [op.args["pts"] for op in c.ops if op.kind == "path"]  # the arrow and the sample in the key
     assert len(pts) == 2 and pts[0][1] == pts[1][1]
     assert c.w == 900  # never narrower than 900
+
+
+def test_the_key_names_every_column_and_every_extra_color():
+    c, errors = rd.layout(spec(), "x.yaml")
+    texts = [op.args["s"] for op in c.ops if op.kind == "text"]
+    start = texts.index("Color key")
+    assert texts[start + 1:start + 5] == ["Client", "Cluster", "Data", "the service under test"]
+    _, errors = rd.layout(spec(key={}), "x.yaml")
+    assert errors == ["x.yaml: box 'svc' is green, which the key does not explain"]
+
+
+def test_a_long_key_wraps_to_the_next_row():
+    names = ["a rather long meaning number %d" % i for i in range(8)]
+    items = [("blue", n) for n in names]
+    c = rd.Canvas(900, 400)
+    assert rd.draw_key(c, 100, items, 900) == rd.draw_key(None, 100, items, 900)
+    ys = {op.args["y"] for op in c.ops if op.kind == "text" and op.args["s"] in names}
+    assert len(ys) > 1
+
+
+def _crosses_a_box(c, ignore=()):
+    boxes = [op.args for op in c.ops if op.kind == "rect" and not op.args["dash"] and op.args["x1"] - op.args["x0"] == rd.BOX_W]
+    paths = [op.args["pts"] for op in c.ops if op.kind == "path"]
+    return [s for pts in paths for s in rd._segments(pts) for b in boxes
+            if rd._hits(s, (b["x0"], b["y0"], b["x1"], b["y1"]), -1)]
+
+
+def test_arrows_go_around_the_boxes_between_their_ends():
+    row = [{"name": n, "boxes": [{"id": n + str(i), "title": n, "lines": ["one", "two"]} for i in range(3)]} for n in "abc"]
+    arrows = [{"from": "a0", "to": "c0", "label": "over"}, {"from": "c2", "to": "a2", "label": "under"},
+              {"from": "a1", "to": "c1"}, {"from": "b0", "to": "b2", "label": "beside"}, {"from": "a0", "to": "b1"}]
+    c, errors = rd.layout({"title": "t", "columns": row, "arrows": arrows}, "x.yaml")
+    assert errors == []
+    assert _crosses_a_box(c) == []
 
 
 def test_layout_reports_every_problem():
@@ -143,8 +178,8 @@ def test_svg_has_every_shape_escaped_text_and_dashed_zones(tmp_path):
     assert svg.startswith(f'<svg xmlns="http://www.w3.org/2000/svg" width="{c.w}" height="{c.h}"')
     assert svg.endswith("</svg>\n")
     assert "Orders &lt;service&gt; &amp; friends" in svg
-    assert svg.count('stroke-dasharray="6 5"') == 3
-    assert svg.count("<polyline") == 5 and svg.count("<polygon") == 5
+    assert svg.count('stroke-dasharray="6 5"') == 3 + 1  # the columns and the sample in the key
+    assert svg.count("<polyline") == 6 and svg.count("<polygon") == 6
     assert svg.count('font-weight="bold"') >= 4
     assert svg.count('fill="white"/>') == 1 + 4  # the page and one background per arrow label
 

@@ -27,6 +27,9 @@ arrows:
   - {from: app, to: lock, label: acquire}
   - {from: appb, to: lock, label: "412: held"}
   - {from: as, to: sg, label: describes}
+  - {from: boot, to: ns, label: creates bucket}
+  - {from: app, to: ns}
+  - {from: app, to: as}
 notes:
   - "app reads network's outputs with data.terraform_remote_state (read access to the whole network state object)."
   - "The lock is an S3 conditional write: a second PutObject with If-None-Match fails with 412 PreconditionFailed."

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="644" viewBox="0 0 1120 644" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="644" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="686" viewBox="0 0 1120 686" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="686" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Environments - a folder per environment or a workspace per environment</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">the same service module, dev with 1 replica and prod with 3, one state per environment either way</text>
 <rect x="40.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -47,4 +47,16 @@
 <polygon points="930.0,406.0 925.0,396.0 935.0,396.0" fill="#3d4756"/>
 <text x="40.0" y="576.0" font-size="15" fill="#4a5565">- Folders: values are code, every environment reviewed on its own; workspaces: one code path, values in tfvars.</text>
 <text x="40.0" y="599.0" font-size="15" fill="#4a5565">- Both produce the identical module plan for the same environment (regression test).</text>
+<text x="40.0" y="634.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="622.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="184.0" y="634.1" font-size="13" fill="#1d2430">Folder per environment</text>
+<rect x="362.8" y="622.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="396.8" y="634.1" font-size="13" fill="#1d2430">Shared module</text>
+<rect x="521.4" y="622.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="555.4" y="634.1" font-size="13" fill="#1d2430">Workspaces</text>
+<polyline points="150.0,654.0 190.0,654.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,654.0 180.0,659.0 180.0,649.0" fill="#3d4756"/>
+<text x="200.0" y="658.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="646.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="658.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

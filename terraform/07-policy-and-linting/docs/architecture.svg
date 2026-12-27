@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="518" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="560" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Policy and linting - three tools, three moments, one deliberately bad config</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">tflint reads HCL, Checkov reads HCL or plan JSON, conftest (OPA) reads plan JSON; bad/ fails 5 + 1, 7 and 7 rules</text>
 <rect x="40.0" y="99.0" width="300.0" height="336.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -39,9 +39,21 @@
 <polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
 <polyline points="685.0,313.0 745.0,313.0 745.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
-<rect x="687.0" y="289.0" width="80.8" height="20" fill="white"/>
-<text x="691.0" y="302.2" font-size="12" fill="#4a5565">also on plan</text>
 <polyline points="930.0,220.0 930.0,246.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="930.0,246.0 925.0,236.0 935.0,236.0" fill="#3d4756"/>
+<rect x="687.0" y="316.0" width="80.8" height="20" fill="white"/>
+<text x="691.0" y="329.2" font-size="12" fill="#4a5565">also on plan</text>
 <text x="40.0" y="472.9" font-size="15" fill="#4a5565">- The real bad plan produces exactly the 7 deny messages of the hand-written fixture policy/testdata/bad-plan.json.</text>
+<text x="40.0" y="508.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="496.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="184.0" y="508.1" font-size="13" fill="#1d2430">Source (*.tf)</text>
+<rect x="289.2" y="496.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="323.2" y="508.1" font-size="13" fill="#1d2430">Static (no init)</text>
+<rect x="441.5" y="496.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="475.5" y="508.1" font-size="13" fill="#1d2430">Plan (after init)</text>
+<polyline points="150.0,528.0 190.0,528.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,528.0 180.0,533.0 180.0,523.0" fill="#3d4756"/>
+<text x="200.0" y="532.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="520.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="532.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

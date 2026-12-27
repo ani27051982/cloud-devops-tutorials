@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="663" viewBox="0 0 1490 663" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="663" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="705" viewBox="0 0 1490 705" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="705" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">A Deployment, its ReplicaSets and a ClusterIP Service, joined only by labels</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">The Deployment owns one ReplicaSet per pod template; the Service sends traffic to every ready pod whose labels match its selector.</text>
 <rect x="40.0" y="99.0" width="300.0" height="458.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -46,22 +46,44 @@
 <text x="1193.0" y="498.1" font-size="13" fill="#4a5565">scaled to 0 on undo</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,210.0 435.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,210.0 425.0,215.0 425.0,205.0" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="84.0" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">GET /version</text>
 <polyline points="560.0,277.0 560.0,303.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="560.0,303.0 555.0,293.0 565.0,293.0" fill="#3d4756"/>
 <polyline points="1300.0,277.0 1300.0,303.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1300.0,303.0 1295.0,293.0 1305.0,293.0" fill="#3d4756"/>
-<rect x="1304.0" y="280.0" width="39.0" height="20" fill="white"/>
-<text x="1308.0" y="293.2" font-size="12" fill="#4a5565">owns</text>
 <polyline points="685.0,351.0 745.0,351.0 745.0,210.0 805.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,210.0 795.0,215.0 795.0,205.0" fill="#3d4756"/>
-<rect x="687.0" y="327.0" width="88.9" height="20" fill="white"/>
-<text x="691.0" y="340.2" font-size="12" fill="#4a5565">ready + label</text>
 <polyline points="1175.0,351.0 1115.0,351.0 1115.0,210.0 1055.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1055.0,210.0 1065.0,205.0 1065.0,215.0" fill="#3d4756"/>
+<polyline points="1425.0,242.0 1440.0,242.0 1440.0,441.0 1425.0,441.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1425.0,441.0 1435.0,436.0 1435.0,446.0" fill="#3d4756"/>
+<polyline points="1175.0,473.0 1115.0,473.0 1115.0,210.0 1055.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1055.0,210.0 1065.0,205.0 1065.0,215.0" fill="#3d4756"/>
+<rect x="317.0" y="167.0" width="84.0" height="20" fill="white"/>
+<text x="321.0" y="180.2" font-size="12" fill="#4a5565">GET /version</text>
+<rect x="1307.0" y="280.0" width="39.0" height="20" fill="white"/>
+<text x="1311.0" y="293.2" font-size="12" fill="#4a5565">owns</text>
+<rect x="687.0" y="354.0" width="88.9" height="20" fill="white"/>
+<text x="691.0" y="367.2" font-size="12" fill="#4a5565">ready + label</text>
 <rect x="1057.0" y="327.0" width="52.4" height="20" fill="white"/>
 <text x="1061.0" y="340.2" font-size="12" fill="#4a5565">creates</text>
+<rect x="1427.0" y="218.0" width="39.0" height="20" fill="white"/>
+<text x="1431.0" y="231.2" font-size="12" fill="#4a5565">owns</text>
+<rect x="1057.0" y="449.0" width="52.4" height="20" fill="white"/>
+<text x="1061.0" y="462.2" font-size="12" fill="#4a5565">creates</text>
 <text x="40.0" y="595.0" font-size="15" fill="#4a5565">- Labels in the selector never change; the version label is informational only.</text>
 <text x="40.0" y="618.0" font-size="15" fill="#4a5565">- kubectl apply resets replicas to the file's value; kubectl scale is not durable.</text>
+<text x="40.0" y="653.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="641.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="653.1" font-size="13" fill="#1d2430">Client</text>
+<rect x="247.6" y="641.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="281.6" y="653.1" font-size="13" fill="#1d2430">Service</text>
+<rect x="355.7" y="641.0" width="26.0" height="16.0" rx="4" fill="#e3f5f5" stroke="#127a7a" stroke-width="2.0"/>
+<text x="389.7" y="653.1" font-size="13" fill="#1d2430">Pods</text>
+<rect x="446.0" y="641.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="480.0" y="653.1" font-size="13" fill="#1d2430">Workload</text>
+<polyline points="150.0,673.0 190.0,673.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,673.0 180.0,678.0 180.0,668.0" fill="#3d4756"/>
+<text x="200.0" y="677.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="665.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="677.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

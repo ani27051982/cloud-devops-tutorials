@@ -27,5 +27,6 @@ arrows:
   - {from: job, to: done}
   - {from: job, to: deploy, label: then}
   - {from: deploy, to: pods}
+  - {from: deploy, to: old, label: rolling update}
 notes:
   - "The database is its own release: a pre-install hook runs before the release's own objects exist."

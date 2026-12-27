@@ -23,6 +23,8 @@ arrows:
   - {from: plan, to: apply}
   - {from: apply, to: state, label: serial + 1}
   - {from: state, to: file}
+  - {from: vars, to: plan, label: values}
+  - {from: state, to: plan, label: what exists}
 notes:
   - "Lose terraform.tfstate and the next plan wants to create all 3 resources again: the state is Terraform's only memory."
   - "Change environment and only local_file is replaced; the random values in state survive."

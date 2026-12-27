@@ -34,5 +34,6 @@ arrows:
   - {from: ia, to: gir, label: 90 d}
   - {from: std, to: ver}
   - {from: ver, to: nc}
+  - {from: pab, to: policy, label: no public policy}
 notes:
   - 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it (golden/monthly-bill.json).

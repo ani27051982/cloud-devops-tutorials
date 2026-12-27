@@ -26,5 +26,7 @@ arrows:
   - {from: req, to: f_req, label: key}
   - {from: f_req, to: f_pip, label: cached}
   - {from: code, to: f_code, label: busts}
+  - {from: ignored, to: s_copy, label: filters}
+  - {from: f_pip, to: f_code, label: next layer}
 notes:
   - "A late ARG VERSION only busts the steps after it; an early one busts the whole build."

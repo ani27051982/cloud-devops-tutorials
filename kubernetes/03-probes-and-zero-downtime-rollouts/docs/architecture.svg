@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="688" viewBox="0 0 1490 688" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="688" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="730" viewBox="0 0 1490 730" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="730" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Zero-downtime rollout - probes decide who gets traffic, the drain budget decides how a pod leaves</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">A load pod sends about 50 requests per second through the Service while all 3 pods are replaced; the test counts every status code.</text>
 <rect x="40.0" y="99.0" width="300.0" height="483.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -48,18 +48,38 @@
 <text x="1193.0" y="523.1" font-size="13" fill="#4a5565">exit 0 before 30 s</text>
 <polyline points="315.0,200.5 375.0,200.5 375.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
-<rect x="317.0" y="176.5" width="57.1" height="20" fill="white"/>
-<text x="321.0" y="189.7" font-size="12" fill="#4a5565">50 req/s</text>
 <polyline points="685.0,191.0 745.0,191.0 745.0,313.0 805.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
-<rect x="687.0" y="167.0" width="82.7" height="20" fill="white"/>
-<text x="691.0" y="180.2" font-size="12" fill="#4a5565">only if ready</text>
 <polyline points="930.0,239.0 930.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="930.0,265.0 925.0,255.0 935.0,255.0" fill="#3d4756"/>
 <polyline points="1300.0,239.0 1300.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1300.0,265.0 1295.0,255.0 1305.0,255.0" fill="#3d4756"/>
 <polyline points="1300.0,383.0 1300.0,409.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1300.0,409.0 1295.0,399.0 1305.0,399.0" fill="#3d4756"/>
+<polyline points="1055.0,223.0 1070.0,223.0 1070.0,403.0 1055.0,403.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1055.0,403.0 1065.0,398.0 1065.0,408.0" fill="#3d4756"/>
+<polyline points="1055.0,313.0 1115.0,313.0 1115.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
+<rect x="317.0" y="176.5" width="57.1" height="20" fill="white"/>
+<text x="321.0" y="189.7" font-size="12" fill="#4a5565">50 req/s</text>
+<rect x="687.0" y="167.0" width="82.7" height="20" fill="white"/>
+<text x="691.0" y="180.2" font-size="12" fill="#4a5565">only if ready</text>
+<rect x="1122.0" y="242.0" width="104.1" height="20" fill="white"/>
+<text x="1126.0" y="255.2" font-size="12" fill="#4a5565">then one leaves</text>
 <text x="40.0" y="620.0" font-size="15" fill="#4a5565">- With these settings the test asserts 0 failed requests out of more than 1,000.</text>
 <text x="40.0" y="643.0" font-size="15" fill="#4a5565">- The broken overlay removes the probes, the preStop and the drain delay; the same test then sees refused connections (000).</text>
+<text x="40.0" y="678.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="666.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="678.1" font-size="13" fill="#1d2430">Load</text>
+<rect x="241.2" y="666.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="275.2" y="678.1" font-size="13" fill="#1d2430">Service</text>
+<rect x="349.2" y="666.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="383.2" y="678.1" font-size="13" fill="#1d2430">New pod</text>
+<rect x="466.1" y="666.0" width="26.0" height="16.0" rx="4" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="500.1" y="678.1" font-size="13" fill="#1d2430">Old pod leaving</text>
+<polyline points="150.0,698.0 190.0,698.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,698.0 180.0,703.0 180.0,693.0" fill="#3d4756"/>
+<text x="200.0" y="702.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="690.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="702.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

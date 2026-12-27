@@ -23,5 +23,6 @@ arrows:
   - {from: lb, to: http}
   - {from: http, to: topic}
   - {from: trig, to: ev}
+  - {from: topic, to: trig, label: delivers}
 notes:
   - "Malformed events are acknowledged and logged as rejected; only a transient failure returns an error, so retries are spent only where they can succeed."

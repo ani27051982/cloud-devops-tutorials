@@ -29,8 +29,11 @@ arrows:
   - {from: task, to: sts, label: assume}
   - {from: ci, to: sts, label: web identity}
   - {from: sts, to: deny, label: signed request}
-  - {from: ident, to: ddb, label: allow}
-  - {from: ident, to: s3, label: allow}
-  - {from: ident, to: sns, label: allow}
+  - {from: bound, to: ddb, label: allow}
+  - {from: bound, to: s3}
+  - {from: bound, to: sns}
+  - {from: deny, to: scp, label: no deny}
+  - {from: scp, to: ident, label: "yes"}
+  - {from: ident, to: bound, label: "yes"}
 notes:
   - 19 scenarios in iam_policy/scenarios.py; 7 allowed, 12 denied (tests/regression/golden/decisions.json).

@@ -30,6 +30,8 @@ arrows:
   - {from: queue, to: store, label: trigger}
   - {from: reader, to: get, label: GET}
   - {from: get, to: blob, label: blob input}
+  - {from: queue, to: poison, label: after 5 dequeues}
+  - {from: store, to: blob, label: writes}
 notes:
   - store_order writes orders/{id}.json with its blob output binding; the id comes from the queue message.
   - Unit tests call each function with stand-in bindings; the integration test runs the same app in the Functions host image.

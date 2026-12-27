@@ -26,5 +26,9 @@ arrows:
   - {from: fixer, to: gens}
   - {from: partner, to: sign}
   - {from: access, to: std}
+  - {from: std, to: cold}
+  - {from: cold, to: del}
+  - {from: worker, to: gens}
+  - {from: sign, to: gens, label: then GET}
 notes:
   - "Without a lifecycle a year of exports costs $365.00 a month; with it $115.18 (illustrative prices, 50 GB a day)."

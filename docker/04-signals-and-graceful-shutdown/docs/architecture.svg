@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="567" viewBox="0 0 1120 567" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="567" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="609" viewBox="0 0 1120 609" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="609" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Who is PID 1 decides whether docker stop is graceful</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">SIGTERM goes to PID 1 only; after the grace period Docker sends SIGKILL (exit 137)</text>
 <rect x="40.0" y="99.0" width="300.0" height="385.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -31,27 +31,39 @@
 <text x="823.0" y="319.1" font-size="13" fill="#4a5565">in-flight requests</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,181.5 435.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,181.5 425.0,186.5 425.0,176.5" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="61.7" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">SIGTERM</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,295.5 435.0,295.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,295.5 425.0,300.5 425.0,290.5" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="61.7" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">SIGTERM</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,409.5 435.0,409.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,409.5 425.0,414.5 425.0,404.5" fill="#3d4756"/>
-<rect x="317.0" y="167.0" width="61.7" height="20" fill="white"/>
-<text x="321.0" y="180.2" font-size="12" fill="#4a5565">SIGTERM</text>
 <polyline points="685.0,181.5 805.0,181.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,181.5 795.0,186.5 795.0,176.5" fill="#3d4756"/>
-<rect x="687.0" y="157.5" width="107.3" height="20" fill="white"/>
-<text x="691.0" y="170.7" font-size="12" fill="#4a5565">never forwarded</text>
 <polyline points="685.0,295.5 745.0,295.5 745.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
-<rect x="687.0" y="271.5" width="56.5" height="20" fill="white"/>
-<text x="691.0" y="284.7" font-size="12" fill="#4a5565">handled</text>
 <polyline points="685.0,409.5 745.0,409.5 745.0,294.0 805.0,294.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,294.0 795.0,299.0 795.0,289.0" fill="#3d4756"/>
-<rect x="687.0" y="385.5" width="69.0" height="20" fill="white"/>
-<text x="691.0" y="398.7" font-size="12" fill="#4a5565">forwarded</text>
+<rect x="374.2" y="157.5" width="61.7" height="20" fill="white"/>
+<text x="378.2" y="170.7" font-size="12" fill="#4a5565">SIGTERM</text>
+<rect x="306.3" y="254.1" width="61.7" height="20" fill="white"/>
+<text x="310.3" y="267.3" font-size="12" fill="#4a5565">SIGTERM</text>
+<rect x="306.3" y="290.2" width="61.7" height="20" fill="white"/>
+<text x="310.3" y="303.4" font-size="12" fill="#4a5565">SIGTERM</text>
+<rect x="687.0" y="157.5" width="107.3" height="20" fill="white"/>
+<text x="691.0" y="170.7" font-size="12" fill="#4a5565">never forwarded</text>
+<rect x="687.0" y="271.5" width="56.5" height="20" fill="white"/>
+<text x="691.0" y="284.7" font-size="12" fill="#4a5565">handled</text>
+<rect x="687.0" y="412.5" width="69.0" height="20" fill="white"/>
+<text x="691.0" y="425.7" font-size="12" fill="#4a5565">forwarded</text>
 <text x="40.0" y="522.0" font-size="15" fill="#4a5565">- Measured: Go 0.13 s, Java 0.20 s, Python 0.34 s from docker stop to exit 0 (default 0 s drain delay).</text>
+<text x="40.0" y="557.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="545.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="557.1" font-size="13" fill="#1d2430">docker stop</text>
+<rect x="285.9" y="545.0" width="26.0" height="16.0" rx="4" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
+<text x="319.9" y="557.1" font-size="13" fill="#1d2430">PID 1</text>
+<rect x="380.0" y="545.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="414.0" y="557.1" font-size="13" fill="#1d2430">outcome</text>
+<polyline points="150.0,577.0 190.0,577.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,577.0 180.0,582.0 180.0,572.0" fill="#3d4756"/>
+<text x="200.0" y="581.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="569.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="581.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

@@ -23,5 +23,6 @@ arrows:
   - {from: probe, to: app, label: HTTP}
   - {from: app, to: status, label: exit code}
   - {from: status, to: compose, label: gates start}
+  - {from: k8s, to: app, label: own probes}
 notes:
   - "kubernetes-probes.yaml expresses the same timings as startup, readiness and liveness probes."

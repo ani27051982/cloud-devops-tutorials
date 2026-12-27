@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="621" viewBox="0 0 1120 621" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="621" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="663" viewBox="0 0 1120 663" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="663" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Orders in Firestore (native mode)</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">transactions for invariants, batches for bulk changes, composite indexes for every query shape</text>
 <rect x="40.0" y="99.0" width="300.0" height="439.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -47,11 +47,31 @@
 <text x="823.0" y="441.1" font-size="13" fill="#4a5565">published + createdAt</text>
 <polyline points="315.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
-<polyline points="315.0,332.0 375.0,332.0 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="315.0,300.0 359.0,300.0 359.0,232.5 435.0,232.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,232.5 425.0,237.5 425.0,227.5" fill="#3d4756"/>
 <polyline points="685.0,200.5 745.0,200.5 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
 <polyline points="685.0,341.5 745.0,341.5 745.0,416.0 805.0,416.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,416.0 795.0,421.0 795.0,411.0" fill="#3d4756"/>
+<polyline points="315.0,232.5 343.0,232.5 343.0,309.5 435.0,309.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,309.5 425.0,314.5 425.0,304.5" fill="#3d4756"/>
+<polyline points="315.0,216.5 391.0,216.5 391.0,447.5 435.0,447.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,447.5 425.0,452.5 425.0,442.5" fill="#3d4756"/>
+<polyline points="315.0,454.0 375.0,454.0 375.0,200.5 435.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,200.5 425.0,205.5 425.0,195.5" fill="#3d4756"/>
+<polyline points="685.0,200.5 745.0,200.5 745.0,303.5 805.0,303.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,303.5 795.0,308.5 795.0,298.5" fill="#3d4756"/>
 <text x="40.0" y="576.0" font-size="15" fill="#4a5565">- The emulator runs any query without indexes; the checker compares every query in queries.yaml with firestore.indexes.json.</text>
+<text x="40.0" y="611.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="599.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="611.1" font-size="13" fill="#1d2430">Writes</text>
+<rect x="251.1" y="599.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="285.1" y="611.1" font-size="13" fill="#1d2430">Documents</text>
+<rect x="385.2" y="599.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="419.2" y="611.1" font-size="13" fill="#1d2430">Reads</text>
+<polyline points="150.0,631.0 190.0,631.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,631.0 180.0,636.0 180.0,626.0" fill="#3d4756"/>
+<text x="200.0" y="635.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="623.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="635.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>
