@@ -49,7 +49,7 @@ Use OIDC for every deploy or cloud call from GitHub Actions to AWS, Azure or GCP
 
 - Workflow permissions default to `contents: read`; only the `deploy` job has `id-token: write`.
 - No `secrets.*` in any workflow and no long-lived key inputs on the login actions.
-- One deploy per cloud at a time (`concurrency` without cancelling a running deploy).
+- One deploy per cloud at a time (`concurrency` without cancelling a running deploy). While one runs, only the newest waiting deploy is kept, so a commit in between may never be deployed on its own ([01-actions-anatomy](../01-actions-anatomy/) explains the rule).
 - The checker refuses (raises) on any operator, key or expression it does not model, instead of guessing.
 
 ## How it works

@@ -16,6 +16,9 @@ lesson uses, with GitHub's rules:
   endsWith() format() toJSON() fromJSON();
 * a job `if:` without a status function means `success() && (<if>)`.
 
+``admit`` models the workflow-level ``concurrency`` rule: which of several runs that arrive
+while the first is still running finish, and which GitHub cancels.
+
 Usage: python3 plan.py <workflow.yml> <context.json>   (prints the plan as JSON)
 """
 
@@ -258,6 +261,54 @@ def plan(workflow: dict, context: dict, results: dict | None = None) -> dict:
                          "result": given.get("result", "success") if runs else "skipped",
                          "outputs": given.get("outputs", {}) if runs else {}}
     return done
+
+
+def interpolate(text: Any, context: dict) -> str:
+    """Replace every ${{ expression }} in ``text`` with its value as a string."""
+    return re.sub(r"\$\{\{(.*?)\}\}", lambda m: as_string(Evaluator(context).evaluate(m.group(1))), as_string(text))
+
+
+def concurrency(workflow: dict, context: dict) -> dict | None:
+    """The run's concurrency group (names ignore case), cancel-in-progress and queue; None without a group."""
+    conf = workflow.get("concurrency")
+    if conf is None:
+        return None
+    conf = conf if isinstance(conf, dict) else {"group": conf}
+    return {"group": interpolate(conf["group"], context).casefold(),
+            "cancel": interpolate(conf.get("cancel-in-progress", False), context) == "true",
+            "queue": conf.get("queue", "single")}
+
+
+MAX_PENDING = {"single": 1, "max": 100}
+
+
+def admit(workflow: dict, contexts: list[dict]) -> list[str]:
+    """"finishes" or "cancelled" for each run, when all of them arrive while the first is still running.
+
+    A group has one running run. By default (queue: single) it has at most one pending run, and a newer
+    run cancels the pending one, also with cancel-in-progress: false. queue: max keeps up to 100 pending
+    and cancels what arrives after that. cancel-in-progress: true cancels the running run as well.
+    """
+    outcome = ["finishes"] * len(contexts)
+    active: dict[str, list[int]] = {}          # group -> [running, pending, pending, ...]
+    for i, context in enumerate(contexts):
+        conf = concurrency(workflow, context)
+        if conf is None:
+            continue
+        group = active.setdefault(conf["group"], [])
+        if conf["cancel"]:
+            dropped, group[:] = group[:], []
+        elif len(group) - 1 < MAX_PENDING[conf["queue"]]:
+            dropped = []                       # it runs, or it takes a free pending place
+        elif conf["queue"] == "single":
+            dropped = [group.pop()]            # the newer run takes the pending place
+        else:
+            outcome[i] = "cancelled"           # the queue is full
+            continue
+        group.append(i)
+        for j in dropped:
+            outcome[j] = "cancelled"
+    return outcome
 
 
 def main() -> int:

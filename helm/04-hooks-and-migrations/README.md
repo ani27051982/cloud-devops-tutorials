@@ -112,7 +112,7 @@ psql -v ON_ERROR_STOP=1 -q --single-transaction -f "$file" \
 | Job deadline longer than Helm's `--timeout` | Helm gives up while the Job keeps running; the next upgrade may run two migrations at once | `activeDeadlineSeconds` below `--timeout` |
 | `hook-succeeded` delete policy | no logs after a confusing success | `before-hook-creation` (this lesson) |
 | Non-transactional statements (`CREATE INDEX CONCURRENTLY`) | `cannot run inside a transaction block` | give such files their own non-transactional path, or plain `CREATE INDEX` for small tables |
-| Two pipelines upgrading at once | Helm refuses the second (`another operation is in progress`) | serialise deploys (CI concurrency groups, [cicd/01](../../cicd/01-actions-anatomy/)) |
+| Two pipelines upgrading at once | Helm refuses the second (`another operation is in progress`) | serialise deploys (one fixed CI concurrency group, [cicd/08](../../cicd/08-oidc-to-cloud/)) |
 
 ## Real-world notes
 

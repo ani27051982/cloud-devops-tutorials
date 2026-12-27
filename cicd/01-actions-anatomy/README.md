@@ -53,7 +53,7 @@ Use one workflow per deliverable (here: the orders service) with small jobs that
 
 - Top-level `permissions: contents: read`; only `build` adds `packages: write`.
 - Every job has `timeout-minutes`; actions are pinned by major version.
-- `concurrency` keeps one run per ref and cancels older runs only for pull requests.
+- `concurrency` keeps one run per pull request and cancels its older runs; every push to `main`, every tag and every manual run finishes.
 - No `${{ }}` with user-controlled text (`github.head_ref`, titles, bodies) inside `run:`; values reach scripts through `env:`.
 - actionlint (with shellcheck) reports nothing.
 
@@ -84,9 +84,21 @@ Outputs are always strings, which is why the comparison is with `'true'`, not `t
 
 **Status functions.** An `if:` without a status function gets an implicit `success() &&` in front: `build` is skipped when `test` fails. `summary` uses `always()` so it runs anyway, and reads `toJSON(needs)` to see each result.
 
-**Concurrency.** `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`: a second push to a pull request cancels the first run; two pushes to `main` both finish, so no published version is lost.
+**Concurrency.** The group decides which runs know about each other:
 
-**The planner.** `scripts/plan.py` is a small model of how GitHub decides which jobs run: it parses `if:` expressions with GitHub's rules (case-insensitive string comparison, numeric coercion of mixed types, `&&`/`||` returning operands, `contains`, `startsWith`, `format`, `toJSON`) and walks the `needs` graph. The tests use it to state, for each event, which jobs run.
+```yaml
+concurrency:
+  group: orders-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+A pull request has one group, so a second push cancels the first run. Every other run is alone in its group (`run_id` is unique), so each push to `main` is built and publishes its own `main-<sha>` image.
+
+The shorter `group: orders-ci-${{ github.ref }}` with `cancel-in-progress: false` looks as if it does the same, and does not. By default a group has at most one running and one pending run, and a newer run cancels the pending one ([GitHub's documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)). `cancel-in-progress: false` protects only the run that has started: with three pushes to `main` during one build, the second is cancelled and its image is never published.
+
+Runs with their own group overlap and can finish in any order. That is safe here because every image tag is unique to its commit. It is not safe for a deploy, or for a moving tag such as `latest`, where an older run could finish last and win. Give a deploy one fixed group without `cancel-in-progress`, as [08-oidc-to-cloud](../08-oidc-to-cloud/) does: one deploy runs at a time and a waiting one is replaced by the newest, which is what you want when only the latest state matters. When every deploy must run, in order, `queue: max` keeps up to 100 runs waiting; GitHub added it in [May 2026](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues), it cannot be combined with `cancel-in-progress: true`, and the actionlint v1.7.10 this lesson uses still reports it as an unknown key.
+
+**The planner.** `scripts/plan.py` is a small model of how GitHub decides which jobs run: it parses `if:` expressions with GitHub's rules (case-insensitive string comparison, numeric coercion of mixed types, `&&`/`||` returning operands, `contains`, `startsWith`, `format`, `toJSON`) and walks the `needs` graph. The tests use it to state, for each event, which jobs run. Its `admit()` applies the concurrency rule above to runs that arrive while an earlier one is running, and says which finish and which are cancelled; it is a model of the documented rule, not a run on GitHub.
 
 ## Run it
 
@@ -100,8 +112,8 @@ Outputs are always strings, which is why the comparison is with `'true'`, not `t
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_c01_anatomy.py` | actionlint is clean; least-privilege permissions, pinned actions, timeouts, concurrency; the rule checker catches a missing `permissions:` and concurrency, an unneeded `contents: write`, a missing timeout, `ubuntu-latest`, `actions/checkout@main` and a pull request title in `run:`; every `needs.X.outputs.Y` exists and the script writes it; `compute-version.sh` for six events and two bad tags; the summary table and exit code; ten expression rules; a failed `test` skips `build` but not `summary` |
-| regression | `tests/regression/test_c01_graph.py` | the needs graph, waves, `if:` conditions, outputs and timeouts equal `golden/needs-graph.json`; the plan for a tag, `main`, a pull request and a manual run equals `golden/plans.json` |
+| unit | `tests/unit/test_c01_anatomy.py` | actionlint is clean; least-privilege permissions, pinned actions, timeouts, concurrency; the rule checker catches a missing `permissions:` and concurrency, an unneeded `contents: write`, a missing timeout, `ubuntu-latest`, `actions/checkout@main` and a pull request title in `run:`; every `needs.X.outputs.Y` exists and the script writes it; `compute-version.sh` for six events and two bad tags; the summary table and exit code; ten expression rules; a failed `test` skips `build` but not `summary`; four pushes to `main` during one run all finish, a newer push cancels only its own pull request's run, and the model gives GitHub's documented result for a shared group, `cancel-in-progress: true` and `queue: max` |
+| regression | `tests/regression/test_c01_graph.py` | the needs graph, waves, `if:` conditions, outputs and timeouts equal `golden/needs-graph.json`; the plan for a tag, `main`, a pull request and a manual run equals `golden/plans.json`; the concurrency group and the fate of three overlapping runs per event equal `golden/concurrency.json` |
 | integration | `tests/integration/test_c01_meta_job.py` | the `meta` step's real `run:` line with the env the workflow would give it writes `$GITHUB_OUTPUT`, the job maps it, and the planner runs or skips `build` for four events |
 
 ## Failure modes
@@ -115,6 +127,7 @@ Outputs are always strings, which is why the comparison is with `'true'`, not `t
 | No `timeout-minutes` | a hung test holds a runner for 6 hours, the default | a timeout on every job |
 | Summary job with `if: success()` | failures go unreported in the summary | `if: always()` and an exit code from the table |
 | `cancel-in-progress: true` on `main` | a later push cancels the publish of an earlier one | cancel only for pull requests |
+| One group per ref on `main`, `cancel-in-progress: false` | three quick pushes: the middle run is cancelled while pending, its version is missing from the registry | a group per run (`run_id`), or `queue: max` when runs must not overlap (unit test on four pushes) |
 
 ## Real-world notes
 

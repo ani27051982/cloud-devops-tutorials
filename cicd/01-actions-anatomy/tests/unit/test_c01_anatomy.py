@@ -131,6 +131,41 @@ def test_a_failed_test_skips_build_but_not_summary():
         "meta": "success", "lint": "success", "test": "failure", "build": "skipped", "summary": "success"}
 
 
+def runs(event: str, *refs: str) -> list[dict]:
+    """The github context of one run per ref, in the order they arrive."""
+    return [{"github": {"event_name": event, "ref": ref, "run_id": 9000 + i}, "inputs": {}} for i, ref in enumerate(refs)]
+
+
+def test_every_push_to_main_finishes_even_when_three_arrive_during_one_run():
+    main = "refs/heads/main"
+    assert plan.admit(WF, runs("push", main, main, main, main)) == ["finishes"] * 4
+    assert plan.admit(WF, runs("workflow_dispatch", main, main, main)) == ["finishes"] * 3
+
+
+def test_a_newer_push_to_a_pull_request_cancels_only_that_pull_requests_run():
+    refs = ["refs/pull/42/merge", "refs/pull/43/merge", "refs/pull/42/merge"]
+    assert plan.admit(WF, runs("pull_request", *refs)) == ["cancelled", "finishes", "finishes"]
+
+
+@pytest.mark.parametrize("conf,expected", [
+    # GitHub's default: one running, one pending; the third push cancels the second although cancel-in-progress is false.
+    ({"group": "ci-${{ github.ref }}", "cancel-in-progress": False}, ["finishes", "cancelled", "cancelled", "finishes"]),
+    ("ci-${{ github.ref }}", ["finishes", "cancelled", "cancelled", "finishes"]),
+    ({"group": "ci-${{ github.ref }}", "cancel-in-progress": True}, ["cancelled", "cancelled", "cancelled", "finishes"]),
+    ({"group": "ci-${{ github.ref }}", "queue": "max"}, ["finishes"] * 4),
+    (None, ["finishes"] * 4),
+], ids=["not-cancelling", "plain-string", "cancelling", "queue-max", "no-group"])
+def test_what_github_does_with_four_pushes_to_one_ref(conf, expected):
+    wf = {"concurrency": conf} if conf else {}
+    assert plan.admit(wf, runs("push", *["refs/heads/main"] * 4)) == expected
+
+
+def test_queue_max_holds_one_hundred_pending_runs_and_group_names_ignore_case():
+    wf = {"concurrency": {"group": "Deploy-${{ github.ref }}", "queue": "max"}}
+    refs = ["refs/heads/main", "refs/heads/MAIN"] * 51
+    assert plan.admit(wf, runs("push", *refs)) == ["finishes"] * 101 + ["cancelled"]
+
+
 def test_version_script_passes_shellcheck():
     out = cicdkit.shellcheck(VERSION_SH)
     assert out.returncode == 0, out.stdout

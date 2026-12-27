@@ -1,0 +1,50 @@
+{
+  "pull_request refs/pull/42/merge": {
+    "groups": [
+      "orders-ci-refs/pull/42/merge",
+      "orders-ci-refs/pull/42/merge",
+      "orders-ci-refs/pull/42/merge"
+    ],
+    "three runs at once": [
+      "cancelled",
+      "cancelled",
+      "finishes"
+    ]
+  },
+  "push refs/heads/main": {
+    "groups": [
+      "orders-ci-101",
+      "orders-ci-102",
+      "orders-ci-103"
+    ],
+    "three runs at once": [
+      "finishes",
+      "finishes",
+      "finishes"
+    ]
+  },
+  "push refs/tags/v1.4.2": {
+    "groups": [
+      "orders-ci-101",
+      "orders-ci-102",
+      "orders-ci-103"
+    ],
+    "three runs at once": [
+      "finishes",
+      "finishes",
+      "finishes"
+    ]
+  },
+  "workflow_dispatch refs/heads/x": {
+    "groups": [
+      "orders-ci-101",
+      "orders-ci-102",
+      "orders-ci-103"
+    ],
+    "three runs at once": [
+      "finishes",
+      "finishes",
+      "finishes"
+    ]
+  }
+}

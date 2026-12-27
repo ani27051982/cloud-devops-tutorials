@@ -29,9 +29,11 @@ on:
 permissions:
   contents: read
 
-# One run per ref; a new push to a pull request cancels the older run, a push to main never does.
+# A pull request has one group: a new push cancels its older run. Every other run gets a group of its own
+# (run_id), because a shared group keeps only one run waiting: a third push to main would cancel the second,
+# also with cancel-in-progress: false.
 concurrency:
-  group: orders-ci-${{ github.ref }}
+  group: orders-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
