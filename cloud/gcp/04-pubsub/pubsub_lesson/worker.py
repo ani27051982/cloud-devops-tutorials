@@ -27,7 +27,7 @@ class Worker:
     def __init__(self, subscriber, subscription: str, handle: Callable[[dict], None], *, seen: set[str] | None = None,
                  ack_deadline: int = 30):
         self.sub, self.path, self.handle = subscriber, subscription, handle
-        self.seen = seen if seen is not None else set()  # production: a create-only write per order id
+        self.seen = seen if seen is not None else set()  # this worker's memory only; the README has the shared form
         self.ack_deadline = ack_deadline
         self.stats = Stats()
 
@@ -59,13 +59,17 @@ class Worker:
             self.sub.modify_ack_deadline(subscription=self.path, ack_ids=[received.ack_id], ack_deadline_seconds=0)
             self.stats.nacked += 1
             return "nacked"
-        self.sub.acknowledge(subscription=self.path, ack_ids=[received.ack_id])
-        self.seen.add(order_id)
+        self.seen.add(order_id)  # after the work and before the ack: if the ack fails, the copy that comes back is skipped
         self.stats.processed.append(order_id)
+        self.sub.acknowledge(subscription=self.path, ack_ids=[received.ack_id])
         return "acked"
 
-    def drain(self, max_messages: int = 10, timeout: float = 10) -> int:
-        """Pull once and process everything returned; the number of messages seen."""
+    def drain(self, max_messages: int = 1, timeout: float = 10) -> int:
+        """Pull once and process everything returned; the number of messages seen.
+
+        One message at a time by default: every deadline of a batch starts at the pull, and only the
+        message in work has its lease extended, so the others would expire while they wait.
+        """
         got = self.sub.pull(subscription=self.path, max_messages=max_messages, timeout=timeout).received_messages
         for r in got:
             self.process(r)

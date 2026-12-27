@@ -19,7 +19,7 @@ import gcf_orders
 from gcf_orders import Invalid, created_event, handle_created, parse_order, problem
 
 _publisher = None  # created once per instance and reused across requests
-SEEN: set[str] = set()  # per instance; production keeps processed ids in Firestore (lesson 05)
+SEEN: set[str] = set()  # handled order ids of this instance; the README says what a shared store needs
 
 
 def log(severity: str, message: str, **fields) -> None:
@@ -64,5 +64,5 @@ def on_order_created(cloud_event):
         payload = base64.b64decode(message.get("data", ""), validate=True)
     except ValueError:
         payload = b"not base64"
-    outcome = handle_created(payload, message_id, SEEN, gcf_orders.reserve_stock)
+    outcome = handle_created(payload, SEEN, gcf_orders.reserve_stock)
     log("WARNING" if outcome == "rejected" else "INFO", f"order.created {outcome}", messageId=message_id)

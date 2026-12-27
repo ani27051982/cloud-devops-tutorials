@@ -10,6 +10,7 @@ shortened to 1-2 s so dead-lettering takes seconds; ack deadlines keep the emula
 import copy
 import json
 import os
+import threading
 import time
 import uuid
 
@@ -123,6 +124,32 @@ def test_redelivered_duplicate_is_processed_once(topo):
     while w.stats.duplicates + len(w.stats.processed) < 2 and time.monotonic() < deadline:
         w.drain(timeout=5)
     assert [e["orderId"] for e in handled] == ["o-dup"] and w.stats.duplicates == 1
+
+
+def test_a_busy_worker_does_not_hold_messages_it_has_not_started(topo):
+    """Two orders of 7 s each, deadline 10 s. A worker that pulled both would start the second after 7 s
+    with 3 s left, and the other worker would get it again at 10 s while the first is still on it."""
+    pub, sub, paths = topo
+    handled = []
+
+    def handle(event):
+        handled.append(event["orderId"])
+        time.sleep(7)
+
+    def run():  # its own process in production, so its own memory of processed orders
+        w, deadline = Worker(sub, paths["order-created-worker"], handle, ack_deadline=10), time.monotonic() + 18
+        while time.monotonic() < deadline:
+            w.drain(timeout=3)
+
+    publish(pub, paths["order-created"], "o-first")
+    publish(pub, paths["order-created"], "o-second")
+    workers = [threading.Thread(target=run) for _ in range(2)]
+    for t in workers:
+        t.start()
+        time.sleep(1)  # the first worker pulls before the second starts
+    for t in workers:
+        t.join()
+    assert sorted(handled) == ["o-first", "o-second"]
 
 
 def test_unacked_message_comes_back_after_the_ack_deadline(topo):

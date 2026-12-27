@@ -7,6 +7,9 @@ import json
 import time
 from types import SimpleNamespace
 
+import pytest
+from google.api_core.exceptions import ServiceUnavailable
+
 from pubsub_lesson.worker import Worker
 
 
@@ -36,6 +39,36 @@ def test_success_is_acked_once_and_remembered():
     assert w.process(received("a1", "o-1")) == "acked"
     assert w.process(received("a2", "o-1", attempt=2)) == "duplicate"
     assert sub.calls == [("ack", "a1"), ("ack", "a2")] and w.stats.processed == ["o-1"]
+
+
+def test_a_failed_ack_does_not_run_the_order_again():
+    """The work is done, the ack call fails: the message comes back and only the ack may be repeated."""
+    class AckFailsOnce(Recorder):
+        def acknowledge(self, subscription, ack_ids):
+            super().acknowledge(subscription, ack_ids)
+            if len(self.calls) == 1:
+                raise ServiceUnavailable("connection reset")
+
+    sub, handled = AckFailsOnce(), []
+    w = Worker(sub, "s", handled.append)
+    with pytest.raises(ServiceUnavailable):
+        w.process(received("a1", "o-1"))
+    assert w.process(received("a2", "o-1", attempt=2)) == "duplicate"
+    assert len(handled) == 1 and sub.calls == [("ack", "a1"), ("ack", "a2")] and w.stats.processed == ["o-1"]
+
+
+def test_a_worker_killed_in_the_handler_has_not_remembered_the_order():
+    """No ack and no memory of the order, so the redelivered message is work, not a duplicate."""
+    seen, sub, handled = set(), Recorder(), []
+
+    def killed(e):
+        raise KeyboardInterrupt  # not an Exception: nothing is settled, as in a killed process
+
+    with pytest.raises(KeyboardInterrupt):
+        Worker(sub, "s", killed, seen=seen).process(received("a1", "o-1"))
+    assert sub.calls == [] and seen == set()
+    assert Worker(sub, "s", handled.append, seen=seen).process(received("a2", "o-1", attempt=2)) == "acked"
+    assert len(handled) == 1
 
 
 def test_failure_is_nacked_and_not_remembered():

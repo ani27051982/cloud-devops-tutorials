@@ -62,6 +62,18 @@ def test_event_processed_once(events, capsys):
     assert [x["message"] for x in logs] == ["order.created processed", "order.created duplicate"]
 
 
+def test_the_event_of_a_retried_post_is_a_duplicate(events, capsys, monkeypatch):
+    """A client that retries its POST makes two publishes: one order id, two message ids."""
+    reserved = []
+    monkeypatch.setattr(gcf_orders, "reserve_stock", reserved.append)
+    for message_id in ("m-20", "m-21"):
+        event = gcf_orders.created_event(gcf_orders.parse_order(GOOD, "key-000010"))
+        assert push(events, json.dumps(event).encode(), message_id).status_code == 200
+    logs = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [x["message"] for x in logs] == ["order.created processed", "order.created duplicate"]
+    assert len(reserved) == 1
+
+
 def test_malformed_event_is_acknowledged(events, capsys):
     assert push(events, b"garbage", "m-11").status_code == 200
     assert json.loads(capsys.readouterr().out)["severity"] == "WARNING"

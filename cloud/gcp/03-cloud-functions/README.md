@@ -4,11 +4,11 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, functions-framework 3.10.3, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project: the functions run in functions-framework, the server Cloud Functions itself uses. `make test` from inside this folder (31 unit and regression tests, 4 integration tests, about 15 seconds).
+> Python 3.13, functions-framework 3.10.3, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project: the functions run in functions-framework, the server Cloud Functions itself uses. `make test` from inside this folder (34 unit and regression tests, 4 integration tests, about 15 seconds).
 
 Builds on [01-iam-and-service-accounts](../01-iam-and-service-accounts/) (the two service accounts) and leads to [04-pubsub](../04-pubsub/) (the topic and its subscriptions). Equivalents: [aws/03-lambda-and-api-gateway](../../aws/03-lambda-and-api-gateway/), [azure/03-functions](../../azure/03-functions/). Related in engineering-tutorials: [system-design/architectures/serverless](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/architectures/serverless) and [system-design/patterns/idempotency-keys](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/idempotency-keys).
 
-![An API client posts an order with an Idempotency-Key through a load balancer (ingress internal-and-gclb) to create_order, which validates it, answers 202 with a Location and publishes order.created to the order-created topic with an orderId attribute. An Eventarc trigger with retry on delivers each message as a CloudEvent to on_order_created, which deduplicates by message id; a 500 means redeliver](docs/architecture.png)
+![An API client posts an order with an Idempotency-Key through a load balancer (ingress internal-and-gclb) to create_order, which validates it, answers 202 with a Location and publishes order.created to the order-created topic with an orderId attribute. An Eventarc trigger with retry on delivers each message as a CloudEvent to on_order_created, which deduplicates by order id; a 500 means redeliver](docs/architecture.png)
 
 *Rendered from [docs/architecture.yaml](docs/architecture.yaml) ([SVG](docs/architecture.svg)). As text:*
 
@@ -23,7 +23,7 @@ sequenceDiagram
   H->>T: publish order.created (attribute orderId)
   H-->>C: 202, Location /orders/{id}
   T->>E: CloudEvent messagePublished (at least once)
-  alt new message id
+  alt new order id
     E->>E: reserve stock, remember id
   else seen before
     E->>E: acknowledge, skip
@@ -64,7 +64,7 @@ And in the code: a client retry created a second order; the event handler retrie
 **Functional**
 
 - `POST /` validates the order (1 to 50 lines, integer quantities and cents), answers 202 with `Location`, and publishes `order.created` with an `orderId` attribute; the same `Idempotency-Key` always gives the same id.
-- `on_order_created` processes each message once per instance even when Pub/Sub delivers it twice, acknowledges malformed messages, and lets transient failures be retried.
+- `on_order_created` processes each order once per instance, even when Pub/Sub delivers its event twice or a retried POST publishes it twice, acknowledges malformed messages, and lets transient failures be retried.
 
 **Non-functional (`gcf_lesson/checks.py`)**
 
@@ -85,7 +85,11 @@ def on_order_created(cloud_event): ...    # Pub/Sub message in cloud_event.data[
 
 The logic lives in `function/gcf_orders.py` with no HTTP or Pub/Sub in it. The Pub/Sub publisher is created once per instance and reused, because instances serve many requests.
 
-**At least once, safely.** `handle_created` returns `duplicate` for a message id it has seen, `rejected` for a payload that retrying cannot fix (logged at WARNING and acknowledged), and lets `Transient` escape so functions-framework answers 500 and Pub/Sub redelivers. The seen-set is per instance in this lesson; across instances it belongs in a store with a create-only write (Firestore, [05-firestore](../05-firestore/)).
+**At least once, safely.** `handle_created` returns `duplicate` for an order id it has handled, `rejected` for a payload that retrying cannot fix (logged at WARNING and acknowledged), and lets `Transient` escape so functions-framework answers 500 and Pub/Sub redelivers.
+
+The key is the order id and not the Pub/Sub message id. Pub/Sub repeats a message under the same message id, but a client that retries its POST with the same `Idempotency-Key` makes `create_order` publish again: one order id, two message ids. A function that compares message ids reserves the stock twice.
+
+The seen-set is per instance in this lesson, so a duplicate that reaches another instance runs again. Across instances it belongs in a store such as Firestore ([05-firestore](../05-firestore/)), as a claim that is *in progress* or *done*. A single create-only write before the work would lose the order when the function dies in the middle, because the redelivered event would look like a duplicate; [04-pubsub](../04-pubsub/) explains the steps.
 
 **Deploy settings** (`deploy/*.yaml`) are checked and turned into `gcloud functions deploy` commands (`make deploy-commands`), so review happens on a file, not on console clicks.
 
@@ -105,7 +109,7 @@ make test
 | Test file | Level | Proves |
 |---|---|---|
 | `tests/unit/test_gcp_functions_logic.py` | unit | totals in cents; idempotent ids; 9 contract violations; event shape; duplicates run once; malformed messages acknowledged; a transient failure is retried and then processed once |
-| `tests/unit/test_gcp_functions_entrypoints.py` | unit | both entry points through functions-framework's Flask app: 202 and Location, same key same id, problem responses, 405; a CloudEvent processed then deduplicated, malformed acknowledged, a transient failure answered with 500 and processed on redelivery |
+| `tests/unit/test_gcp_functions_entrypoints.py` | unit | both entry points through functions-framework's Flask app: 202 and Location, same key same id, problem responses, 405; a CloudEvent processed then deduplicated, also when a retried POST published it under a second message id, malformed acknowledged, a transient failure answered with 500 and processed on redelivery |
 | `tests/unit/test_gcp_functions_deploy.py` | unit | lesson settings clean; the first draft's 8 findings; retry rule; commands carry identity, limits, trigger and secret references; entry points exist |
 | `tests/regression/test_gcp_functions_commands.py` | regression | the deploy commands; the first draft's findings |
 | `tests/integration/test_gcp_functions_local.py` | integration | functions-framework processes over HTTP: the order's event lands in the Pub/Sub emulator with its attribute and message id; contract and idempotency on the wire; a Pub/Sub CloudEvent processed, deduplicated and rejected as logged; a non-CloudEvent request refused (415) |
@@ -117,7 +121,8 @@ make test
 | What breaks | How it shows here | Fix |
 |---|---|---|
 | Duplicate orders on client retry | `test_retry_with_the_same_key_gets_the_same_id` | idempotency key → deterministic id |
-| Event processed twice | `test_duplicate_delivery_runs_once` | dedupe by message id (in a shared store in production) |
+| Event processed twice | `test_duplicate_delivery_runs_once` | dedupe by order id (in a shared store in production) |
+| A retried POST publishes a second event | `test_the_event_of_a_retried_post_is_a_duplicate` | the order id as the key: the second event has its own message id |
 | Poison message retried forever | `test_malformed_is_acknowledged_not_retried` | acknowledge and log what retrying cannot fix; dead-letter topic on the subscription ([04-pubsub](../04-pubsub/)) |
 | Event lost on a transient error | GF006, `test_transient_failure_returns_an_error_so_pubsub_redelivers` | retry on, raise on transient errors |
 | Downstream exhausted by scale-out | GF005 | `maxInstances` sized to the database's connections |

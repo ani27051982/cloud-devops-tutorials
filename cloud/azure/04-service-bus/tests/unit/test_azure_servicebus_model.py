@@ -11,7 +11,7 @@ import pytest
 from azure.servicebus import ServiceBusMessage, ServiceBusSubQueue
 
 from sbus_lesson import contract
-from sbus_lesson.consumer import order_message
+from sbus_lesson.consumer import drain, order_message
 from sbus_lesson.memory import MemoryBus
 
 
@@ -67,6 +67,36 @@ def test_session_queues_need_session_ids_and_session_receivers(bus):
         client.get_queue_receiver("orders-by-customer")
     with pytest.raises(ValueError):
         client.get_queue_receiver("orders", session_id="c-1")
+
+
+def test_waiting_messages_do_not_lose_their_lock(bus):
+    """Eight orders of 5 s each and a 30 s lock: received as one batch, the locks of the last would expire
+    before their turn, the work would be done and complete_message would fail."""
+    client, clock = bus
+    orders, handled = [contract.order(i) for i in range(8)], []
+
+    def handle(order):
+        handled.append(order["id"])
+        clock.sleep(5)
+
+    contract.send(client, "orders", *(order_message(o) for o in orders))
+    with client.get_queue_receiver("orders") as r:
+        stats = drain(r, handle)
+    assert handled == stats.completed == [o["id"] for o in orders]
+
+
+def test_a_crash_before_complete_repeats_the_work(bus):
+    """Sent once, inside the duplicate window, and still handled twice: only an idempotent handler helps."""
+    client, clock = bus
+    o, handled = contract.order(1), []
+    contract.send(client, "orders", order_message(o))
+    with client.get_queue_receiver("orders") as r:
+        r.receive_messages(max_message_count=1)
+        handled.append(o["id"])  # the work is done, the process dies before complete_message
+    clock.sleep(31)  # the lock runs out
+    with client.get_queue_receiver("orders") as r:
+        drain(r, lambda order: handled.append(order["id"]))
+    assert handled == [o["id"]] * 2
 
 
 def test_a_session_is_blocked_behind_its_unsettled_message(bus):

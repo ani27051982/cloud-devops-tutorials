@@ -48,15 +48,16 @@ def payload():
 
 def test_duplicate_delivery_runs_once():
     seen, calls = set(), []
-    assert handle_created(payload(), "m-1", seen, calls.append) == "processed"
-    assert handle_created(payload(), "m-1", seen, calls.append) == "duplicate"
+    assert handle_created(payload(), seen, calls.append) == "processed"
+    assert handle_created(payload(), seen, calls.append) == "duplicate"
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("bad", [b"not json", b'{"type": "order.cancelled"}', b"[]"])
+@pytest.mark.parametrize("bad", [b"not json", b'{"type": "order.cancelled"}', b"[]",
+                                 b'{"type": "order.created"}', b'{"type": "order.created", "orderId": ["o-1"]}'])
 def test_malformed_is_acknowledged_not_retried(bad):
     seen = set()
-    assert handle_created(bad, "m-2", seen) == "rejected" and "m-2" in seen
+    assert handle_created(bad, seen) == "rejected" and seen == set()
 
 
 def test_transient_failure_is_retried_then_processed():
@@ -68,6 +69,6 @@ def test_transient_failure_is_retried_then_processed():
             raise Transient("inventory unavailable")
 
     with pytest.raises(Transient):
-        handle_created(payload(), "m-3", seen, flaky)
-    assert "m-3" not in seen
-    assert handle_created(payload(), "m-3", seen, flaky) == "processed" and len(attempts) == 2
+        handle_created(payload(), seen, flaky)
+    assert seen == set()
+    assert handle_created(payload(), seen, flaky) == "processed" and len(attempts) == 2

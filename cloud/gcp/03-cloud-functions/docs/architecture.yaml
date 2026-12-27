@@ -12,7 +12,7 @@ columns:
     color: blue
     boxes:
       - {id: http, title: create_order, lines: [validate, 202 + Location, publish order.created]}
-      - {id: ev, title: on_order_created, lines: [CloudEvent from Pub/Sub, dedupe by message id]}
+      - {id: ev, title: on_order_created, lines: [CloudEvent from Pub/Sub, dedupe by order id]}
   - name: Messaging
     color: green
     boxes:

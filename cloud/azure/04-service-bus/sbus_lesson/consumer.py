@@ -10,8 +10,10 @@ Each received message is settled exactly once:
 * any other error (a dependency is down) -> ``abandon_message``: it comes back with
   delivery_count + 1, and the broker dead-letters it after MaxDeliveryCount.
 
-The order id is the MessageId, so the queue's duplicate detection drops a re-sent order
-within its window; the handler still has to be idempotent beyond that window.
+The order id is the MessageId, so the queue's duplicate detection drops an order that is
+*sent* twice within its window. It does nothing about a message that is *delivered* twice: a
+crash after ``handle`` and before ``complete_message``, or a lock that runs out, brings the
+same message back, so the handler always has to be idempotent.
 """
 
 from __future__ import annotations
@@ -50,8 +52,12 @@ class Stats:
     dead_lettered: list = field(default_factory=list)
 
 
-def drain(receiver, handle, stats: Stats | None = None, max_messages: int = 10, max_wait_time: float = 2) -> Stats:
-    """Receive until the queue (or session) is empty, settling each message once."""
+def drain(receiver, handle, stats: Stats | None = None, max_messages: int = 1, max_wait_time: float = 2) -> Stats:
+    """Receive until the queue (or session) is empty, settling each message once.
+
+    One message per receive by default: all locks of a batch start at the receive, so the last
+    messages of a big batch would lose theirs while they wait for their turn.
+    """
     stats = stats or Stats()
     while batch := receiver.receive_messages(max_message_count=max_messages, max_wait_time=max_wait_time):
         for m in batch:

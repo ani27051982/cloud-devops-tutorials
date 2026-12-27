@@ -67,22 +67,24 @@ def reserve_stock(event: dict) -> None:
     """The downstream call the event handler makes (a seam for tests; a no-op here)."""
 
 
-def handle_created(payload: bytes, message_id: str, seen: set[str], reserve=reserve_stock) -> str:
+def handle_created(payload: bytes, seen: set[str], reserve=reserve_stock) -> str:
     """Process one order.created message: processed, duplicate or rejected.
 
-    Pub/Sub delivers at least once, so a repeated message id is acknowledged and skipped.
-    A malformed message is acknowledged too (retrying cannot fix it); a Transient error is
-    raised so the platform redelivers.
+    Pub/Sub delivers at least once, so an order that was handled before is acknowledged and
+    skipped. The key is the order id, not the message id: a client that retries its POST
+    publishes the same order again under a new message id. A malformed message is
+    acknowledged too (retrying cannot fix it); a Transient error is raised so the platform
+    redelivers.
     """
-    if message_id in seen:
-        return "duplicate"
     try:
         event = json.loads(payload)
-        if not isinstance(event, dict) or event.get("type") != "order.created" or "orderId" not in event:
+        if not isinstance(event, dict) or event.get("type") != "order.created" \
+                or not isinstance(event.get("orderId"), str):
             raise ValueError("not an order.created event")
     except ValueError:
-        seen.add(message_id)
         return "rejected"
+    if event["orderId"] in seen:
+        return "duplicate"
     reserve(event)  # may raise Transient: not marked seen, so the retry runs it
-    seen.add(message_id)
+    seen.add(event["orderId"])
     return "processed"
