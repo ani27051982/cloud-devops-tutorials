@@ -16,14 +16,54 @@ expects (automated, prune, self-heal, a branch rather than HEAD).
 from __future__ import annotations
 
 import fnmatch
+import re
 import sys
 from pathlib import Path
 
 import yaml
 
 
+# Kinds without a namespace in Kubernetes 1.37 that a chart or an overlay may contain.
+CLUSTER_SCOPED = set("""APIService CSIDriver CertificateSigningRequest ClusterRole ClusterRoleBinding ClusterTrustBundle
+    CustomResourceDefinition DeviceClass FlowSchema IngressClass MutatingAdmissionPolicy MutatingAdmissionPolicyBinding
+    MutatingWebhookConfiguration Namespace Node PersistentVolume PriorityClass PriorityLevelConfiguration RuntimeClass
+    ServiceCIDR StorageClass ValidatingAdmissionPolicy ValidatingAdmissionPolicyBinding ValidatingWebhookConfiguration
+    VolumeAttributesClass""".split())
+
+
 def _match(pattern: str, value: str) -> bool:
     return pattern == "*" or fnmatch.fnmatchcase(value, pattern)
+
+
+def _match_url(pattern: str, url: str) -> bool:
+    """A repository pattern: * stops at a slash, ** does not, and a lone * is every repository."""
+    parts = re.split(r"(\*\*|\*|\?)", pattern)
+    regex = "".join({"**": ".*", "*": "[^/]*", "?": "[^/]"}.get(p, re.escape(p)) for p in parts)
+    return pattern == "*" or re.fullmatch(regex, url) is not None
+
+
+def _hit(pattern: str, value: str, match=_match) -> bool:
+    """A pattern that starts with ! matches everything except the rest of it."""
+    return not match(pattern[1:], value) if pattern.startswith("!") else match(pattern, value)
+
+
+def repo_allowed(patterns: list[str] | None, repo: str) -> bool:
+    """One pattern must match and no ! pattern may name the repository."""
+    hits = [(p, _hit(p, repo, _match_url)) for p in patterns or []]
+    return any(hit for _, hit in hits) and all(hit for p, hit in hits if p.startswith("!"))
+
+
+def destination_allowed(items: list[dict] | None, server: str, namespace: str) -> bool:
+    """One entry must match both fields; an entry whose ! pattern names this server or namespace refuses it."""
+    allowed = False
+    for item in items or []:
+        want = (item.get("server", ""), item.get("namespace", ""))
+        on_server, in_namespace = _hit(want[0], server), _hit(want[1], namespace)
+        if on_server and in_namespace:
+            allowed = True
+        elif (in_namespace and want[0].startswith("!")) or (on_server and want[1].startswith("!")):
+            return False
+    return allowed
 
 
 def kind_allowed(rules: list[dict] | None, group: str, kind: str) -> bool:
@@ -36,19 +76,20 @@ def problems(app: dict, project: dict, rendered: list[dict]) -> list[str]:
     if spec.get("project") != project["metadata"]["name"]:
         out.append(f"application uses project {spec.get('project')}, not {project['metadata']['name']}")
     repo = spec["source"]["repoURL"]
-    if not any(_match(p, repo) for p in pspec.get("sourceRepos") or []):
+    if not repo_allowed(pspec.get("sourceRepos"), repo):
         out.append(f"repository {repo} is not in the project's sourceRepos")
     dest = spec["destination"]
-    if not any(_match(d.get("server", ""), dest.get("server", "")) and _match(d.get("namespace", ""), dest.get("namespace", ""))
-               for d in pspec.get("destinations") or []):
+    if not destination_allowed(pspec.get("destinations"), dest.get("server", ""), dest.get("namespace", "")):
         out.append(f"destination {dest.get('server')} {dest.get('namespace')} is not in the project's destinations")
     for obj in rendered:
         group = obj["apiVersion"].split("/")[0] if "/" in obj["apiVersion"] else ""
-        namespaced = "namespace" in obj.get("metadata", {}) or obj["kind"] not in ("Namespace", "ClusterRole", "ClusterRoleBinding",
-                                                                                    "CustomResourceDefinition")
-        rules = pspec.get("namespaceResourceWhitelist") if namespaced else pspec.get("clusterResourceWhitelist")
-        if rules is not None and not kind_allowed(rules, group, obj["kind"]):
+        scope = "cluster" if obj["kind"] in CLUSTER_SCOPED and "namespace" not in obj["metadata"] else "namespace"
+        rules = pspec.get(f"{scope}ResourceWhitelist")
+        # Without a list, Argo CD allows every namespaced kind and no cluster-scoped one.
+        if not (kind_allowed(rules, group, obj["kind"]) or (rules is None and scope == "namespace")):
             out.append(f"{obj['kind']} {obj['metadata']['name']} is not allowed by the project's resource whitelist")
+        elif kind_allowed(pspec.get(f"{scope}ResourceBlacklist"), group, obj["kind"]):
+            out.append(f"{obj['kind']} {obj['metadata']['name']} is on the project's resource blacklist")
         if obj.get("metadata", {}).get("namespace") not in (None, dest.get("namespace")):
             out.append(f"{obj['kind']} {obj['metadata']['name']} names namespace {obj['metadata']['namespace']}")
     automated = (spec.get("syncPolicy") or {}).get("automated")

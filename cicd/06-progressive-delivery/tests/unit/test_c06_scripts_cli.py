@@ -146,3 +146,32 @@ def test_canary_plan_runs_as_a_program(monkeypatch, capsys):
     steps = json.loads(capsys.readouterr().out)
     assert steps[0]["action"] == "setWeight 20" and steps[0]["new_pods"] == 1 and steps[0]["old_pods"] == 4
     assert steps[-1]["action"] == "promote to stable" and steps[-1]["moves_on"] == "done"
+
+
+@pytest.mark.parametrize("replicas,weight,max_surge,new,old", [
+    # From TestApproximateWeightedNewStableReplicaCounts in Argo Rollouts v1.10.2.
+    (1, 49, 0, 0, 1), (1, 50, 0, 1, 0), (1, 1, 1, 1, 1), (2, 1, 0, 1, 1), (2, 99, 1, 2, 1), (3, 25, 0, 1, 2),
+    (3, 50, 0, 2, 1), (3, 25, 1, 1, 3), (3, 33, 1, 1, 2), (3, 50, 1, 2, 2), (10, 14, 0, 1, 9), (10, 15, 0, 2, 8),
+    (0, 50, 1, 0, 0), (3, 100, 1, 3, 0), (3, 0, 1, 0, 3),
+    # The lesson's service: 20 and 60 are exact, 25 is not rounded up to 2 pods, 10 borrows the surge pod.
+    (5, 20, 1, 1, 4), (5, 60, 1, 3, 2), (5, 25, 1, 1, 4), (5, 10, 1, 1, 5),
+])
+def test_a_weight_becomes_the_closest_pod_counts(replicas, weight, max_surge, new, old):
+    assert cp.pod_counts(replicas, weight, max_surge) == (new, old)
+
+
+def test_plan_reports_the_share_a_weight_really_gets():
+    canary = {"maxSurge": 1, "steps": [{"setWeight": 10}, {"pause": {}}, {"setWeight": 25}]}
+    steps = cp.plan({"spec": {"replicas": 5, "strategy": {"canary": canary}}})
+    assert [(s["new_pods"], s["old_pods"], s["exact"]) for s in steps[:3]] == [(1, 5, False), (1, 5, False), (1, 4, False)]
+
+
+@pytest.mark.parametrize("value,replicas,pods", [(1, 5, 1), ("25%", 5, 2), ("25%", 4, 1), (None, 5, 2), ("2", 5, 2)])
+def test_max_surge_percentages_round_up_and_default_to_25_percent(value, replicas, pods):
+    assert cp.surge_pods(value, replicas) == pods
+
+
+def test_peak_pods_with_a_percentage():
+    strategy = {"rollingUpdate": {"maxSurge": "25%"}}
+    assert cp.peak_pods({"kind": "Deployment", "spec": {"replicas": 10, "strategy": strategy}}) == 13
+    assert cp.peak_pods({"kind": "Rollout", "spec": {"replicas": 10, "strategy": {"canary": {}}}}) == 13

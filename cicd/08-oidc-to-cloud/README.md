@@ -60,8 +60,10 @@ Use OIDC for every deploy or cloud call from GitHub Actions to AWS, Azure or GCP
 |---|---|---|
 | `iss` | `https://token.actions.githubusercontent.com` | GitHub's issuer; each cloud is configured to trust it |
 | `aud` | `sts.amazonaws.com`, `api://AzureADTokenExchange`, `https://iam.googleapis.com/projects/.../providers/orders` | set by the login action, checked by the cloud |
-| `sub` | `repo:example-org/orders:environment:production` | an environment wins; otherwise `repo:R:pull_request` for pull requests, `repo:R:ref:refs/heads/main` for a branch |
+| `sub` | `repo:example-org/orders:environment:production` | an environment wins; otherwise `repo:R:pull_request` for pull requests, `repo:R:ref:refs/heads/main` for a branch; newer repositories have ids in `R`, see below |
 | `repository`, `repository_owner`, `environment`, `ref`, `event_name`, `job_workflow_ref` | | also in the token; GCP can use them, AWS trust policies here use `sub` and `aud` |
+
+**Check which `sub` format your repository has.** In a repository created, renamed or transferred after July 15, 2026, GitHub writes the owner's and the repository's numeric ids into `sub`: `repo:example-org@123456/orders@456789:environment:production` ([GitHub's reference](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims)). The files here use the older format without ids, which existing repositories keep until they opt in. For a newer repository put its own ids into the AWS and Azure settings, or they refuse every token. The GCP condition compares `assertion.repository`, so it accepts both.
 
 `oidc_policy.workflow_sub()` reads a job's `environment` and returns the `sub` its token will carry, so the tests check that each workflow and its cloud agree.
 
@@ -111,7 +113,7 @@ Exit status 0 means no problems, 1 means the linter found some, 2 means a file c
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_c08_oidc.py` | actionlint is clean; the repository rules hold with `id-token: write` allowed on `deploy` only, and are flagged without that allowance; no `secrets.*` and no key inputs; each job's `sub` is admitted by its cloud's setting; the good settings lint clean and admit only `prod-deploy`; each of the 14 bad settings in [fixtures/bad-policies/cases.yaml](fixtures/bad-policies/cases.yaml) raises its message and admits exactly the listed tokens; GitHub's `sub` template; `StringLike` globs, list values, Deny over Allow, the wrong provider or action; unmodelled operators, keys and CEL raise; CEL precedence, `startsWith` and missing claims; the GCP default audience and `allowedAudiences`; subject bindings and the role check; the command line's exit codes |
+| unit | `tests/unit/test_c08_oidc.py` | actionlint is clean; the repository rules hold with `id-token: write` allowed on `deploy` only, and are flagged without that allowance; no `secrets.*` and no key inputs; each job's `sub` is admitted by its cloud's setting; the good settings lint clean and admit only `prod-deploy`; each of the 14 bad settings in [fixtures/bad-policies/cases.yaml](fixtures/bad-policies/cases.yaml) raises its message and admits exactly the listed tokens; GitHub's `sub` template, with and without ids; `StringLike` globs, list values, Deny over Allow, action wildcards, the wrong provider or action; unmodelled operators, keys and CEL raise; the GCP lint judges a condition by the tokens it admits (`\|\|`, `!=`), not by its spelling; CEL precedence, `startsWith` and missing claims; the GCP default audience and `allowedAudiences`; subject bindings and the role check; the command line's exit codes |
 | regression | `tests/regression/test_c08_decisions.py` | the full allow or deny matrix and the linter's messages for every setting equal `golden/decision-matrix.json` |
 | integration | none | the lesson makes no cloud calls |
 
@@ -126,12 +128,13 @@ Exit status 0 means no problems, 1 means the linter found some, 2 means a file c
 | `repo:example-org/*` or no `sub` condition | any repository in the organization (or on GitHub) can deploy | one exact `sub`; the checker flags both |
 | GCP provider without `attributeCondition` | the pool accepts any GitHub repository's token; only the binding stands between it and your resources | a condition that pins repository and environment |
 | Pull request trusted | code from an unreviewed branch gets production credentials | never trust `repo:R:pull_request` for a deploy role |
+| Repository created, renamed or transferred after July 15, 2026, trust setting without ids | AWS and Azure refuse the production deploy like any stranger | the `sub` with ids, `repo:example-org@123456/orders@456789:...` (unit test) |
 | Custom `sub` template on the repository | every trust setting stops matching | update the settings to the new format before switching it on |
 
 ## Real-world notes
 
 - A pull request from a fork gets a read-only token and cannot request `id-token: write`, but a pull request from a branch in the same repository can, which is why a trust rule must not admit `pull_request` for deploy roles.
-- Names can be reused: if `example-org/orders` is deleted or renamed, someone may create a repository with that name. GitHub can put `repository_id` and `repository_owner_id` into the `sub` (the repository's OIDC `sub` customization), and GCP conditions can check `assertion.repository_id`; numeric IDs are not reused.
+- Names can be reused: if `example-org/orders` is deleted or renamed, someone may create a repository with that name. Numeric ids are not reused, which is why newer repositories have them in `sub`; an older repository can opt in to that format, and GCP conditions can check `assertion.repository_id`.
 - Keep one role (AWS), one federated credential (Azure) or one service account binding (GCP) per repository and environment, with only the permissions that deploy needs. The trust rule decides who gets in; the role's permissions decide what they can do.
 - Reusable deploy workflows can be pinned with the `job_workflow_ref` claim (in a customized `sub` for AWS and Azure, in the condition for GCP), so only your organization's reviewed deploy workflow can get credentials, whichever repository calls it.
 - The same token works for anything that trusts GitHub's issuer: Vault's JWT auth, package registries' trusted publishing, and Kubernetes clusters configured with GitHub as an OIDC issuer.

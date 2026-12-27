@@ -26,6 +26,7 @@ LINE = re.compile(r"^(?P<block>\S+:\d+\.\d+,\d+\.\d+) (?P<stmts>\d+) (?P<count>\
 
 
 def total_coverage(profile: str) -> float:
+    """Percent of statements covered, not rounded: 59.96 must not pass a threshold of 60."""
     lines = profile.splitlines()
     if not lines or not lines[0].startswith("mode: "):
         raise ValueError("not a Go cover profile: the first line must be 'mode: set|count|atomic'")
@@ -43,7 +44,7 @@ def total_coverage(profile: str) -> float:
     if total == 0:
         raise ValueError("the profile has no statements (no Go files were tested)")
     covered = sum(s for s, hit in blocks.values() if hit)
-    return round(100.0 * covered / total, 1)
+    return 100.0 * covered / total
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,12 +62,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-            out.write(f"coverage={coverage}\n")
+            out.write(f"coverage={coverage:.1f}\n")
     threshold = f"{args.threshold:g}"
     if coverage < args.threshold:
-        print(f"coverage {coverage}% is below the threshold of {threshold}%", file=sys.stderr)
+        # One decimal like go tool cover, more when that would read as "60.0% is below 60%".
+        digits = 1
+        while float(f"{coverage:.{digits}f}") >= args.threshold:
+            digits += 1
+        print(f"coverage {coverage:.{digits}f}% is below the threshold of {threshold}%", file=sys.stderr)
         return 1
-    print(f"coverage {coverage}% meets the threshold of {threshold}%")
+    print(f"coverage {coverage:.1f}% meets the threshold of {threshold}%")
     return 0
 
 

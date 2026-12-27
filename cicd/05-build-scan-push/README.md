@@ -73,7 +73,7 @@ accepted:
     expires: 2099-12-31
 ```
 
-The same finding in two files of the image (two Go binaries built with the same module) counts once. Exit codes: 0 pass, 1 blocking findings, 2 unreadable report or allowlist; a broken report never passes.
+The same finding in two files of the image (two Go binaries built with the same module) counts once. When an id is listed twice, the entry with the latest `expires` counts, so a renewal can be added next to the old one. Exit codes: 0 pass, 1 blocking findings, 2 unreadable report or allowlist, or a `--fail-on` that names no severity (an unset variable must not turn the gate off); a broken report never passes.
 
 **Push the scanned bytes.** The push job downloads the artifact, `docker load`s it, and `push-tags.sh` tags and pushes it once per tag from `metadata-action`; both tags point at one manifest digest.
 

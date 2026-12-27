@@ -80,6 +80,47 @@ def test_wildcards_in_the_project():
     assert not check.kind_allowed(None, "", "Service")
 
 
+CLUSTER_ROLE = {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "ClusterRole", "metadata": {"name": "reader"}}
+VOLUME = {"apiVersion": "v1", "kind": "PersistentVolume", "metadata": {"name": "disk"}}
+
+
+def test_a_project_without_a_cluster_whitelist_allows_no_cluster_scoped_kind():
+    """Argo CD: no namespaceResourceWhitelist means every namespaced kind, no clusterResourceWhitelist means none."""
+    project = copy.deepcopy(PROJECT)
+    del project["spec"]["clusterResourceWhitelist"], project["spec"]["namespaceResourceWhitelist"]
+    assert check.problems(APP, project, RENDERED + [CLUSTER_ROLE, VOLUME]) == [
+        "ClusterRole reader is not allowed by the project's resource whitelist",
+        "PersistentVolume disk is not allowed by the project's resource whitelist"]
+
+
+def test_a_blacklist_wins_over_the_whitelist():
+    project = copy.deepcopy(PROJECT)
+    project["spec"]["namespaceResourceBlacklist"] = [{"group": "", "kind": "Service"}]
+    project["spec"]["clusterResourceWhitelist"] = [{"group": "*", "kind": "*"}]
+    project["spec"]["clusterResourceBlacklist"] = [{"group": "rbac.authorization.k8s.io", "kind": "*"}]
+    assert check.problems(APP, project, RENDERED + [CLUSTER_ROLE, VOLUME]) == [
+        "Service orders is on the project's resource blacklist",
+        "ClusterRole reader is on the project's resource blacklist"]
+
+
+@pytest.mark.parametrize("patterns,repo,ok", [
+    (["*"], "https://git.example/team/orders.git", True),
+    (["https://git.example/team/*"], "https://git.example/team/orders.git", True),
+    (["https://git.example/*"], "https://git.example/team/orders.git", False),      # * stops at a slash
+    (["https://git.example/**"], "https://git.example/team/orders.git", True),
+    (["*", "!https://git.example/team/*"], "https://git.example/team/orders.git", False),
+    ([], "https://git.example/team/orders.git", False),
+])
+def test_source_repo_patterns(patterns, repo, ok):
+    assert check.repo_allowed(patterns, repo) is ok
+
+
+@pytest.mark.parametrize("namespaces,ok", [(["c07-*"], True), (["*", "!c07-orders"], False), (["!kube-system"], True), ([], False)])
+def test_destination_patterns(namespaces, ok):
+    items = [{"server": "https://kubernetes.default.svc", "namespace": n} for n in namespaces]
+    assert check.destination_allowed(items, "https://kubernetes.default.svc", "c07-orders") is ok
+
+
 def run_check(monkeypatch, app_path):
     monkeypatch.setattr(sys, "argv", [str(CHECK_PY), str(app_path), str(PROJECT_YAML), str(RENDERED_YAML)])
     with pytest.raises(SystemExit) as done:
@@ -146,6 +187,18 @@ def test_git_commit_changes_the_repository_and_prints_the_commit(stub_bin, git_s
     log = (tmp_path / "kubectl.log").read_text()
     assert log.startswith("-n c07-git exec deploy/git-server -c git-daemon -- sh -c ")
     assert log.rstrip().endswith("git-commit sed -i 's/replicas: 2/replicas: 3/' deployment.yaml orders: 3 replicas")
+
+
+def test_git_commit_includes_files_the_change_creates(stub_bin, git_server, tmp_path):
+    root, git_env = git_server
+    stub_bin.add("kubectl", FAKE_KUBECTL)
+    env = stub_bin.env(GIT_ROOT=str(root), KUBECTL_LOG=str(tmp_path / "kubectl.log"), **git_env)
+    change = "echo 'kind: Ingress' > ingress.yaml; sed -i 's/replicas: 2/replicas: 3/' deployment.yaml"
+    out = subprocess.run([str(COMMIT), change, "orders: an Ingress"], env=env, text=True, capture_output=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    files = subprocess.run(["git", "--git-dir", str(root / "orders.git"), "ls-tree", "--name-only", "main"],
+                           text=True, capture_output=True, check=True, env=env).stdout.split()
+    assert files == ["deployment.yaml", "ingress.yaml"]
 
 
 @pytest.mark.parametrize("args", [(), ("true",)])

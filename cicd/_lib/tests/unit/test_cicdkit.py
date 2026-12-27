@@ -238,3 +238,19 @@ def test_lint_lesson_prints_actionlint_findings(on_path, monkeypatch, capsys, tm
     monkeypatch.chdir(ANATOMY)
     assert run_lint_lesson(monkeypatch) == 1
     assert capsys.readouterr().out.splitlines()[0] == "ci.yml:3:1: unknown key"
+
+
+@pytest.mark.parametrize("script,untrusted", [
+    ("echo ${{ github.event.issue.title }}", True),
+    ("echo ${{ format('{0}', github.event.issue.title) }}", True),           # inside a function call
+    ("echo '${{ toJSON(github.event.pull_request.body) }}'", True),
+    ("echo ${{ inputs.ref || github.head_ref }}", True),                     # not the first operand
+    ("git checkout ${{ github.event.workflow_run.head_branch }}", True),
+    ("echo ${{ github.event.pull_request.number }}", False),
+    ("echo ${{ github.sha }} github.event.issue.title", False),              # outside the expression
+])
+def test_untrusted_text_is_found_anywhere_in_an_expression(script, untrusted):
+    wf = {"permissions": {}, "concurrency": "x", "jobs": {"j": {"runs-on": "ubuntu-24.04", "timeout-minutes": 5,
+                                                                "steps": [{"run": script}]}}}
+    expected = ["job j expands untrusted event text inside run: (use env: instead)"] if untrusted else []
+    assert cicdkit.rule_problems(wf) == expected

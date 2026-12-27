@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import itertools
 import json
 import re
 import sys
@@ -58,9 +59,13 @@ def load(path: Path | str):
 # ---------------------------------------------------------------------------
 def expected_sub(repo: str, *, environment: str | None = None, event: str = "push",
                  ref: str = "refs/heads/main") -> str:
-    """GitHub's default ``sub``: the environment wins, then pull_request, then the ref."""
+    """GitHub's default ``sub``: the environment wins, then pull_request, then the ref.
+
+    A repository created, renamed or transferred after July 15, 2026 has ids in it: pass ``repo`` as
+    ``owner@owner_id/name@repository_id``.
+    """
     if environment:
-        return f"repo:{repo}:environment:{environment}"
+        return f"repo:{repo}:environment:{environment.replace(':', '%3A')}"
     if event in ("pull_request", "pull_request_target"):
         return f"repo:{repo}:pull_request"
     return f"repo:{repo}:ref:{ref}"
@@ -107,7 +112,14 @@ OPERATORS = {
 
 def _statements(policy: dict) -> list[dict]:
     st = policy.get("Statement", [])
-    return [st] if isinstance(st, dict) else st
+    st = [st] if isinstance(st, dict) else st
+    for s in st:
+        for key in ("NotPrincipal", "NotAction"):
+            if key in s:
+                raise PolicyError(f"{key} is not modelled")
+        if isinstance(s.get("Principal"), str):
+            raise PolicyError(f"Principal {s['Principal']!r} is not modelled (only the OIDC provider)")
+    return st
 
 
 def _federated(statement: dict) -> list[str]:
@@ -129,8 +141,8 @@ def _aws_conditions_hold(statement: dict, claims: dict) -> bool:
 
 
 def _aws_applies(statement: dict, claims: dict) -> bool:
-    actions = _values(statement.get("Action", []))
-    if "sts:AssumeRoleWithWebIdentity" not in actions and "sts:*" not in actions:
+    # IAM action names ignore case and may hold * and ?.
+    if not any(_like(a.lower(), "sts:assumerolewithwebidentity") for a in _values(statement.get("Action", []))):
         return False
     if claims.get("iss") != ISSUER:
         return False
@@ -162,8 +174,10 @@ def _sub_problems(pattern: str, where: str) -> list[str]:
     m = re.match(r"^repo:([^:]*):(.*)$", pattern)
     if not m or "*" in m.group(1) or "?" in m.group(1):
         problems.append(f"{where}: sub pattern {pattern!r} spans repositories; name one repository")
-    elif "*" in m.group(2) or "?" in m.group(2):
+    elif m.group(2) == "*":
         problems.append(f"{where}: sub pattern {pattern!r} admits every branch, tag, pull request and environment")
+    elif "*" in m.group(2) or "?" in m.group(2):
+        problems.append(f"{where}: sub pattern {pattern!r} is a wildcard: it admits more than one branch, tag or environment")
     elif m.group(2) == "pull_request":
         problems.append(f"{where}: sub {pattern!r} admits pull_request tokens, which run unreviewed code")
     return problems
@@ -386,6 +400,26 @@ def cel_check(expression: str) -> None:
     _Cel(expression, _AnyClaims()).parse()
 
 
+def cel_pins(expression: str, *claims: str) -> bool:
+    """Whether the condition refuses a token whose ``claims`` have values that the condition does not name.
+
+    It tries every combination of the strings in the condition (and "claim missing") for the other claims
+    it reads, so ``a || b`` or ``!=`` is judged by what it admits, not by how it is written.
+    """
+    toks = _tokens(expression)
+    literals = sorted({v for kind, v in toks if kind == "str"}) + [None]
+    names = {v.split(".")[1] for kind, v in toks if kind == "name" and v.startswith("assertion.")}
+    others = sorted(names - set(claims))
+    strangers = [{c: value + "\0another" for c in claims} for value in ["", *literals[:-1]]] + [{}]
+    if len(literals) ** len(others) > 20_000:
+        raise PolicyError("attributeCondition reads too many claims to check every combination")
+    for values in itertools.product(literals, repeat=len(others)):
+        assertion = {k: v for k, v in zip(others, values) if v is not None}
+        if any(cel(expression, {**assertion, **stranger}) for stranger in strangers):
+            return False
+    return True
+
+
 def gcp_attributes(provider: dict, claims: dict) -> dict:
     attrs = {}
     for target, source in (provider.get("attributeMapping") or {}).items():
@@ -432,10 +466,10 @@ def gcp_lint(provider: dict, binding: dict) -> list[str]:
         problems.append("provider has no attributeCondition, so the pool accepts a token from any GitHub repository")
     else:
         cel_check(condition)
-        if not re.search(r"assertion\.repository(_id)?\s*==", condition):
+        if not cel_pins(condition, "repository", "repository_id"):
             problems.append("attributeCondition does not pin assertion.repository, so every repository "
                             "it admits (for example the whole organization) gets in")
-        if "assertion.environment" not in condition:
+        if not cel_pins(condition, "environment"):
             problems.append("attributeCondition does not pin assertion.environment, so pull request "
                             "and branch tokens are accepted too")
     base = f"principalSet://iam.googleapis.com/{_pool(provider)}"

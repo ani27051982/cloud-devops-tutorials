@@ -1,8 +1,9 @@
 # Reusable workflow for the reusable-workflows lesson: test one Go module and enforce a coverage floor.
 # Author: Animesh Kumar Dubey
 #
-# Callers use it as a job:  uses: ./.github/workflows/reusable-go-ci.yml  (same repository)
-# or  uses: <owner>/<repo>/.github/workflows/reusable-go-ci.yml@v1  (another repository).
+# Callers in this repository use it as a job:  uses: ./.github/workflows/reusable-go-ci.yml
+# Callers in another repository would write  uses: <owner>/<repo>/.github/workflows/reusable-go-ci.yml@v1 , but
+# the ./ paths below (the composite action, the gate script) are read from the caller's checkout; see the README.
 # The inputs, secrets and outputs below are its contract; scripts/contract.py checks callers against it.
 name: Reusable Go CI
 
@@ -53,16 +54,17 @@ jobs:
       HAS_PRIVATE_TOKEN: ${{ secrets.GOPRIVATE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
-      - id: go
-        uses: ./.github/actions/setup-go-cached
-        with:
-          go-version: ${{ inputs.go-version }}
-          working-directory: ${{ inputs.working-directory }}
+      # Before the composite action: it runs go mod download, which already needs the token.
       - name: Allow private modules
         if: env.HAS_PRIVATE_TOKEN == 'true'
         env:
           TOKEN: ${{ secrets.GOPRIVATE_TOKEN }}
         run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+      - id: go
+        uses: ./.github/actions/setup-go-cached
+        with:
+          go-version: ${{ inputs.go-version }}
+          working-directory: ${{ inputs.working-directory }}
       - name: go test with coverage
         working-directory: ${{ inputs.working-directory }}
         env:

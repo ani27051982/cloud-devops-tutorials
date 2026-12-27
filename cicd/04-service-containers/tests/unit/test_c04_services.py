@@ -39,7 +39,7 @@ def test_database_url_matches_the_service(job_id, host):
 def test_health_check_waits_for_the_database_not_the_process():
     for job in WF["jobs"].values():
         options = job["services"]["postgres"]["options"]
-        assert '--health-cmd "pg_isready -U orders -d orders"' in options
+        assert '--health-cmd "pg_isready -h 127.0.0.1 -U orders -d orders"' in options
         assert "--health-retries 10" in options
 
 
@@ -55,7 +55,7 @@ def test_translation():
     argv = svc["argv"]
     assert argv[:9] == ["docker", "run", "--detach", "--name", "t-postgres", "--network", "t-net", "--network-alias", "postgres"]
     assert ["--publish", "15432:5432"] == argv[argv.index("--publish"):argv.index("--publish") + 2]
-    assert ["--health-cmd", "pg_isready -U orders -d orders"] == argv[argv.index("--health-cmd"):argv.index("--health-cmd") + 2]
+    assert ["--health-cmd", "pg_isready -h 127.0.0.1 -U orders -d orders"] == argv[argv.index("--health-cmd"):argv.index("--health-cmd") + 2]
     assert argv[-1] == "postgres:17.12" and svc["healthcheck"]
     assert p["steps_reach"] == {"postgres": {"host": "localhost", "ports": {"5432": "15432"}}}
 

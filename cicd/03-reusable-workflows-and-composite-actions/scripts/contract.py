@@ -23,6 +23,7 @@ from typing import Any
 import yaml
 
 EXPR = re.compile(r"^\s*\$\{\{.*\}\}\s*$", re.S)
+PASTED_INPUT = re.compile(r"\$\{\{[^}]*\binputs\.")
 PY_TYPES = {"string": (str,), "number": (int, float), "boolean": (bool,)}
 
 
@@ -116,7 +117,7 @@ def action_problems(action: dict) -> list[str]:
     for i, step in enumerate(runs.get("steps") or []):
         if "run" in step and "shell" not in step:
             problems.append(f"step {i + 1}: a run step in a composite action needs shell:")
-        if "run" in step and "${{ inputs." in step["run"]:
+        if "run" in step and PASTED_INPUT.search(step["run"]):
             problems.append(f"step {i + 1}: inputs are pasted into the script; pass them through env:")
     for name, spec in (action.get("outputs") or {}).items():
         if "value" not in (spec or {}):

@@ -60,13 +60,13 @@ def binary(tmp_path_factory):
     return out
 
 
-def start_services(job_id: str, host_ports: dict | None = None) -> dict:
+def start_services(job_id: str, host_ports: dict | None = None, extra: tuple[str, ...] = ()) -> dict:
     pull_or_skip("postgres:17.12")
     prefix = f"c04-{job_id}-{uuid.uuid4().hex[:6]}"
     p = s2d.plan(WF["jobs"][job_id], prefix=prefix, host_ports=host_ports)
     subprocess.run(p["network"], check=True, capture_output=True)
     for svc in p["services"]:
-        subprocess.run(svc["argv"], check=True, capture_output=True, text=True)
+        subprocess.run([*svc["argv"][:-1], *extra, svc["argv"][-1]], check=True, capture_output=True, text=True)
     p["prefix"] = prefix
     return p
 
@@ -89,6 +89,25 @@ def test_on_runner(binary):
         assert out.returncode == 0, out.stdout + out.stderr
         assert "survived a restart (store=postgres)" in out.stdout
         assert "psql in the service container counts 1 order(s)" in out.stdout
+    finally:
+        stop_services(p)
+
+
+def test_healthy_means_the_database_answers_over_the_network(tmp_path):
+    """On its first start the image runs its setup on a server that listens on the Unix socket only.
+
+    A slow setup script keeps that server up for longer than the first health check.
+    """
+    setup = tmp_path / "setup"
+    setup.mkdir()
+    (setup / "slow.sh").write_text("sleep 8\n")
+    setup.chmod(0o755)
+    p = start_services("in-container", extra=("--volume", f"{setup}:/docker-entrypoint-initdb.d:ro"))
+    try:
+        name = f"{p['prefix']}-postgres"
+        wait_healthy(name)
+        query = docker("exec", name, "psql", WF["jobs"]["on-runner"]["env"]["DATABASE_URL"], "-tAc", "SELECT 1", check=False)
+        assert query.returncode == 0 and query.stdout.strip() == "1", query.stderr
     finally:
         stop_services(p)
 

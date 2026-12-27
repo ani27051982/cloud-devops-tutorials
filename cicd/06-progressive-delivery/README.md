@@ -70,7 +70,7 @@ strategy:
           duration: 15s
 ```
 
-Without a traffic router, Argo Rollouts turns a weight into pod counts behind the one Service: new pods = ceil(5 × 20 / 100) = 1, old = 4. `scripts/canary_plan.py` prints this for every step. The first version of a Rollout skips the steps.
+Without a traffic router, Argo Rollouts turns a weight into the closest pod counts behind the one Service: 20% of 5 is 1 new and 4 old pods. A weight that is not a whole number of pods is approximated, and with `maxSurge` the controller may keep one extra pod if that comes closer: `setWeight: 25` still gives 1 new and 4 old, `setWeight: 10` gives 1 new and 5 old (17%). `scripts/canary_plan.py` uses the same rule and prints this for every step. The first version of a Rollout skips the steps.
 
 **Blue/green** sets `activeService` and `previewService`; the controller adds `rollouts-pod-template-hash` to each Service's selector, so each points at exactly one ReplicaSet. `autoPromotionEnabled: false` makes it wait; `scaleDownDelaySeconds: 30` keeps the old pods for a quick switch back.
 
@@ -103,7 +103,7 @@ kubectl -n "$ns" patch rollout "$name" --subresource=status --type=merge -p '{"s
 
 | What breaks | How it shows | Fix |
 |---|---|---|
-| `setWeight: 10` with 5 replicas | 1 pod is 20%, not 10%: the canary gets twice the intended traffic | weights that are whole pods, or a traffic router |
+| `setWeight: 10` with 5 replicas | 1 new and 5 old pods: the canary gets 17% of the traffic, not 10% | weights that are whole pods, or a traffic router |
 | Canary with no pause or analysis | it reaches 100% in a minute, like a rolling update | an indefinite pause or an `AnalysisTemplate` before the big step |
 | Blue/green with `scaleDownDelaySeconds: 0` | switching back means starting the old pods again | keep the old ReplicaSet for a few minutes |
 | A large CRD applied client-side (Argo CD's ApplicationSet in the next lesson is one) | `metadata.annotations: Too long`: the last-applied copy is over 256 KiB | `kubectl apply --server-side` |

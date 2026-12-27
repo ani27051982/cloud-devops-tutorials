@@ -133,9 +133,27 @@ def test_every_bad_file_has_a_case():
     (None, "push", "refs/tags/v1.2.0", "repo:o/r:ref:refs/tags/v1.2.0"),
     (None, "pull_request", "refs/pull/7/merge", "repo:o/r:pull_request"),
     ("staging", "pull_request", "refs/pull/7/merge", "repo:o/r:environment:staging"),
+    ("prod:eu", "push", "refs/heads/main", "repo:o/r:environment:prod%3Aeu"),       # a colon in the name is escaped
 ])
 def test_expected_sub_follows_githubs_default_template(environment, event, ref, sub):
     assert oidc.expected_sub("o/r", environment=environment, event=event, ref=ref) == sub
+
+
+def test_a_repository_with_immutable_subjects_needs_the_ids_in_the_trust_setting():
+    """Repositories created, renamed or transferred after July 15, 2026 have owner and repository ids in sub."""
+    sub = oidc.expected_sub("example-org@123456/orders@456789", environment="production")
+    assert sub == "repo:example-org@123456/orders@456789:environment:production"
+    token = dict(CLAIMS["prod-deploy"], sub=sub)
+    assert not oidc.decide("aws", GOOD["aws"], token)
+    assert not oidc.decide("azure", GOOD["azure"], token)
+    assert oidc.decide("gcp", GOOD["gcp"], token, BINDING), "the GCP condition reads repository and environment, not sub"
+
+    azure = dict(GOOD["azure"], subject=sub)
+    aws = json.loads(json.dumps(GOOD["aws"]))
+    aws["Statement"][0]["Condition"]["StringEquals"]["token.actions.githubusercontent.com:sub"] = sub
+    for cloud, policy in (("aws", aws), ("azure", azure)):
+        assert oidc.lint(cloud, policy) == [] and oidc.decide(cloud, policy, token)
+        assert not oidc.decide(cloud, policy, CLAIMS["prod-deploy"]), "a new owner of the name has other ids"
 
 
 def test_workflow_sub_reads_an_environment_mapping():
@@ -157,6 +175,18 @@ def test_aws_stringlike_globs_and_any_of_lists():
     assert oidc.aws_allows(aws_policy(StringEquals={key: ["repo:x/y:pull_request", prod["sub"]]}), prod)
 
 
+@pytest.mark.parametrize("pattern,message", [
+    ("repo:example-org/orders:*", "admits every branch, tag, pull request and environment"),
+    ("repo:example-org/orders:ref:refs/heads/*", "is a wildcard: it admits more than one branch, tag or environment"),
+    ("repo:example-org@*/orders@*:environment:production", "spans repositories"),
+])
+def test_aws_lint_names_what_a_wildcard_opens(pattern, message):
+    policy = aws_policy(StringEquals={"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"},
+                        StringLike={"token.actions.githubusercontent.com:sub": pattern})
+    (problem,) = oidc.aws_lint(policy)
+    assert message in problem
+
+
 def test_aws_deny_wins_and_not_operators():
     key = "token.actions.githubusercontent.com:sub"
     policy = aws_policy(StringLike={key: "repo:example-org/*"})
@@ -175,10 +205,22 @@ def test_aws_wrong_provider_or_action_never_matches():
     assert not oidc.aws_allows(policy, CLAIMS["prod-deploy"])
 
 
+@pytest.mark.parametrize("action", ["sts:*", "*", "sts:Assume*", "STS:assumerolewithwebidentity", ["sts:TagSession", "sts:AssumeRole*"]])
+def test_aws_action_wildcards_and_case(action):
+    policy = {"Statement": GOOD["aws"]["Statement"] + aws_policy("Deny")["Statement"]}
+    policy["Statement"][1]["Action"] = action
+    assert not oidc.aws_allows(policy, CLAIMS["prod-deploy"]), "a Deny with a wildcard action still denies"
+
+
 def test_aws_unmodelled_conditions_raise_rather_than_guess():
     with pytest.raises(oidc.PolicyError, match="operator"):
         oidc.aws_allows(aws_policy(ForAnyValueStringLike={"token.actions.githubusercontent.com:sub": "*"}),
                         CLAIMS["prod-deploy"])
+    for change in ({"Principal": "*"}, {"NotAction": "sts:AssumeRole"}, {"NotPrincipal": {"Federated": "x"}}):
+        policy = aws_policy()
+        policy["Statement"][0].update(change)
+        with pytest.raises(oidc.PolicyError, match="is not modelled"):
+            oidc.aws_allows(policy, CLAIMS["prod-deploy"])
     with pytest.raises(oidc.PolicyError, match="condition key"):
         oidc.aws_allows(aws_policy(StringEquals={"token.actions.githubusercontent.com:repository": REPO}),
                         CLAIMS["prod-deploy"])
@@ -208,6 +250,32 @@ def test_cel_subset(expr, expected):
 def test_cel_rejects_what_it_does_not_model(expr):
     with pytest.raises(oidc.PolicyError):
         oidc.cel_check(expr)
+
+
+REPO_OPEN, ENV_OPEN = "does not pin assertion.repository", "does not pin assertion.environment"
+
+
+@pytest.mark.parametrize("condition,open_claims", [
+    ("assertion.repository == 'example-org/orders' && assertion.environment == 'production'", []),
+    ("assertion.repository_id == '456789' && assertion.environment == 'production'", []),
+    ("assertion.environment == 'production' && (assertion.repository == 'a/x' || assertion.repository == 'a/y')", []),
+    ("assertion.repository == 'example-org/orders' || assertion.environment == 'production'", [REPO_OPEN, ENV_OPEN]),
+    ("assertion.repository == 'example-org/orders' && assertion.environment != 'staging'", [ENV_OPEN]),
+    ("assertion.repository != 'example-org/billing' && assertion.environment == 'production'", [REPO_OPEN]),
+    ("assertion.repository.startsWith('example-org/') && assertion.environment == 'production'", [REPO_OPEN]),
+    ("assertion.repository == 'example-org/orders' && assertion.environment == 'production' || true", [REPO_OPEN, ENV_OPEN]),
+])
+def test_gcp_lint_follows_the_condition_not_its_spelling(condition, open_claims):
+    problems = oidc.gcp_lint(dict(GOOD["gcp"], attributeCondition=condition), BINDING)
+    assert len(problems) == len(open_claims), problems
+    for text, problem in zip(open_claims, problems):
+        assert text in problem
+
+
+def test_gcp_lint_refuses_a_condition_too_large_to_check():
+    condition = " || ".join(f"assertion.claim{i} == 'v{i}'" for i in range(9))
+    with pytest.raises(oidc.PolicyError, match="too many claims"):
+        oidc.gcp_lint(dict(GOOD["gcp"], attributeCondition=condition), BINDING)
 
 
 def test_gcp_audience_defaults_to_the_provider_resource_name():

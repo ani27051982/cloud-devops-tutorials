@@ -51,11 +51,18 @@ def findings(report: dict) -> list[dict]:
 
 
 def load_allowlist(data: dict | None) -> list[dict]:
-    entries = (data or {}).get("accepted") or []
+    entries = data.get("accepted") if isinstance(data, dict) else data
+    if not isinstance(data or {}, dict) or not isinstance(entries or [], list):
+        raise GateError("allowlist: accepted must be a list of entries")
+    entries = entries or []
     for i, e in enumerate(entries, start=1):
+        if not isinstance(e, dict):
+            raise GateError(f"allowlist entry {i} is not a mapping")
         missing = [k for k in ("id", "reason", "expires") if not e.get(k)]
         if missing:
             raise GateError(f"allowlist entry {i} has no {', '.join(missing)}")
+        if isinstance(e["expires"], dt.datetime):          # YAML reads a date with a time as a datetime
+            e["expires"] = e["expires"].date()
         if not isinstance(e["expires"], dt.date):
             try:
                 e["expires"] = dt.date.fromisoformat(str(e["expires"]))
@@ -76,7 +83,8 @@ def decide(report: dict, fail_on: list[str], ignore_unfixed: bool = True, allowl
         if ignore_unfixed and not f["fixed"]:
             unfixed.append(f["id"])
             continue
-        entry = next((e for e in allowlist or [] if e["id"] == f["id"] and e.get("package", f["package"]) == f["package"]), None)
+        entries = [e for e in allowlist or [] if e["id"] == f["id"] and e.get("package", f["package"]) == f["package"]]
+        entry = max(entries, key=lambda e: e["expires"], default=None)      # a renewed entry counts, not the old one
         if entry and entry["expires"] >= today:
             accepted.append({"id": f["id"], "reason": entry["reason"], "expires": entry["expires"].isoformat()})
             continue
@@ -113,6 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--today", type=dt.date.fromisoformat, help="date for allowlist expiry (tests)")
     args = parser.parse_args(argv)
     fail_on = [s.strip().upper() for s in args.fail_on.split(",") if s.strip()]
+    if not fail_on:
+        print("trivy gate: --fail-on names no severity, so nothing could ever block", file=sys.stderr)
+        return 2
     unknown = set(fail_on) - set(SEVERITIES)
     if unknown:
         print(f"trivy gate: unknown severity {sorted(unknown)}", file=sys.stderr)
@@ -121,6 +132,9 @@ def main(argv: list[str] | None = None) -> int:
         report = json.loads(args.report.read_text(encoding="utf-8"))
         allowlist = load_allowlist(yaml.safe_load(args.allowlist.read_text(encoding="utf-8"))) if args.allowlist else []
         decision = decide(report, fail_on, args.ignore_unfixed, allowlist, args.today)
+    except yaml.YAMLError as err:
+        print(f"trivy gate: the allowlist is not valid YAML: {err}", file=sys.stderr)
+        return 2
     except (OSError, json.JSONDecodeError, GateError, KeyError) as err:
         print(f"trivy gate: {err}", file=sys.stderr)
         return 2

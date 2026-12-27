@@ -17,7 +17,8 @@ kubectl -n c07-git exec deploy/git-server -c git-daemon -- sh -c '
   git clone -q /srv/git/orders.git "$dir"
   cd "$dir"
   sh -c "$1"
-  git -c user.name=gitops-lesson -c user.email=gitops-lesson@example.invalid commit -q -am "$2"
+  git add -A   # also files the change created; commit -a alone leaves them out
+  git -c user.name=gitops-lesson -c user.email=gitops-lesson@example.invalid commit -q -m "$2"
   git push -q origin main
   git rev-parse HEAD
 ' git-commit "$change" "$message"

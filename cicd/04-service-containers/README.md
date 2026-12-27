@@ -40,7 +40,7 @@ Use service containers for dependencies that run as a single container and start
 **Functional**
 
 - Each job starts `postgres:17.12` with the user, password and database that its `DATABASE_URL` uses.
-- The runner waits for `pg_isready -U orders -d orders` to pass (every 5 s, up to 10 tries) before the first step.
+- The runner waits for `pg_isready -h 127.0.0.1 -U orders -d orders` to pass (every 5 s, up to 10 tries) before the first step.
 - `on-runner` publishes `5432:5432` and connects to `localhost`; `in-container` publishes nothing and connects to `postgres`, the service's network alias.
 - `db-smoke.sh` checks that `/version` reports `postgres`, creates an order, restarts the service, reads the order back, and (when `PG_CONTAINER` is set) counts the rows with `psql` inside the service container.
 
@@ -64,13 +64,15 @@ services:
     ports:
       - 5432:5432
     options: >-
-      --health-cmd "pg_isready -U orders -d orders"
+      --health-cmd "pg_isready -h 127.0.0.1 -U orders -d orders"
       --health-interval 5s
       --health-timeout 5s
       --health-retries 10
 ```
 
 `options` is appended to the runner's `docker create` command as is; a Docker health check is the only signal the runner waits for. Without one, steps start as soon as the container is created.
+
+**Why `-h 127.0.0.1`.** On its first start the PostgreSQL image creates the user and the database on a temporary server that listens only on the Unix socket, stops it, and starts the real one. `pg_isready` without `-h` uses that socket, so it can pass during the setup, and the first connection over the network is then refused. The integration test makes the setup take 8 seconds: without `-h` Docker reports `healthy` in the middle of it.
 
 **Reaching it.** Steps on the VM are outside the job's Docker network, so they need a published port and `localhost`. Steps in a job container are on the network, so they use the service id as host name and the container port; no publishing needed, and no port clashes between parallel jobs on one machine.
 
@@ -80,7 +82,7 @@ services:
 
 ```
 docker network create gha-net
-docker run --detach --name gha-postgres --network gha-net --network-alias postgres --env POSTGRES_USER=orders ... --publish 5432:5432 --health-cmd 'pg_isready -U orders -d orders' --health-interval 5s --health-timeout 5s --health-retries 10 postgres:17.12
+docker run --detach --name gha-postgres --network gha-net --network-alias postgres --env POSTGRES_USER=orders ... --publish 5432:5432 --health-cmd 'pg_isready -h 127.0.0.1 -U orders -d orders' --health-interval 5s --health-timeout 5s --health-retries 10 postgres:17.12
 ```
 
 The integration test runs these commands (with a free host port), waits for `docker inspect` to report `healthy`, builds the orders binary and runs `db-smoke.sh`: once on this machine against `localhost`, once inside a `golang:1.27.5-bookworm` container on the network against `postgres:5432`.
@@ -100,13 +102,14 @@ The integration test runs these commands (with a free host port), waits for `doc
 |---|---|---|
 | unit | `tests/unit/test_c04_services.py` | actionlint and the rules (container and service images pinned); each job's `DATABASE_URL` matches the service's user, password, database, host and port; the health check is `pg_isready` with 10 retries; only `on-runner` publishes a port; the docker translation (alias, env, ports, options, host-port override, empty image skipped, random host port); shellcheck on `db-smoke.sh` |
 | regression | `tests/regression/test_c04_commands.py` | the docker commands and the address each job's steps use equal `golden/docker-commands.json` |
-| integration | `tests/integration/test_c04_postgres_service.py` | with Docker: the service becomes healthy; the orders binary on this machine uses PostgreSQL, keeps an order across a restart, and `psql` in the service container counts 1 row; the same from a `golang:1.27.5-bookworm` container on the job network via `postgres:5432`; without `DATABASE_URL` the script says what is missing |
+| integration | `tests/integration/test_c04_postgres_service.py` | with Docker: the service becomes healthy, and only when it answers over the network, also with a slow first start; the orders binary on this machine uses PostgreSQL, keeps an order across a restart, and `psql` in the service container counts 1 row; the same from a `golang:1.27.5-bookworm` container on the job network via `postgres:5432`; without `DATABASE_URL` the script says what is missing |
 
 ## Failure modes
 
 | What breaks | How it shows | Fix |
 |---|---|---|
 | No health check | `connection refused` or `the database system is starting up` in the first test, intermittently | `--health-cmd pg_isready` in `options` |
+| `pg_isready` without `-h` | `healthy` during the image's first-start setup, then `connection refused`, more often on a slow runner | `pg_isready -h 127.0.0.1` |
 | `localhost` from a job container | `connection refused`: localhost is the job container itself | use the service id (`postgres`) as host |
 | Service id as host from a VM job | `no such host` | publish the port and use `localhost` |
 | `ports: [5432]` without a host port | the service gets a random host port | `${{ job.services.postgres.ports[5432] }}`, or `5432:5432` |

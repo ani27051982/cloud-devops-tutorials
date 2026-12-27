@@ -80,6 +80,42 @@ def test_allowlist_dates_written_as_text():
     assert gate.load_allowlist(None) == []
 
 
+CRITICAL = LESSON / "fixtures" / "reports" / "critical-fixed.json"
+
+
+@pytest.mark.parametrize("fail_on", ["", " , "])
+def test_a_gate_without_a_severity_is_an_error_not_a_pass(fail_on, capsys):
+    """--fail-on "$UNSET" must not turn the gate off."""
+    assert gate.main([str(CRITICAL), "--fail-on", fail_on]) == 2
+    assert "--fail-on names no severity" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("text,message", [
+    ("accepted:\n  - id: [\n", "not valid YAML"),
+    ("accepted:\n  - CVE-0000-1001\n", "allowlist entry 1 is not a mapping"),
+    ("accepted: {id: CVE-0000-1001}\n", "accepted must be a list"),
+    ("- id: CVE-0000-1001\n", "accepted must be a list"),
+])
+def test_an_unreadable_allowlist_exits_2(tmp_path, capsys, text, message):
+    path = tmp_path / "allowlist.yaml"
+    path.write_text(text)
+    assert gate.main([str(CRITICAL), "--allowlist", str(path)]) == 2
+    assert message in capsys.readouterr().err
+
+
+def test_an_expiry_with_a_time_counts_as_its_date():
+    (entry,) = gate.load_allowlist({"accepted": [{"id": "CVE-1", "reason": "r", "expires": dt.datetime(2099, 12, 31, 8)}]})
+    assert entry["expires"] == dt.date(2099, 12, 31)
+
+
+def test_a_renewed_entry_counts_when_the_old_one_is_still_listed(tmp_path, capsys):
+    path = tmp_path / "allowlist.yaml"
+    path.write_text("accepted:\n  - {id: CVE-0000-1001, reason: first, expires: 2026-01-31}\n"
+                    "  - {id: CVE-0000-1001, reason: renewed, expires: 2099-12-31}\n")
+    assert gate.main([str(CRITICAL), "--allowlist", str(path), "--today", "2026-06-01"]) == 0
+    assert "accepted until 2099-12-31: CVE-0000-1001 (renewed)" in capsys.readouterr().out
+
+
 def test_gate_runs_as_a_program(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", [str(GATE_PY), str(LESSON / "fixtures" / "reports" / "clean.json")])
     with pytest.raises(SystemExit) as done:

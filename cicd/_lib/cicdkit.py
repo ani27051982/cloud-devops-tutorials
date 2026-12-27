@@ -30,9 +30,12 @@ from testkit import need, sh
 
 PINNED_ACTION = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@(v\d+|[0-9a-f]{40})$")
 PINNED_DOCKER = re.compile(r"^docker://[^:@\s]+(:[A-Za-z0-9_.-]+|@sha256:[0-9a-f]{64})$")
+# Text an outsider writes, anywhere inside one ${{ }}: also in a function call or after ||.
+_IN_EXPR = r"(?:(?!\}\}).)*?"
 UNTRUSTED = re.compile(
-    r"\$\{\{\s*github\.(head_ref|event\.(issue|pull_request|comment|review|review_comment|pages|commits|head_commit|"
-    r"discussion|workflow_run)\b[^}]*\.(title|body|message|name|email|label|ref|head_ref|default_branch|page_name))")
+    r"\$\{\{" + _IN_EXPR + r"\bgithub\.(head_ref|event\.(issue|pull_request|comment|review|review_comment|pages|commits|"
+    r"head_commit|discussion|workflow_run)\b" + _IN_EXPR +
+    r"\.(title|body|message|name|email|label|ref|head_ref|head_branch|default_branch|page_name)\b)", re.S)
 READ_ONLY = {"read", "none"}
 
 

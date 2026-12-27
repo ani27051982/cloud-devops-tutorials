@@ -44,7 +44,7 @@ Use one workflow per deliverable (here: the orders service) with small jobs that
 
 **Functional**
 
-- Push to `main`, a `v*` tag, a pull request, or a manual run (with a `publish` input) start the workflow; only changes under `apps/orders/` count.
+- Push to `main`, a `v*` tag, a pull request, or a manual run (with a `publish` input) start the workflow; for `main` and pull requests only changes under `apps/orders/` count (GitHub does not apply `paths` to tag pushes).
 - `meta` computes `version` (`1.4.2`, `main-0123456`, `pr42-0123456`, `feature-x-0123456`) and `publish` (true for tags and `main`, false for pull requests, the input for manual runs); a tag that is not SemVer fails the run.
 - `build` needs `meta`, `lint` and `test`, runs only when `publish == 'true'`, and exposes the pushed image as an output.
 - `summary` always runs, writes a table of every job's result to the step summary, and fails if any job failed or was cancelled (a skipped `build` is fine).

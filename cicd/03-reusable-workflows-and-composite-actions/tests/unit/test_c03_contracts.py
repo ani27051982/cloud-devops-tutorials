@@ -87,6 +87,14 @@ def test_expressions_are_not_type_checked():
         "job x: input coverage-threshold must be a number, got boolean True"]
 
 
+def test_the_private_module_token_is_set_before_modules_are_downloaded():
+    steps = CALLEE["jobs"]["test"]["steps"]
+    assert any("go mod download" in s.get("run", "") for s in ACTION["runs"]["steps"])
+    token = next(i for i, s in enumerate(steps) if s.get("name") == "Allow private modules")
+    setup = next(i for i, s in enumerate(steps) if s.get("uses") == "./.github/actions/setup-go-cached")
+    assert token < setup, "the composite action runs go mod download, which needs the token for private modules"
+
+
 def test_composite_action():
     assert contract.action_problems(ACTION) == []
     assert contract.check_action_uses(CALLEE, ACTION, "./.github/actions/setup-go-cached") == []
@@ -96,6 +104,8 @@ def test_composite_action():
         "step 1: a run step in a composite action needs shell:",
         "step 1: inputs are pasted into the script; pass them through env:",
         "output v has no value: (composite outputs must map a step output)"]
+    no_spaces = {"runs": {"using": "composite", "steps": [{"shell": "bash", "run": "cd ${{inputs.dir}}"}]}}
+    assert contract.action_problems(no_spaces) == ["step 1: inputs are pasted into the script; pass them through env:"]
     wf = {"jobs": {"t": {"steps": [{"uses": "./.github/actions/setup-go-cached", "with": {"go": "1.27"}}]}}}
     assert contract.check_action_uses(wf, ACTION, "./.github/actions/setup-go-cached") == [
         "job t step 1: required input working-directory is not passed",
@@ -106,8 +116,8 @@ def test_actionlint_checks_composite_action_inputs():
     with tempfile.TemporaryDirectory() as tmp:
         repo = cicdkit.sandbox(LESSON, Path(tmp))
         wf = repo / ".github" / "workflows" / "reusable-go-ci.yml"
-        wf.write_text(wf.read_text().replace("working-directory: ${{ inputs.working-directory }}\n      - name: Allow",
-                                             "workdir: ${{ inputs.working-directory }}\n      - name: Allow"))
+        wf.write_text(wf.read_text().replace("working-directory: ${{ inputs.working-directory }}\n      - name: go test",
+                                             "workdir: ${{ inputs.working-directory }}\n      - name: go test"))
         out = cicdkit.actionlint(repo)
     assert out.returncode == 1
     assert 'missing input "working-directory"' in out.stdout
@@ -127,6 +137,15 @@ def test_coverage_profile_totals():
 def test_bad_profiles(profile, message):
     with pytest.raises(ValueError, match=message):
         gate.total_coverage(profile)
+
+
+def test_coverage_is_compared_before_it_is_rounded(tmp_path, capsys):
+    """5,996 of 10,000 statements print as 60.0%, but they are below a threshold of 60."""
+    profile = tmp_path / "coverage.out"
+    profile.write_text("mode: set\na.go:1.1,2.2 5996 1\na.go:3.1,4.2 4004 0\n")
+    assert gate.main([str(profile), "--threshold", "60"]) == 1
+    assert "coverage 59.96% is below the threshold of 60%" in capsys.readouterr().err
+    assert gate.main([str(profile), "--threshold", "59.96"]) == 0
 
 
 @pytest.mark.parametrize("threshold,code,stream,text", [

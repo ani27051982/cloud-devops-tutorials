@@ -85,9 +85,11 @@ orders:
 
 **Secrets in `if:`.** The `secrets` context cannot be used in a step's `if:`, so the job exposes only a boolean: `HAS_PRIVATE_TOKEN: ${{ secrets.GOPRIVATE_TOKEN != '' }}`.
 
+The step that uses the token comes before the composite action, because that action runs `go mod download`. In the other order a private module fails to download before the token is in place.
+
 **The composite action** declares `runs.using: composite`; every `run:` step needs `shell:`, and its outputs map step outputs (`value: ${{ steps.version.outputs.go-version }}`).
 
-**The checks.** `scripts/contract.py` reads the callee's `workflow_call` block and checks each calling job: required inputs present, no undeclared inputs or secrets, literal values of the declared type (expressions are left to run time), no `runs-on` or `steps`, and every `needs.<job>.outputs.<name>` declared. actionlint does the same for local files; the script also works when the callee is in another repository. `scripts/coverage_gate.py` totals a Go cover profile (a block listed twice counts once, covered if any listing has a hit), the way `go tool cover -func` does.
+**The checks.** `scripts/contract.py` reads the callee's `workflow_call` block and checks each calling job: required inputs present, no undeclared inputs or secrets, literal values of the declared type (expressions are left to run time), no `runs-on` or `steps`, and every `needs.<job>.outputs.<name>` declared. actionlint does the same for local files; the script also works when the callee is in another repository. `scripts/coverage_gate.py` totals a Go cover profile (a block listed twice counts once, covered if any listing has a hit), the way `go tool cover -func` does. It compares the exact value and rounds only the output: 59.96% becomes `coverage=60.0` but does not pass a threshold of 60.
 
 ## Run it
 
@@ -102,7 +104,7 @@ orders:
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_c03_contracts.py` | actionlint and the rules; the contract's inputs, types, secret and outputs, and that outputs map through job and step; the caller keeps the contract and passes secrets by name; each of six bad callers gets exactly its `# expect:` sentence from `contract.py` and its `# actionlint:` message from actionlint; `secrets: inherit`; expressions are not type-checked but literals are; composite action rules, and actionlint reports a missing required action input; coverage totals and bad profiles; the gate's output line and exit codes |
+| unit | `tests/unit/test_c03_contracts.py` | actionlint and the rules; the contract's inputs, types, secret and outputs, and that outputs map through job and step; the caller keeps the contract and passes secrets by name; each of six bad callers gets exactly its `# expect:` sentence from `contract.py` and its `# actionlint:` message from actionlint; `secrets: inherit`; expressions are not type-checked but literals are; the token step comes before `go mod download`; composite action rules, and actionlint reports a missing required action input; coverage totals and bad profiles; 59.96% fails a threshold of 60; the gate's output line and exit codes |
 | regression | `tests/regression/test_c03_contract_golden.py` | the public contract of the reusable workflow and the composite action equals `golden/contract.json`, so any change to it is a visible diff |
 | integration | `tests/integration/test_c03_coverage_gate.py` | on a real cover profile of the orders service, the gate passes at the caller's 50%, reports the same total as `go tool cover -func`, and fails at 99.9% while still writing the output |
 
@@ -116,10 +118,11 @@ orders:
 | Callee asks for more permissions than the caller grants | `The nested job 'test' is requesting 'packages: write', but is only allowed 'packages: none'` | grant on the calling job, least privilege |
 | Composite `run:` without `shell:` | the action fails to load | `shell: bash` on each run step |
 | `${{ inputs.x }}` inside a composite `run:` | input text is executed as shell | pass through `env:` (`action_problems`) |
+| Callee used from another repository while it says `uses: ./.github/actions/...` or runs a script by path | the action or file is not found: `./` is the caller's checkout | reference the action as `$/.github/actions/...` (GitHub resolves `$/` in the callee's repository, actionlint v1.7.10 does not know it yet; [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)) and keep the script inside the action. This lesson's callee works for callers in the same repository only |
 | Callee referenced by branch (`@main`) from another repository | an upstream push changes your pipeline | pin a tag or commit SHA |
 
 ## Real-world notes
 
 - Platform teams keep reusable workflows in one repository (often `<org>/.github` or `<org>/workflows`), tag releases (`@v1`), and let services opt in; a changelog for the contract is as important as for a library.
-- The `workflow_call` contract is the only typed interface in GitHub Actions; teams that rely on it add a check like `contract.py` for callers in other repositories, which actionlint cannot see.
+- The `workflow_call` contract is the only typed interface between one workflow and another; teams that rely on it add a check like `contract.py` for callers in other repositories, which actionlint cannot see.
 - Composite actions are cheaper to adopt (no new job, no extra runner startup) but their steps appear inside the caller's log; reusable workflows show up as separate jobs, which is clearer for long pipelines.
