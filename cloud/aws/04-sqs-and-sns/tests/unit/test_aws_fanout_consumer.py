@@ -153,7 +153,8 @@ def test_a_batch_is_finished_before_its_last_message_is_visible_again():
     assert exposed == [] and c.stats.processed == 10 and q.messages == [] and q.dlq == []
 
 
-@pytest.mark.parametrize("body", ["{not json", '"text"', '{"orderId": 1}', '{"Type": "Notification", "Message": "x"}'])
+@pytest.mark.parametrize("body", ["{not json", '"text"', '{"orderId": 1}', '{"eventId": ["e-1"], "orderId": 1}',
+                                  '{"Type": "Notification", "Message": "x"}'])
 def test_a_malformed_message_does_not_stop_the_others(body):
     """It cannot be handled at all: it backs off to the DLQ like any failure, and the consumer goes on."""
     seen = []

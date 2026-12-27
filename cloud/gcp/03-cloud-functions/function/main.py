@@ -9,6 +9,7 @@ Deployed from this folder (Cloud Functions loads main.py). Run locally with:
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import sys
@@ -18,6 +19,7 @@ import functions_framework
 import gcf_orders
 from gcf_orders import Invalid, created_event, handle_created, parse_order, problem
 
+PUBLISH_TIMEOUT_S = 10
 _publisher = None  # created once per instance and reused across requests
 SEEN: set[str] = set()  # handled order ids of this instance; the README says what a shared store needs
 
@@ -43,9 +45,10 @@ def publish(event: dict) -> str | None:
     future = _publisher.publish(path, json.dumps(event).encode(), ordering_key=key,
                                 type=event["type"], orderId=event["orderId"])
     try:
-        return future.result(timeout=10)
+        return future.result(timeout=PUBLISH_TIMEOUT_S)
     except Exception:
-        _publisher.resume_publish(path, key)  # a failure pauses the key: without this the customer stays blocked
+        with contextlib.suppress(RuntimeError):  # not paused: no answer yet, and the client is still trying
+            _publisher.resume_publish(path, key)  # a failure pauses the key: without this the customer stays blocked
         raise
 
 

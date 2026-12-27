@@ -109,7 +109,8 @@ resource "local_file" "runbook" { ... }
 ```
 
 **Workspaces** (`workspaces/main.tf`): one configuration; the values come from `env/<workspace>.tfvars`;
-the guard compares the two, and a failed guard means no plan is saved and nothing is applied:
+the guard compares the two. When they differ the plan fails and nothing is applied (the file from
+`plan -out` is still written, but marked as errored, and `apply` refuses it):
 
 ```hcl
 resource "terraform_data" "workspace_guard" {

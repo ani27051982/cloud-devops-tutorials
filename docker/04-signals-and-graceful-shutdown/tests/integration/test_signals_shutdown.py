@@ -141,7 +141,9 @@ def test_a_lone_command_in_shell_form_depends_on_the_shell():
     seen = {}
     for name in ("busybox:1.37.0", "python:3.13.18-slim-trixie"):
         with docker_run(name, cmd=["/bin/sh", "-c", "sleep 300"]) as c:
-            time.sleep(0.5)
-            seen[name] = processes(c["name"])
+            deadline = time.monotonic() + 10
+            while "sleep 300" not in (found := processes(c["name"])) and time.monotonic() < deadline:
+                time.sleep(0.1)
+            seen[name] = found
     assert seen["busybox:1.37.0"] == ["sleep 300"]
     assert seen["python:3.13.18-slim-trixie"] == ["/bin/sh -c sleep 300", "sleep 300"]

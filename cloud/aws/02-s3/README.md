@@ -57,7 +57,7 @@ This lesson builds the bucket so none of the three can happen, and puts a number
 - Versioning enabled; delete creates a marker; undelete and roll back without losing history.
 - Default encryption SSE-KMS with a customer key and a bucket key; uploads carry the key explicitly.
 - Bucket policy: deny plain HTTP, deny TLS below 1.2, deny uploads naming another KMS key, deny downloads whose signature is older than 10 minutes.
-- Lifecycle: `exports/` to STANDARD_IA at 30 days, GLACIER_IR at 90, expire at 365; noncurrent versions to IA at 30 days, deleted at 60 days; abort incomplete multipart uploads after 7 days; `tmp/` gone after 1 day; expired delete markers removed.
+- Lifecycle: `exports/` to STANDARD_IA at 30 days, GLACIER_IR at 90, expire at 365; noncurrent versions to IA at 30 days, deleted at 60 days; abort incomplete multipart uploads after 7 days; `tmp/` expires after 1 day and is deleted a day later; expired delete markers removed.
 - Presigned GET for 1 s to 1 h; presigned PUT only under `uploads/` and bound to one content type.
 
 **Non-functional**

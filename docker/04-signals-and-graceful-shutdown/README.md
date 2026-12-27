@@ -83,7 +83,7 @@ EOF
 
 Without `exec`, `sh` forks `/orders` as a child, stays PID 1, and never forwards the signal. With it, the shell process becomes `/orders`. The integration test reads the process table (`docker top`): `["/orders"]` versus `["/bin/sh /entrypoint.sh", "/orders"]`.
 
-Shell form is subtler. busybox `sh -c "/orders"` execs the last command of the line, so on Alpine and busybox images it works by accident; the pipe to `tee` forces the shell to stay. dash, which is `/bin/sh` on Debian and Ubuntu images, never does this: on `python:3.13.18-slim-trixie` a plain `CMD python -m orders` leaves `sh -c` as PID 1 and ends in 137. So `pid1_check.py` answers "maybe" for a shell form without `exec`, "yes" when its last command starts with `exec`, and "NO" when a pipe, a trap or `&` keeps the shell in every case. It reads `["sh", "-c", "..."]` the same way, and also says "maybe" for a script it cannot see because the Dockerfile copies it from a file.
+Shell form is subtler. busybox `sh -c "/orders"` execs the last command of the line, so on Alpine and busybox images it works by accident; the pipe to `tee` forces the shell to stay. The dash that Debian and Ubuntu images have as `/bin/sh` does not: on `python:3.13.18-slim-trixie` a plain `CMD python -m orders` leaves `sh -c` as PID 1 and ends in 137. So `pid1_check.py` answers "maybe" for a shell form without `exec`, "yes" when its last command starts with `exec`, and "NO" when a pipe, a trap or `&` keeps the shell in every case. It reads `["sh", "-c", "..."]` the same way, and also says "maybe" for a script it cannot see because the Dockerfile copies it from a file.
 
 tini is a static init of under 1 MB that forwards signals to its child and reaps zombies:
 

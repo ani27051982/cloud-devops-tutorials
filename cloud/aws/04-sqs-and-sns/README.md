@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (54 unit and regression tests, 8 integration tests).
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (55 unit and regression tests, 8 integration tests).
 
 Builds on [03-lambda-and-api-gateway](../03-lambda-and-api-gateway/) (the orders API that publishes the events) and [01-iam-least-privilege](../01-iam-least-privilege/) (the queue policies are IAM documents). Equivalents: [azure/04-service-bus](../../azure/04-service-bus/), [gcp/04-pubsub](../../gcp/04-pubsub/). Related in engineering-tutorials: [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues), [system-design/messaging/exactly-once](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/exactly-once) and [system-design/patterns/retry-backoff](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/retry-backoff).
 
@@ -105,7 +105,7 @@ else:
 
 **A batch shares one clock.** The visibility timeout of all messages in a batch starts at the receive, but this consumer handles them one after another. With ten messages of 5 s each, the seventh would start after 30 s, when it is already visible again: another consumer takes it, and each such round costs one of its three receives, until a message that nobody ever tried lands in the DLQ. So `poll` asks for 5 messages: even at the worst case the last one ends at 5 x, inside the 6 x of the timeout. To take ten, handle them in parallel, or extend the timeout of the ones that wait.
 
-**Backoff without a scheduler.** On failure, the consumer sets the message's visibility to `5 * 2 ** (receives - 1)` seconds, using `ApproximateReceiveCount`. The message comes back later by itself; after `maxReceiveCount` receives SQS moves it to the DLQ. A body that is not JSON, or has no `eventId`, goes the same way: it must not end the loop, or one bad message would stop the queue for all the others.
+**Backoff without a scheduler.** On failure, the consumer sets the message's visibility to `5 * 2 ** (receives - 1)` seconds, using `ApproximateReceiveCount`. The message comes back later by itself; after `maxReceiveCount` receives SQS moves it to the DLQ. A body that is not JSON, or has no `eventId` in text form, goes the same way: it must not end the loop, or one bad message would stop the queue for all the others.
 
 ## Run it
 

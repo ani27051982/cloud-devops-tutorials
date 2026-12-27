@@ -156,6 +156,8 @@ class Consumer:
         try:
             event = event_of(m)
             key = event["eventId"]
+            if not isinstance(key, str):
+                raise TypeError("eventId must be a string")
         except (ValueError, KeyError, TypeError):  # not JSON, or no event: only the DLQ can take it
             self._failed(m)
             return

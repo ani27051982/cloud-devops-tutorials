@@ -31,6 +31,12 @@ def verdict(tmp_path, body: str) -> bool | None:
     ("CMD exec /orders $(cat /args)", True),
     ("CMD /orders $(cat /args)", None),
     ("CMD exec /orders | tee /tmp/log", False),
+    ("CMD migrate | tee /tmp/log && exec /orders", True),  # that pipe is over when exec runs
+    ("CMD exec /orders $(sort /args | uniq)", True),       # and this one belongs to the substitution
+    ("CMD sidecar & exec /orders", True),
+    ("CMD sidecar & /orders", None),
+    ("CMD /orders & wait", False),
+    ("CMD /orders &", False),
     ("CMD /orders 2>&1 | tee /tmp/log", False),
     ("CMD trap 'echo bye' TERM; /orders", False),
     ("CMD echo starting && /orders", None),

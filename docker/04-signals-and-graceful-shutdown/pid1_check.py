@@ -30,17 +30,22 @@ from dockerlib import exec_form, stages  # noqa: E402
 
 INITS = ("tini", "dumb-init", "docker-init")
 SHELLS = ("sh", "ash", "dash", "bash")
+BACKGROUND = r"(?<![&>])&(?![&>])"  # a lone &, not && and not the & of 2>&1 or &>file
 
 
 def shell_verdict(line: str) -> dict:
     """PID 1 of `sh -c line`."""
-    if re.search(r"(?<!\|)\|(?!\|)|&\s*$", line):
-        return {"pid1": "/bin/sh -c (a pipe, a trap or & keeps the shell)", "sigterm_reaches_app": False}
-    last = [part.strip() for part in re.split(r"&&|;|\n", line) if part.strip()][-1:]
+    stays = {"pid1": "/bin/sh -c (a pipe, a trap or & keeps the shell)", "sigterm_reaches_app": False}
+    line = re.sub(r"\$\([^()]*\)", "", line)  # a command substitution is over before the command starts
+    if re.search(rf"{BACKGROUND}\s*$", line):
+        return stays
+    last = [part.strip() for part in re.split(rf"&&|;|\n|{BACKGROUND}", line) if part.strip()][-1:]
+    if last and re.search(r"(?<!\|)\|(?!\|)", last[0]):
+        return stays
     if last and last[0].startswith("exec ") and "||" not in line:
         return {"pid1": "the command after exec", "sigterm_reaches_app": True}
-    if re.search(r"\btrap\b", line):
-        return {"pid1": "/bin/sh -c (a pipe, a trap or & keeps the shell)", "sigterm_reaches_app": False}
+    if re.search(r"\btrap\b", line) or (last == ["wait"] and re.search(BACKGROUND, line)):
+        return stays
     return {"pid1": "/bin/sh -c or the last command, depending on the shell", "sigterm_reaches_app": None}
 
 

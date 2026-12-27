@@ -26,7 +26,7 @@ flowchart LR
 Before Kubernetes 1.22, every pod got a non-expiring token for its namespace's `default` ServiceAccount mounted at `/var/run/secrets/kubernetes.io/serviceaccount`, whether it needed one or not. Today tokens are short-lived (an hour, refreshed by the kubelet), but they are still mounted by default, and a token is only as dangerous as the permissions behind it. The common shortcuts make that a lot:
 
 - binding `cluster-admin` (or `edit` cluster-wide) to a CI ServiceAccount, because a deploy failed with Forbidden once: a token leaked from CI logs then owns every namespace;
-- `resources: ["*"]` (or `pods/*`) with `create`, which includes `pods/exec`, so "manage pods" quietly means "shell into any container and read its environment"; `pods` alone does not include it, but whoever can create pods can run anything as any ServiceAccount of the namespace;
+- `resources: ["*"]` with `create`, which includes `pods/exec`, so "manage pods" quietly means "shell into any container and read its environment"; `pods` alone does not include it (nor does `pods/*`, which is no wildcard in RBAC and matches nothing), but whoever can create pods can run anything as any ServiceAccount of the namespace;
 - `get secrets` granted for one Secret but written as a `list`, which returns every Secret in the namespace;
 - every app sharing the `default` ServiceAccount, so a permission added for one workload applies to all.
 

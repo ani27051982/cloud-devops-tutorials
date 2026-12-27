@@ -78,12 +78,19 @@ def test_every_provider_targets_the_emulator():
         assert set(aws["endpoints"][0].values()) == {"var.aws_endpoint"}
 
 
+# The stand-ins wait for each other's line in $LOG instead of for a fixed time, so a slow machine
+# cannot change the order; only a make that does not wait misses the last line.
 STAND_IN_TERRAFORM = """#!/bin/sh
 exec >/dev/null 2>&1  # or the test would wait for this process, not for make
 echo "start $*" >> "$LOG"
 case "$*" in *-lock-timeout=0s*) exit 1;; esac
-/bin/sleep 1
+i=0; until grep -q "lock-timeout=0s" "$LOG" || [ $((i += 1)) -gt 300 ]; do /bin/sleep 0.1; done
+/bin/sleep 0.5
 echo "done $*" >> "$LOG"
+"""
+
+STAND_IN_SLEEP = """#!/bin/sh
+i=0; until grep -q start "$LOG" || [ $((i += 1)) -gt 300 ]; do /bin/sleep 0.1; done
 """
 
 
@@ -94,7 +101,7 @@ def test_lock_demo_waits_for_the_first_apply_and_runs_its_slow_step_every_time(t
     (lesson / "app").mkdir(parents=True)
     bin_dir.mkdir()
     shutil.copy(LESSON / "Makefile", lesson)
-    for name, script in (("terraform", STAND_IN_TERRAFORM), ("sleep", "#!/bin/sh\nexec /bin/sleep 0.3\n")):
+    for name, script in (("terraform", STAND_IN_TERRAFORM), ("sleep", STAND_IN_SLEEP)):
         (bin_dir / name).write_text(script)
         (bin_dir / name).chmod(0o755)
     sh(["make", "-C", str(lesson), "lock-demo", f"TF={bin_dir / 'terraform'}"], timeout=60,

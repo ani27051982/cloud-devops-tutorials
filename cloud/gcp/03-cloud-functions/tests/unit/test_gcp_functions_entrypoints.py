@@ -10,6 +10,7 @@ from concurrent.futures import Future
 
 import functions_framework
 import pytest
+from google.api_core.exceptions import NotFound
 from google.cloud import pubsub_v1
 
 import gcf_orders
@@ -50,10 +51,15 @@ def test_problem_responses(http):
 
 
 class FakePublisher:
-    """The parts of pubsub_v1.PublisherClient that main.publish uses; `down` makes the next publish fail."""
+    """The parts of pubsub_v1.PublisherClient that main.publish uses.
+
+    `down` makes the next publish fail for good, which pauses its key; `slow` leaves it unanswered, as in an
+    outage: with ordering on, the client then retries without end and the key is not paused.
+    """
 
     def __init__(self, publisher_options=None):
-        self.options, self.sent, self.down, self.paused = publisher_options, [], False, set()
+        self.options, self.sent, self.paused = publisher_options, [], set()
+        self.down = self.slow = False
 
     def topic_path(self, project, topic):
         return f"projects/{project}/topics/{topic}"
@@ -65,13 +71,15 @@ class FakePublisher:
             self.paused.add(ordering_key)  # as the client does: later events of this key would overtake it
         future = Future()
         if self.down:
-            future.set_exception(TimeoutError("Pub/Sub unavailable"))
-        else:
+            future.set_exception(NotFound("no such topic"))
+        elif not self.slow:
             self.sent.append((path, json.loads(data), ordering_key, attributes))
             future.set_result("m-1")
         return future
 
     def resume_publish(self, path, ordering_key):
+        if ordering_key not in self.paused:
+            raise RuntimeError("Ordering key is not paused.")
         self.paused.discard(ordering_key)
 
 
@@ -98,12 +106,21 @@ def test_the_event_matches_what_the_pubsub_lesson_subscribes_to(deployed):
 
 
 def test_a_failed_publish_does_not_block_the_customer(monkeypatch, deployed):
-    with pytest.raises(TimeoutError):
-        monkeypatch.setattr(main, "_publisher", FakePublisher())
+    monkeypatch.setattr(main, "_publisher", FakePublisher())
+    with pytest.raises(NotFound):
         main._publisher.down = True
         main.publish({"type": "order.created", "orderId": "o-1", "customerId": "c-42"})
     main._publisher.down = False
     assert main.publish({"type": "order.created", "orderId": "o-1", "customerId": "c-42"}) == "m-1"
+
+
+def test_a_publish_without_an_answer_is_reported_as_a_timeout(monkeypatch, deployed):
+    """The key is not paused then, and resume_publish refuses it: that must not hide what went wrong."""
+    monkeypatch.setattr(main, "_publisher", FakePublisher())
+    monkeypatch.setattr(main, "PUBLISH_TIMEOUT_S", 0.01, raising=False)
+    main._publisher.slow = True
+    with pytest.raises(TimeoutError):
+        main.publish({"type": "order.created", "orderId": "o-1", "customerId": "c-42"})
 
 
 def push(client, data: bytes, message_id: str):

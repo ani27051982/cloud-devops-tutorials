@@ -13,7 +13,7 @@ columns:
     color: red
     boxes:
       - {id: pab, title: Block Public Access, lines: [all four switches on, BucketOwnerEnforced]}
-      - {id: policy, title: bucket policy, lines: [deny http and TLS < 1.2, deny other KMS keys, deny signatures > 10 min]}
+      - {id: policy, title: bucket policy, lines: [deny http and TLS < 1.2, deny other KMS keys, deny GET signed > 10 min]}
   - name: Storage
     color: blue
     boxes:
