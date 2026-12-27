@@ -20,6 +20,7 @@ flowchart LR
   E[edit orders.conf] -->|drift| F[local_file.rendered_config]
   T[terraform_data.config_version] -->|replaces| C
   C -->|mounts /data| V[(docker_volume.data<br/>prevent_destroy)]
+  D[new motd value] -->|ignored| M
   M[local_file.motd<br/>ignore_changes content]
 ```
 
