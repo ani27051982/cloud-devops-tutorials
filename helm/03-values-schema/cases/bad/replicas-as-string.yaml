@@ -1,4 +1,5 @@
-# A quoted number: YAML makes it a string, the template would render replicas: "3".
+# A quoted number: YAML makes it a string. The template would still print replicas: 3, but toYaml keeps
+# the quotes and a comparison such as gt fails, so the wrong type is refused here.
 # Author: Animesh Kumar Dubey
 # expect: at '/replicaCount': got string, want integer
 replicaCount: "3"

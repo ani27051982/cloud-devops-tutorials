@@ -29,7 +29,7 @@ Inside the cluster, "pods are Ready" is still not "the service works": a Service
 
 ## When to use it and when not to
 
-**helm-unittest** for every chart with logic (conditionals, helpers, defaults): it runs in milliseconds (15 tests in about 40 ms) and needs no cluster. **ct lint** in CI for every chart repository: it adds Chart.yaml schema checks, yamllint and one `helm lint` per `ci/*-values.yaml`. **helm test** for smoke checks after install or upgrade, run by your pipeline or by Argo CD as a post-sync hook.
+**helm-unittest** for every chart with logic (conditionals, helpers, defaults): it runs in milliseconds (15 tests in about 40 ms) and needs no cluster. **ct lint** in CI for every chart repository: it adds Chart.yaml schema checks, yamllint and one `helm lint` per `ci/*-values.yaml`. **helm test** for smoke checks after install or upgrade, run by your pipeline (Argo CD ignores `helm.sh/hook: test`; there the same pod is a `PostSync` hook).
 
 **Do not** turn `helm test` into an end-to-end suite: it runs inside the release's namespace, with the release's permissions, and a slow or flaky test blocks every deploy. Do not unit-test what kubeconform already checks (field types); test your decisions.
 
@@ -39,7 +39,7 @@ Inside the cluster, "pods are Ready" is still not "the service works": a Service
 
 - Four helm-unittest suites (deployment, service, test hook, NOTES; 15 tests) pass, and every non-helper template has a suite.
 - Breaking the readiness path makes the suite fail.
-- The test hook pod (`helm.sh/hook: test`, `restartPolicy: Never`, non-root, pinned `curlimages/curl:8.24.0`) checks readiness, the greeting the release was installed with (or `tests.expectedGreeting`), and creates then reads an order.
+- The test hook pod (`helm.sh/hook: test`, `restartPolicy: Never`, non-root, pinned `curlimages/curl:8.24.0`) checks readiness, the greeting the release was installed with (or `tests.expectedGreeting`), and creates an order.
 - `helm template --skip-tests` leaves the hook out.
 - `ct lint` passes with this lesson's `ct.yaml`, `ct/lintconf.yaml` and `ct/chart_schema.yaml`.
 
@@ -77,7 +77,7 @@ Each test sets values, renders the listed templates in memory and asserts on pat
 **The test hook** (`templates/tests/test-connection.yaml`) is a pod annotated `helm.sh/hook: test`. `helm install` does not create it; `helm test orders` does, waits for it, and reports `Succeeded` or `Failed`:
 
 ```sh
-curl -fsS --retry 5 --retry-connrefused --retry-delay 2 http://orders:80/healthz/ready
+curl -fsS --connect-timeout 2 --retry 5 --retry-all-errors --retry-delay 2 http://orders:80/healthz/ready
 version=$(curl -fsS http://orders:80/version)
 echo "$version" | grep -q '"greeting":"bonjour"' || { echo 'expected greeting bonjour'; exit 1; }
 ```
@@ -107,7 +107,8 @@ echo "$version" | grep -q '"greeting":"bonjour"' || { echo 'expected greeting bo
 |---|---|---|
 | Template refactor changes behaviour | lint passes, pods never Ready | assert the decision in a unit test (this lesson's probe test) |
 | Test pod deleted on success and failure | nothing to read after a failed `helm test` | `before-hook-creation`, and `helm test --logs` |
-| `helm test` without a timeout | a hanging curl blocks the pipeline for 5 minutes | `curl --retry` with limits, `helm test --timeout 3m` |
+| `helm test` without a timeout | a hanging curl blocks the pipeline for 5 minutes | `curl --connect-timeout` and `--retry`, `helm test --timeout 3m` |
+| `helm test` in the same second as the install | the pod runs before its node routes the new Service (up to about 0.6 s here): connection refused, or the request leaves the cluster | `--retry-all-errors` on the first call (`--retry` alone gives up on most errors) |
 | helm-unittest run on the repository folder | `__snapshot__` folders appear in the working tree, or `read-only file system` | run on a copy (this lesson) |
 | ct maintainer check | `Error validating maintainer ... 404` on private repos or non-GitHub names | `validate-maintainers: false` |
 | ct in a container on a CI checkout | `detected dubious ownership in repository` | `safe.directory` via `GIT_CONFIG_*` |

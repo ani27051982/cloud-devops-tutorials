@@ -48,7 +48,7 @@ def test_install_upgrade_fail_and_rollback():
         assert hist[0]["description"] == "Install complete"
         assert hist[1]["description"] == "Upgrade complete"
         assert "failed" in hist[2]["description"].lower()
-        assert hist[2]["status"] in ("failed", "superseded")
+        assert hist[2]["status"] == "failed"
         assert hist[3]["description"] == "Rollback to 2"
         assert hist[3]["status"] == "deployed"
         assert [h["status"] for h in hist[:2]] == ["superseded", "superseded"]

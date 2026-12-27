@@ -25,3 +25,11 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 environment: {{ . }}
 {{- end }}
 {{- end -}}
+
+{{/*
+A value as text. Helm reads every number in a values file as a float64, so toString prints 12345678
+as 1.2345678e+07; toJson keeps the digits. A string is passed through unchanged.
+*/}}
+{{- define "common.string" -}}
+{{- if kindIs "string" . }}{{ . }}{{ else }}{{ toJson . }}{{ end -}}
+{{- end -}}

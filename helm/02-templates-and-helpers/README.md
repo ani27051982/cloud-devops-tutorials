@@ -26,7 +26,7 @@ flowchart LR
 
 Kubernetes restarts pods when the **pod template** changes, not when a ConfigMap they read changes. Edit the greeting in a ConfigMap and nothing happens: pods that read it as an environment variable keep the old value until something else restarts them, possibly days later, possibly only some of them (two versions of the config in production at once). The fix is to put a hash of the config into the pod template, so a config change is a template change. Done by hand it is forgotten; done in a helper it is automatic.
 
-The second problem is copy-paste. The first chart's labels block appears in every object; a chart with eight objects has eight copies, and the one you forget to update makes a Service select nothing. Named templates (`define` / `include`) keep one copy. In this chart the label block is written once and used five times.
+The second problem is copy-paste. The first chart's labels block appears in every object; a chart with eight objects has eight copies, and the one you forget to update makes a Service select nothing. Named templates (`define` / `include`) keep one copy. In this chart the label block is written once and used by four objects.
 
 ## When to use it and when not to
 
@@ -63,7 +63,13 @@ The second problem is copy-paste. The first chart's labels block appears in ever
 
 The render stops with that message. It is the template-time cousin of the JSON schema in [03-values-schema](../03-values-schema/), and only checks presence.
 
-**range over a map** is ordered by key (Go templates sort map keys), so `extraEnv: {SHUTDOWN_GRACE_SECONDS: 20, DRAIN_DELAY_SECONDS: 5}` always renders `DRAIN_DELAY_SECONDS` first and the golden stays stable. `toString | quote` turns `20` into `"20"`; an unquoted number in `env[].value` is rejected by the API server.
+**range over a map** is ordered by key (Go templates sort map keys), so `extraEnv: {SHUTDOWN_GRACE_SECONDS: 20, DRAIN_DELAY_SECONDS: 5}` always renders `DRAIN_DELAY_SECONDS` first and the golden stays stable. `quote` turns `20` into `"20"`; an unquoted number in `env[].value` is rejected by the API server.
+
+**Numbers need care.** Helm reads every number in a values file as a float64, so `quote` or `toString` alone prints `12345678` as `1.2345678e+07` and `1000000` as `1e+06` (`--set` parses integers and does not show it). The service would then fail to parse its own setting. `orders.string` passes strings through and prints everything else with `toJson`, which keeps the digits:
+
+```gotemplate
+value: {{ include "orders.string" $value | quote }}
+```
 
 **with** changes the scope (`.`) to the value and skips the block when it is empty:
 
@@ -100,7 +106,7 @@ It renders the ConfigMap template again and hashes the text: 64 hex characters i
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_h02_templates.py` | lint and kubeconform for default, dev and prod; `required` message; registry with and without `/`; `tpl` with release and chart data; map range sorted and quoted; `with` drops empty blocks; nested range with `$`; checksum changes only with config; GREETING comes from the ConfigMap |
+| unit | `tests/unit/test_h02_templates.py` | lint and kubeconform for default, dev and prod; `required` message; registry with and without `/`; `tpl` with release and chart data; map range sorted and quoted; `12345678` from a values file keeps its digits; `with` drops empty blocks; nested range with `$`; checksum changes only with config; GREETING comes from the ConfigMap |
 | regression | `tests/regression/test_h02_golden.py` | `golden/default.yaml`, `dev.yaml`, `prod.yaml` (161 non-empty lines for prod) |
 | integration | `tests/integration/test_h02_rollout.py` | on kind: 2 to 3 replicas keeps the original pods; a greeting change replaces all 3 and `/version` serves it |
 
@@ -109,15 +115,16 @@ It renders the ConfigMap template again and hashes the text: 64 hex characters i
 | What breaks | How it shows | Fix |
 |---|---|---|
 | No checksum annotation | ConfigMap updated, pods keep the old value until they happen to restart | `checksum/config` on the pod template (this lesson) |
-| Checksum over the whole rendered file | the ConfigMap's labels include the chart version, so a chart bump rolls the pods even when the data did not change | accept it (a chart bump is a deploy), or hash only the data: `{{ .Values.config | toJson | sha256sum }}` |
+| Checksum over the whole rendered file | the ConfigMap's labels include the chart version, so a chart bump rolls the pods even when the data did not change | accept it (a chart bump is a deploy), or hash only the data: `{{ .Values.config \| toJson \| sha256sum }}` |
 | `template` instead of `include` | wrong indentation, `nindent` cannot be applied, YAML parse error | always `include` |
-| `.` inside `range` | `nil pointer evaluating interface {}.Release` | use `$` for the root |
-| Unquoted numbers in env | `cannot unmarshal number into Go struct field EnvVar.value of type string` | `toString | quote` |
+| `.` inside `range` | `can't evaluate field Chart in type string` (over strings), `nil pointer evaluating interface {}.Name` for `.Release.Name` (over maps) | use `$` for the root |
+| Unquoted numbers in env | `.env[name="A"].value: expected string, got ...` from the server-side apply Helm 4 uses | `quote` |
+| `toString \| quote` on a large number | the pod gets `1e+06` instead of `1000000`, with no error from Helm or Kubernetes | `orders.string` (this lesson), or write the number as a string in the values |
 | `tpl` on user-supplied text | arbitrary template execution, including `lookup` | only `tpl` values the chart owner writes |
 | Missing required value | a Deployment with image `:dev` that never pulls | `required` (render time) or a schema (03) |
 
 ## Real-world notes
 
-- The checksum pattern is in most public charts (Bitnami, ingress-nginx); tools such as Reloader or Kustomize's `configMapGenerator` hash suffix solve the same problem outside Helm.
+- The checksum pattern is in many public charts (Bitnami, for example); tools such as Reloader or Kustomize's `configMapGenerator` hash suffix solve the same problem outside Helm.
 - Large organisations keep their helpers in a library chart ([05](../05-dependencies-and-library-charts/)) so every team's chart gets the same labels, which is what cost allocation and alerting select on.
 - `helm template` with goldens per values file is cheap insurance: a helper change that alters 40 charts shows up as a diff in review, not as an incident.

@@ -43,7 +43,7 @@ def test_job_fails_fast_and_never_restarts_forever():
     job = one(docs(), "Job")
     spec = job["spec"]
     assert spec["backoffLimit"] == 1
-    assert spec["activeDeadlineSeconds"] == 300, "must be shorter than helm --timeout (5m in the tests)"
+    assert spec["activeDeadlineSeconds"] == 300, "must be shorter than helm --timeout (8m in the tests)"
     pod = spec["template"]["spec"]
     assert pod["restartPolicy"] == "Never"
     c = pod["containers"][0]
@@ -97,6 +97,13 @@ def test_postgres_secret_url_escapes_the_password():
     assert secret["stringData"]["url"] == (
         "postgres://orders:p%40ss%20w%2Brd@db-postgres.shop.svc.cluster.local:5432/orders?sslmode=disable")
     assert "auth.password is required" in helmkit.template(POSTGRES, check=False).stderr
+
+
+def test_postgres_is_ready_only_when_it_answers_over_the_network():
+    """The image's first-start setup runs on a server that listens on the Unix socket only: do not probe the socket."""
+    docs_ = helmkit.render_docs(POSTGRES, release="db", sets={"auth.password": "test"})
+    probe = one(docs_, "StatefulSet")["spec"]["template"]["spec"]["containers"][0]["readinessProbe"]
+    assert "pg_isready -q -h 127.0.0.1" in probe["exec"]["command"][-1]
 
 
 def test_migrate_script_is_valid_posix_sh():

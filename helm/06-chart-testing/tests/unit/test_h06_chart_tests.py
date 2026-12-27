@@ -67,6 +67,9 @@ def test_the_test_hook_pod():
     script = spec["containers"][0]["args"][0]
     assert "set -eu" in script and "http://orders:80/version" in script
     assert '"greeting":"hello"' in script
+    # Right after an install a node may not route the new Service yet: give up quickly, and try again on any error.
+    ready = next(line for line in script.splitlines() if "/healthz/ready" in line)
+    assert "--connect-timeout 2" in ready and "--retry-all-errors" in ready
 
 
 def test_helm_template_skip_tests_drops_the_hook():

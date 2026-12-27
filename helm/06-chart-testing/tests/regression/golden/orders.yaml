@@ -124,7 +124,8 @@ spec:
       args:
         - |
           set -eu
-          curl -fsS --retry 5 --retry-connrefused --retry-delay 2 http://orders:80/healthz/ready
+          # Right after an install the nodes may not route the new Service yet: retry on any error.
+          curl -fsS --connect-timeout 2 --retry 5 --retry-all-errors --retry-delay 2 http://orders:80/healthz/ready
           echo
           version=$(curl -fsS http://orders:80/version)
           echo "$version"

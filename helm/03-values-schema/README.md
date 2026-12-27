@@ -21,7 +21,7 @@ flowchart LR
 
 ## The problem
 
-Helm values are untyped YAML. Without a schema, `replicas: 3` (the chart reads `replicaCount`) is silently ignored and you ship 2 pods; `replicaCount: "3"` renders `replicas: "3"` and the API server rejects the Deployment only at install time; `memory: 64M` is 64,000,000 bytes, not 64 MiB, and the pod is OOM-killed 5% earlier than you planned; `tag: latest` installs fine and makes rollbacks meaningless. Each of these is found minutes later in a cluster, or never. A schema finds all nine cases in this lesson in under a second, at `helm lint` time, with a JSON pointer to the bad key.
+Helm values are untyped YAML. Without a schema, `replicas: 3` (the chart reads `replicaCount`) is silently ignored and you ship 2 pods; `replicaCount: three` renders `replicas: three` and the API server rejects the Deployment only at install time; `memory: 64M` is 64,000,000 bytes, not 64 MiB, and the pod is OOM-killed 5% earlier than you planned; `tag: latest` installs fine and makes rollbacks meaningless. Each of these is found minutes later in a cluster, or never. A schema finds all nine cases in this lesson in under a second, at `helm lint` time, with a JSON pointer to the bad key.
 
 ## When to use it and when not to
 
@@ -99,7 +99,7 @@ The two nested lines come out in either order from run to run (the validator wal
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_h03_schema.py` | draft 2020-12, closed at the top; values.yaml and templates agree with the schema; 3 good files lint and pass kubeconform; each of the 9 bad files fails both lint and template with its expected message and renders nothing; `--set` is validated; the prod rule applies only in prod |
+| unit | `tests/unit/test_h03_schema.py` | draft 2020-12, closed at the top; values.yaml and templates agree with the schema; 3 good files lint and pass kubeconform; each of the 9 bad files fails both lint and template with its expected message and renders nothing; `--set` is validated; the prod rule applies only in prod; a closed parent refuses its subchart's section and a closed subchart refuses `global` |
 | regression | `tests/regression/test_h03_errors.py` | the error lines for all 9 bad cases equal `golden/schema-errors.json` |
 | integration | `tests/integration/test_h03_install.py` | on kind: a bad install leaves no release, Deployment, Service or release Secret; a bad upgrade leaves the history at revision 1 `deployed` |
 
@@ -110,12 +110,12 @@ The two nested lines come out in either order from run to run (the validator wal
 | No `additionalProperties: false` | typo keys ignored, defaults used silently | close every object you own |
 | Closing a free-form map | users cannot add annotations | `"additionalProperties": {"type": "string"}` for maps |
 | Schema and templates drift | a new value works but is unvalidated, or a schema key nobody reads | the two walking unit tests |
-| Subchart values | the parent's schema does not see them; each subchart validates its own section | give each chart its own schema |
+| Closed schemas and subcharts | the parent's schema is checked against all values, subchart sections included, and Helm adds `global` to every subchart's values: `additional properties 'orders' not allowed`, `additional properties 'global' not allowed` | name each subchart as a property in the parent's schema, allow `global` in a chart that is used as a subchart (this one would need it); each subchart still validates its own section |
 | Terse messages (`'not' failed`) | users do not know what to change | add `description`, or a template `fail` with a sentence for the most common mistakes |
 | Grepping error text in CI | breaks when Helm or the validator changes wording | the golden file catches it on upgrade |
 
 ## Real-world notes
 
-- Big public charts generate the schema from annotated `values.yaml` (helm-values-schema-json, helm-docs), so the schema and the defaults never drift.
+- Big public charts generate the schema from annotated `values.yaml` (helm-values-schema-json, helm-schema), so the schema and the defaults never drift.
 - Editors pick up `values.schema.json` through the YAML language server (`# yaml-language-server: $schema=...`), so users see the errors while typing.
 - Platform teams add organisation rules here (`environment` enum, prod minimums) instead of in admission webhooks: the error appears in the pull request, not at deploy time. Admission policies (Kyverno, Gatekeeper) still back them up for anything not deployed by this chart.

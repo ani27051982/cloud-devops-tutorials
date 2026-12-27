@@ -12,5 +12,5 @@ metadata:
 data:
   greeting: {{ tpl .Values.config.greeting . | quote }}
   {{- range $flag, $on := .Values.config.featureFlags }}
-  feature.{{ $flag }}: {{ $on | toString | quote }}
+  feature.{{ $flag }}: {{ include "orders.string" $on | quote }}
   {{- end }}

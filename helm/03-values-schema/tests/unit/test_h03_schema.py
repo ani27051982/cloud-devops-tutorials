@@ -8,6 +8,7 @@ lines; the test checks that helm lint and helm template both fail and print it.
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -87,3 +88,23 @@ def test_prod_rule_is_conditional():
     assert "replicas: 3" in ok.stdout
     dev = helmkit.template(CHART, sets={"environment": "dev", "replicaCount": 1})
     assert "replicas: 1" in dev.stdout
+
+
+def test_a_closed_parent_schema_sees_the_subchart_and_a_closed_subchart_sees_global(tmp_path):
+    """Helm checks the parent's schema against all values, and adds `global` to every subchart's values."""
+    parent = tmp_path / "shop"
+    shutil.copytree(CHART, parent / "charts" / "orders")
+    (parent / "Chart.yaml").write_text("apiVersion: v2\nname: shop\nversion: 0.1.0\n"
+                                       "dependencies:\n  - {name: orders, version: 0.3.0}\n")
+    (parent / "values.schema.json").write_text('{"type": "object", "additionalProperties": false}')
+    err = helmkit.template(parent, check=False).stderr
+    assert re.search(r"^shop:\n- at '': additional properties .*'orders'", err, flags=re.M), err
+    assert "orders:\n- at '': additional properties 'global' not allowed" in err
+
+    # What a parent and a subchart must allow for this to work.
+    (parent / "values.schema.json").write_text('{"type": "object", "additionalProperties": false, '
+                                               '"properties": {"orders": {"type": "object"}, "global": {"type": "object"}}}')
+    child = json.loads(json.dumps(SCHEMA))
+    child["properties"]["global"] = {"type": "object"}
+    (parent / "charts" / "orders" / "values.schema.json").write_text(json.dumps(child))
+    assert "replicas: 2" in helmkit.render(parent)

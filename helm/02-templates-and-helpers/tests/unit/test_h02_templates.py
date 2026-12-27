@@ -58,6 +58,15 @@ def test_range_over_a_map_is_sorted_by_key():
     assert flags == sorted(flags)
 
 
+def test_numbers_from_a_values_file_keep_every_digit(tmp_path):
+    """Helm reads each number in a values file as a float64: printed as it is, 12345678 becomes 1.2345678e+07."""
+    values = tmp_path / "values.yaml"
+    values.write_text('extraEnv: {BIG: 12345678, MILLION: 1000000, RATIO: 0.5, DEBUG: true, PIN: "007", QUOTE: \'a "b"\'}\n')
+    got = {e["name"]: e["value"] for e in env(helmkit.render_docs(CHART, values=[values])) if "value" in e}
+    del got["APP_VERSION"]
+    assert got == {"BIG": "12345678", "MILLION": "1000000", "RATIO": "0.5", "DEBUG": "true", "PIN": "007", "QUOTE": 'a "b"'}
+
+
 def test_with_leaves_out_empty_blocks():
     spec = one(helmkit.render_docs(CHART), "Deployment")["spec"]["template"]["spec"]
     assert "nodeSelector" not in spec and "tolerations" not in spec

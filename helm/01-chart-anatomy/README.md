@@ -103,11 +103,11 @@ image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.App
 | What breaks | How it shows | Fix |
 |---|---|---|
 | Upgrade without `--wait` to a broken image | Helm says `deployed`, pods are in `ImagePullBackOff` | always `--wait` (and `--rollback-on-failure` in CD); the integration test shows the failed revision |
-| `maxUnavailable` 25% with 2 replicas | one old pod is killed before the new one is ready: half the capacity during a failed upgrade | `maxUnavailable: 0`, `maxSurge: 1` |
-| Version label in the selector | `spec.selector: field is immutable` on the second upgrade | selector labels are name + instance only |
+| `maxUnavailable: 1` with 2 replicas | one old pod is killed before the new one is ready: half the capacity during a failed upgrade. The Kubernetes default of 25% is rounded down, so it costs nothing at 2 replicas and one pod from 4 replicas on | `maxUnavailable: 0`, `maxSurge: 1` |
+| Version label in the selector | `spec.selector: ... field is immutable` on the first upgrade that changes the version | selector labels are name + instance only |
 | Release name over 53 characters | `invalid release name` | short release names; fullname truncates to 63 |
 | `image.tag: latest` | pods differ by node; rollback does not roll the image back | pin a tag; `appVersion` as the default |
-| Hand edits with `kubectl edit` | the next `helm upgrade` overwrites them (server-side apply reports conflicts) | change values, not live objects |
+| Hand edits with `kubectl edit` | the next `helm upgrade` that sets the same field to another value fails: `conflict occurred while applying object` (Helm 4 uses server-side apply); the edit stays | change values, not live objects; `--force-conflicts` takes the field back |
 
 ## Real-world notes
 

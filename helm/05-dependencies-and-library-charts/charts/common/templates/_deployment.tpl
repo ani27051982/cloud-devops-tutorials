@@ -1,6 +1,6 @@
 {{/*
 A complete Deployment for an orders-style workload, driven by the caller's values:
-replicaCount, image.{repository,tag,pullPolicy}, env (map), resources, probes (bool).
+component, replicaCount, image.{repository,tag,pullPolicy}, env (map), resources.
 Author: Animesh Kumar Dubey
 */}}
 {{- define "common.deployment" -}}
@@ -37,7 +37,7 @@ spec:
           env:
             {{- range $name, $value := .Values.env }}
             - name: {{ $name }}
-              value: {{ $value | toString | quote }}
+              value: {{ include "common.string" $value | quote }}
             {{- end }}
           ports:
             - name: http

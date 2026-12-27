@@ -48,6 +48,14 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 {{- end -}}
 
+{{/*
+A value as text. Helm reads every number in a values file as a float64, so toString prints 12345678
+as 1.2345678e+07; toJson keeps the digits. A string is passed through unchanged.
+*/}}
+{{- define "orders.string" -}}
+{{- if kindIs "string" . }}{{ . }}{{ else }}{{ toJson . }}{{ end -}}
+{{- end -}}
+
 {{/* The container's env list: fixed entries, the ConfigMap keys, then extraEnv sorted by name. */}}
 {{- define "orders.env" -}}
 - name: APP_VERSION
@@ -59,6 +67,6 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
       key: greeting
 {{- range $name, $value := .Values.extraEnv }}
 - name: {{ $name }}
-  value: {{ $value | toString | quote }}
+  value: {{ include "orders.string" $value | quote }}
 {{- end }}
 {{- end -}}

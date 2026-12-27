@@ -6,7 +6,7 @@ Author: Animesh Kumar Dubey
 
 > Helm v4.3.2, PostgreSQL 17.12 (`postgres:17.12`), kind v0.33.0, the shared `orders:dev` image (its `DATABASE_URL` mode). From this folder: `make test`; the migration-script test needs only Docker, the release test needs the kind cluster.
 
-Builds on [01-chart-anatomy](../01-chart-anatomy/) (release history) and [02-templates-and-helpers](../02-templates-and-helpers/) (`.Files`, `range`, `required`). Next: [05-dependencies-and-library-charts](../05-dependencies-and-library-charts/). Section index: [helm/](../). Related: [PostgreSQL MVCC](https://github.com/ani27051982/engineering-tutorials/tree/main/databases/postgresql/mvcc) (why DDL in a transaction is safe to roll back) and [SQL schema design](https://github.com/ani27051982/engineering-tutorials/tree/main/databases/sql/schemadesign).
+Builds on [01-chart-anatomy](../01-chart-anatomy/) (release history) and [02-templates-and-helpers](../02-templates-and-helpers/) (`range`, `required`). Next: [05-dependencies-and-library-charts](../05-dependencies-and-library-charts/). Section index: [helm/](../). Related: [PostgreSQL MVCC](https://github.com/ani27051982/engineering-tutorials/tree/main/databases/postgresql/mvcc) (why DDL in a transaction is safe to roll back) and [SQL schema design](https://github.com/ani27051982/engineering-tutorials/tree/main/databases/sql/schemadesign).
 
 ![helm upgrade creates the migrations ConfigMap hook (weight -5), then the Job hook (weight 0) which reads the db-postgres Secret and runs psql against the db StatefulSet; only after the Job succeeded is the v2 Deployment applied, while v1 pods keep serving](docs/architecture.png)
 
@@ -30,7 +30,7 @@ sequenceDiagram
 
 ## The problem
 
-The new version of a service needs a new column. If pods start first, they fail with `column "note" does not exist` until someone runs the migration; with 2 replicas and `maxUnavailable: 0`, the rollout stalls and the old pods carry the traffic, or, with defaults, half the fleet errors. If the migration runs inside the application at startup, every replica races to run it, and a slow `ALTER TABLE` holds up readiness for all of them. A migration that half-applies (the table is created, the next statement fails) leaves a schema no version of the code expects.
+The new version of a service needs a new column. If pods start first, their queries fail with `column "note" does not exist` until someone runs the migration. When the readiness probe notices, the rollout stalls and the old pods carry the traffic; when it does not (this service's probe only pings the database), the rollout completes and every pod serves errors. If the migration runs inside the application at startup, every replica races to run it, and a slow `ALTER TABLE` holds up readiness for all of them. A migration that half-applies (the table is created, the next statement fails) leaves a schema no version of the code expects.
 
 A Helm `pre-upgrade` hook runs the migration once, before Helm touches the Deployment, and Helm waits for the Job: if it fails, the upgrade fails and no pod of the new version is created. In the integration test every v2 pod's `creationTimestamp` is at or after the Job's `completionTime`.
 
@@ -38,7 +38,7 @@ A Helm `pre-upgrade` hook runs the migration once, before Helm touches the Deplo
 
 **Use a hook Job** when the chart owns the schema of a database the service uses, migrations are quick (seconds to a few minutes) and additive, and you deploy with Helm.
 
-**Do not** use it for long data backfills (hours): run them as a separate Job or a background worker so the deploy is not blocked for hours, and do not use `pre-install` hooks for a database that the same release creates (hooks run before the release's own objects exist; that is why the database here is a separate release `db`). With Argo CD, Helm hooks are mapped to sync waves (`PreSync`); the ordering holds, `before-hook-creation` behaves differently, test it.
+**Do not** use it for long data backfills (hours): run them as a separate Job or a background worker so the deploy is not blocked for hours, and do not use `pre-install` hooks for a database that the same release creates (hooks run before the release's own objects exist; that is why the database here is a separate release `db`). Argo CD maps both hook types to its own `PreSync` hook, so they run on every sync, and the weights to sync waves; the ordering holds, delete policies follow the sync instead of Helm's events, test it.
 
 ## Requirements
 
@@ -82,7 +82,7 @@ psql -v ON_ERROR_STOP=1 -q --single-transaction -f "$file" \
 
 **Expand, then contract.** Migration 003 (in `examples/values-v2.yaml`) is `ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT ''`. v1 pods insert without naming `note` and keep working. Removing a column is a later, separate release once no running version reads it. A unit test rejects `DROP` and `RENAME` in any migration.
 
-**Why two releases.** `helm install orders` with a database inside the same release would run the pre-install hook before the StatefulSet exists, and the Job would wait 120 s for `pg_isready` and fail. With a managed database (RDS, Cloud SQL) this question disappears; the `db` release stands in for it here.
+**Why two releases.** `helm install orders` with a database inside the same release would run the pre-install hook before the StatefulSet and the Secret exist: the Job's pod cannot start (`secret "..." not found`), and the install fails when `activeDeadlineSeconds` ends the Job. With a managed database (RDS, Cloud SQL) this question disappears; the `db` release stands in for it here.
 
 ## Run it
 
@@ -107,12 +107,12 @@ psql -v ON_ERROR_STOP=1 -q --single-transaction -f "$file" \
 | What breaks | How it shows | Fix |
 |---|---|---|
 | Migration fails | Job `Failed`, `helm upgrade` errors, no new pods; release marked failed | fix the SQL, upgrade again (`before-hook-creation` replaces the Job); old pods were never touched |
-| Database in the same release with `pre-install` | Job waits 120 s for `pg_isready`, install fails | separate release or managed DB (this lesson) |
+| Database in the same release with `pre-install` | the Job's pod stays in `CreateContainerConfigError` (its Secret does not exist yet), the install fails after `activeDeadlineSeconds` | separate release or managed DB (this lesson) |
 | Destructive migration (`DROP COLUMN`) before the rollout | old pods error during the rollout window | expand/contract across two releases; unit test blocks `DROP`/`RENAME` |
 | Job deadline longer than Helm's `--timeout` | Helm gives up while the Job keeps running; the next upgrade may run two migrations at once | `activeDeadlineSeconds` below `--timeout` |
 | `hook-succeeded` delete policy | no logs after a confusing success | `before-hook-creation` (this lesson) |
 | Non-transactional statements (`CREATE INDEX CONCURRENTLY`) | `cannot run inside a transaction block` | give such files their own non-transactional path, or plain `CREATE INDEX` for small tables |
-| Two pipelines upgrading at once | Helm refuses the second (`another operation is in progress`) | serialise deploys (one fixed CI concurrency group, [cicd/08](../../cicd/08-oidc-to-cloud/)) |
+| Two pipelines upgrading at once | Helm refuses the second (`another operation (install/upgrade/rollback) is in progress`) | serialise deploys (one fixed CI concurrency group, [cicd/08](../../cicd/08-oidc-to-cloud/)) |
 
 ## Real-world notes
 

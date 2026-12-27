@@ -48,7 +48,7 @@
 <text x="571.0" y="358.2" font-size="12" fill="#4a5565">valid</text>
 <rect x="687.0" y="270.0" width="47.7" height="20" fill="white"/>
 <text x="691.0" y="283.2" font-size="12" fill="#4a5565">invalid</text>
-<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- A typo (replicas: 3) is an error only because every object says additionalProperties: false.</text>
+<text x="40.0" y="519.0" font-size="15" fill="#4a5565">- A typo (replicas: 3) is an error only because the schema says additionalProperties: false.</text>
 <text x="40.0" y="554.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
 <rect x="150.0" y="542.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
 <text x="184.0" y="554.1" font-size="13" fill="#1d2430">inputs</text>

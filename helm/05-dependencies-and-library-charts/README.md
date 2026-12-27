@@ -23,13 +23,13 @@ flowchart LR
 
 Ten services, ten charts, ten copies of the same 60-line Deployment. A security fix (drop all capabilities, add a seccomp profile) becomes ten pull requests, and the one that is forgotten is the one that gets exploited. Labels drift too: one chart says `app: orders`, another `app.kubernetes.io/name: orders`, and the dashboards and cost reports that select on labels silently miss services.
 
-A **library chart** holds the templates once; application charts `include` them. Every Deployment in this lesson is the same 50 lines of `common.deployment`, and a unit test checks that the API and the worker have exactly the same label keys, container fields, security context and probe shape. An **umbrella chart** then installs several charts as one release, with **conditions** and **tags** to switch them per environment.
+A **library chart** holds the templates once; application charts `include` them. Every Deployment in this lesson is the same 54 lines of `common.deployment`, and a unit test checks that the API and the worker have exactly the same label keys, container fields, security context and probe shape. An **umbrella chart** then installs several charts as one release, with **conditions** and **tags** to switch them per environment.
 
 ## When to use it and when not to
 
 **Use a library chart** when three or more charts share templates and you can version the library (a change to it is a change to every caller, so it needs its own tests and release notes).
 
-**Use an umbrella** for things that are released together (a product made of an API and its worker, a dev environment with all its parts). **Do not** use one umbrella for independent services with different release cadences: one failed subchart fails the whole release and rolls back all of them, and every upgrade touches everything.
+**Use an umbrella** for things that are released together (a product made of an API and its worker, a dev environment with all its parts). **Do not** use one umbrella for independent services with different release cadences: one failed subchart fails the whole release, `--rollback-on-failure` then rolls back all of them, and every upgrade touches everything.
 
 **file://** dependencies suit a monorepo (this one). Across repositories, publish charts to an OCI registry and depend on `oci://registry/charts` with a version range.
 
@@ -93,7 +93,7 @@ dependencies:
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_h05_dependencies.py` | library type, `_` files only, not installable; `file://` and matching versions; conditions and tags declared, no `enabled` defaults; umbrella-first build fails; build makes 2 archives and a lock, `dependency list` says ok; lint and kubeconform; 5 switch combinations; umbrella values and globals reach subcharts; API and worker share one shape |
+| unit | `tests/unit/test_h05_dependencies.py` | library type, `_` files only, not installable; `file://` and matching versions; conditions and tags declared, no `enabled` defaults; umbrella-first build fails; build makes 2 archives and a lock, `dependency list` says ok; lint and kubeconform; 5 switch combinations; umbrella values and globals reach subcharts; numbers in `env` keep their digits; API and worker share one shape |
 | regression | `tests/regression/test_h05_golden.py` | `default.yaml`, `worker-off.yaml`, `backend-off-api-on.yaml` |
 | integration | `tests/integration/test_h05_umbrella.py` | on kind: both Deployments ready, NOTES lists both, the API serves its greeting; `orders-worker.enabled=false` deletes the worker |
 
@@ -106,7 +106,7 @@ dependencies:
 | Library change breaks a caller | every caller fails to render | goldens per caller (this lesson), bump the library version and caller ranges deliberately |
 | Stale `charts/*.tgz` committed | a subchart change is ignored until someone rebuilds | do not commit archives with `file://`; CI builds them |
 | Value under the wrong key | `replicaCount: 4` at the umbrella's top level does nothing | subchart values live under the subchart's name |
-| One subchart fails in an umbrella | the whole release fails, all subcharts roll back | separate releases for independently released services |
+| One subchart fails in an umbrella | the release is marked failed while the other subcharts already run the new version; with `--rollback-on-failure` all of them go back | separate releases for independently released services |
 
 ## Real-world notes
 

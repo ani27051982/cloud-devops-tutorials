@@ -97,6 +97,15 @@ def test_umbrella_values_and_globals_reach_the_subcharts(built):
         assert d["metadata"]["labels"]["app.kubernetes.io/part-of"] == "orders-platform"
 
 
+def test_numbers_in_env_keep_every_digit(built, tmp_path):
+    """Helm reads each number in a values file as a float64: printed as it is, 12345678 becomes 1.2345678e+07."""
+    values = tmp_path / "values.yaml"
+    values.write_text("orders-worker: {env: {BIG: 12345678, SHUTDOWN_GRACE_SECONDS: 30, DEBUG: true}}\n")
+    worker = one(helmkit.render_docs(built / "platform", release="shop", values=[values]), "Deployment", "shop-orders-worker")
+    got = {e["name"]: e["value"] for e in worker["spec"]["template"]["spec"]["containers"][0]["env"]}
+    assert got == {"BIG": "12345678", "DEBUG": "true", "GREETING": "hello from the worker", "SHUTDOWN_GRACE_SECONDS": "30"}
+
+
 def test_the_library_gives_both_apps_the_same_shape(built):
     docs = helmkit.render_docs(built / "platform", release="shop")
     api, worker = by_kind(docs, "Deployment")
