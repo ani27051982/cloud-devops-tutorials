@@ -11,6 +11,7 @@
 package io.github.ani27051982.orders;
 
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,15 +37,15 @@ public class OrdersApplication {
         LOG.atInfo().addKeyValue("port", cfg.port()).addKeyValue("store", "memory").log("listening");
         for (String sig : new String[] {"TERM", "INT"}) {
             Signal.handle(new Signal(sig), s -> Thread.ofPlatform().name("shutdown")
-                    .start(() -> System.exit(shutdown(ctx, cfg, "SIG" + s.getName()))));
+                    .start(() -> shutdown(ctx, cfg, "SIG" + s.getName()).ifPresent(System::exit)));
         }
     }
 
-    /** Drains and closes the context; returns the exit code. */
-    static int shutdown(ConfigurableApplicationContext ctx, Config cfg, String signal) {
+    /** Drains and closes the context; returns the exit code, or nothing when a shutdown is already running. */
+    static OptionalInt shutdown(ConfigurableApplicationContext ctx, Config cfg, String signal) {
         AppState state = ctx.getBean(AppState.class);
         if (state.draining.getAndSet(true)) {
-            return 0; // a second signal while draining changes nothing
+            return OptionalInt.empty(); // a second signal while draining changes nothing: no exit
         }
         LOG.atInfo().addKeyValue("signal", signal).addKeyValue("inflight", state.inflight.get())
                 .log("shutdown started");
@@ -68,10 +69,10 @@ public class OrdersApplication {
         watch.interrupt();
         if (leftAtDeadline.get() > 0) {
             LOG.atError().addKeyValue("inflight", leftAtDeadline.get()).log("shutdown timed out");
-            return 1;
+            return OptionalInt.of(1);
         }
         LOG.atInfo().addKeyValue("served", state.served.get()).log("shutdown complete");
-        return 0;
+        return OptionalInt.of(0);
     }
 
     @Bean

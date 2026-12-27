@@ -3,6 +3,7 @@
 // Author: Animesh Kumar Dubey
 package io.github.ani27051982.orders;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -95,7 +96,7 @@ public class OrdersController {
         }
         JsonNode node;
         try {
-            node = json.readTree(body);
+            node = json.readerFor(JsonNode.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readValue(body);
         } catch (IOException e) {
             return error(400, BAD_BODY);
         }

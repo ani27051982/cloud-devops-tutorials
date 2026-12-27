@@ -63,7 +63,7 @@ class OrdersContractTest {
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"item\":\"\",\"quantity\":1}", "{\"item\":\"x\",\"quantity\":0}",
         "{\"item\":\"x\",\"quantity\":5000}", "not json", "{\"item\":\"x\",\"quantity\":1,\"price\":3}",
-        "{\"item\":\"x\",\"quantity\":\"2\"}", "{\"item\":\"x\",\"quantity\":1.5}", "[]", ""})
+        "{\"item\":\"x\",\"quantity\":\"2\"}", "{\"item\":\"x\",\"quantity\":1} {}", "{\"item\":\"x\",\"quantity\":1.5}", "[]", ""})
     void validation(String body) throws Exception {
         mvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());

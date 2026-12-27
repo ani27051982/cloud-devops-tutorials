@@ -8,11 +8,13 @@ package io.github.ani27051982.orders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.BufferedReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
@@ -37,8 +39,8 @@ class ShutdownTest {
         AppState state = ctx.getBean(AppState.class);
         assertThat(state.started.get()).as("no startup delay: ready at once").isTrue();
         long begin = System.nanoTime();
-        int code = OrdersApplication.shutdown(ctx, config(Duration.ofMillis(300), Duration.ofSeconds(5)), "SIGTERM");
-        assertThat(code).isZero();
+        OptionalInt code = OrdersApplication.shutdown(ctx, config(Duration.ofMillis(300), Duration.ofSeconds(5)), "SIGTERM");
+        assertThat(code).hasValue(0);
         assertThat(state.draining.get()).isTrue();
         assertThat(ctx.isActive()).isFalse();
         assertThat(Duration.ofNanos(System.nanoTime() - begin)).isGreaterThanOrEqualTo(Duration.ofMillis(300))
@@ -50,10 +52,37 @@ class ShutdownTest {
         ConfigurableApplicationContext ctx = start("5s");
         try {
             ctx.getBean(AppState.class).draining.set(true);
-            assertThat(OrdersApplication.shutdown(ctx, config(Duration.ZERO, Duration.ofSeconds(5)), "SIGINT")).isZero();
+            assertThat(OrdersApplication.shutdown(ctx, config(Duration.ZERO, Duration.ofSeconds(5)), "SIGINT"))
+                    .as("no exit code: the process must not end yet").isEmpty();
             assertThat(ctx.isActive()).as("the first signal's shutdown owns the context").isTrue();
         } finally {
             ctx.close();
+        }
+    }
+
+    /** The same with real signals: the second one must not end the process while it drains. */
+    @Test
+    void aSecondSignalDoesNotCutTheDrainShort() throws Exception {
+        ProcessBuilder b = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
+                "-cp", System.getProperty("java.class.path"), OrdersApplication.class.getName(), "--server.port=0");
+        b.environment().put("DRAIN_DELAY_SECONDS", "2");
+        Process p = b.redirectErrorStream(true).start();
+        try (BufferedReader out = p.inputReader()) {
+            String line = out.readLine();
+            while (line != null && !line.contains("\"listening\"")) {
+                line = out.readLine();
+            }
+            Thread.sleep(500); // the handlers are installed right after this line
+            long begin = System.nanoTime();
+            p.toHandle().destroy(); // SIGTERM
+            Thread.sleep(500);
+            p.toHandle().destroy();
+            String rest = String.join("\n", out.lines().toList());
+            assertThat(p.waitFor()).isZero();
+            assertThat(rest).contains("shutdown complete");
+            assertThat(Duration.ofNanos(System.nanoTime() - begin)).isGreaterThanOrEqualTo(Duration.ofSeconds(2));
+        } finally {
+            p.destroyForcibly();
         }
     }
 
@@ -71,7 +100,7 @@ class ShutdownTest {
             Thread.sleep(10);
         }
         assertThat(state.inflight.get()).isEqualTo(1);
-        assertThat(OrdersApplication.shutdown(ctx, config(Duration.ZERO, Duration.ofMillis(300)), "SIGTERM")).isEqualTo(1);
+        assertThat(OrdersApplication.shutdown(ctx, config(Duration.ZERO, Duration.ofMillis(300)), "SIGTERM")).hasValue(1);
         burn.handle((r, e) -> null).get();
     }
 

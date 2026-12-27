@@ -83,13 +83,27 @@ func TestCreateGetList(t *testing.T) {
 func TestValidation(t *testing.T) {
 	h := newTestApp(t, true).Routes()
 	for _, body := range []string{`{}`, `{"item":"","quantity":1}`, `{"item":"x","quantity":0}`,
-		`{"item":"x","quantity":5000}`, `not json`, `{"item":"x","quantity":1,"price":3}`} {
+		`{"item":"x","quantity":5000}`, `not json`, `{"item":"x","quantity":1,"price":3}`,
+		`{"item":"x","quantity":1} {}`, `{"item":"x","quantity":1}]`} {
 		if got := do(t, h, "POST", "/orders", body).Code; got != 400 {
 			t.Errorf("POST %s = %d, want 400", body, got)
 		}
 	}
 	if got := do(t, h, "GET", "/orders/abc", "").Code; got != 400 {
 		t.Errorf("GET /orders/abc = %d, want 400", got)
+	}
+}
+
+// JSON can spell half a surrogate pair; it cannot be written as UTF-8, so it is stored as U+FFFD.
+func TestHalfASurrogatePair(t *testing.T) {
+	h := newTestApp(t, true).Routes()
+	var o Order
+	rec := do(t, h, "POST", "/orders", `{"item":"gift \ud83d","quantity":1}`)
+	if err := json.Unmarshal(rec.Body.Bytes(), &o); err != nil || rec.Code != 201 || o.Item != "gift \ufffd" {
+		t.Fatalf("create = %d %s (%v)", rec.Code, rec.Body.String(), err)
+	}
+	if got := do(t, h, "GET", "/orders", "").Code; got != 200 {
+		t.Fatalf("list = %d", got)
 	}
 }
 

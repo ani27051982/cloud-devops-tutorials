@@ -21,7 +21,8 @@ from .config import Config
 from .store import MemoryStore
 
 ROUTES = {"/healthz/live", "/healthz/ready", "/version", "/orders", "/burn", "/metrics"}
-ID_RE = re.compile(r"^[+-]?[0-9]+$")
+ID_RE = re.compile(r"[+-]?[0-9]{1,4000}")
+HALF_PAIR = re.compile("[\ud800-\udfff]")  # JSON can spell one half of a surrogate pair; UTF-8 cannot
 MAX_BODY = 1 << 16
 
 
@@ -91,20 +92,36 @@ def _bad(message: str) -> JSONResponse:
     return _json(400, {"error": message})
 
 
+def _number(text: str) -> int | None:
+    """The number, or None when it is not one or does not fit into 64 bits (as in Go and Java)."""
+    n = int(text) if ID_RE.fullmatch(text) else None
+    return n if n is not None and -2**63 <= n < 2**63 else None
+
+
+async def _read_body(request: Request) -> bytes:
+    """The body, but no more than the first chunk past MAX_BODY: enough to refuse it."""
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw += chunk
+        if len(raw) > MAX_BODY:
+            break
+    return bytes(raw)
+
+
 def _parse_order(raw: bytes) -> tuple[str, int] | str:
     """Return (item, quantity) or an error message. Unknown fields and wrong types are rejected."""
     if len(raw) > MAX_BODY:
         return 'body must be {"item": string, "quantity": int}'
     try:
         body = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         return 'body must be {"item": string, "quantity": int}'
     if not isinstance(body, dict) or set(body) - {"item", "quantity"}:
         return 'body must be {"item": string, "quantity": int}'
     item, quantity = body.get("item", ""), body.get("quantity", 0)
     if not isinstance(item, str) or isinstance(quantity, bool) or not isinstance(quantity, int):
         return 'body must be {"item": string, "quantity": int}'
-    item = item.strip()
+    item = HALF_PAIR.sub("\ufffd", item).strip()
     if not item or len(item) > 100 or not 1 <= quantity <= 1000:
         return "item 1-100 chars, quantity 1-1000"
     return item, quantity
@@ -139,7 +156,7 @@ def create_app(cfg: Config, store: MemoryStore, state: State, log: logging.Logge
 
     @api.post("/orders")
     async def create_order(request: Request):
-        parsed = _parse_order(await request.body())
+        parsed = _parse_order(await _read_body(request))
         if isinstance(parsed, str):
             return _bad(parsed)
         order = store.create(*parsed)
@@ -151,15 +168,16 @@ def create_app(cfg: Config, store: MemoryStore, state: State, log: logging.Logge
 
     @api.get("/orders/{order_id}")
     def get_order(order_id: str):
-        if not ID_RE.match(order_id):
+        number = _number(order_id)
+        if number is None:
             return _bad("id must be a number")
-        order = store.get(int(order_id))
+        order = store.get(number)
         return _json(200, order) if order else _json(404, {"error": "order not found"})
 
     # A sync handler runs in the thread pool, so a burn does not block the event loop.
     @api.get("/burn")
     def burn(ms: str = ""):
-        n = int(ms) if ID_RE.match(ms) else 100
+        n = _number(ms) or 100
         n = 100 if n < 1 else min(n, 2000)
         deadline, x = time.monotonic() + n / 1000, 0
         while time.monotonic() < deadline:

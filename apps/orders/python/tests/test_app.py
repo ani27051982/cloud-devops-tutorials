@@ -3,6 +3,7 @@
 Author: Animesh Kumar Dubey
 """
 
+import asyncio
 import logging
 
 import pytest
@@ -47,7 +48,8 @@ def test_create_get_list():
 @pytest.mark.parametrize("body", ['{}', '{"item":"","quantity":1}', '{"item":"x","quantity":0}',
                                   '{"item":"x","quantity":5000}', 'not json', '{"item":"x","quantity":1,"price":3}',
                                   '{"item":"x","quantity":"2"}', '{"item":"x","quantity":1.5}', '[]',
-                                  '{"item":"x","quantity":true}', '{"item":"' + "x" * 101 + '","quantity":1}'])
+                                  '{"item":"x","quantity":true}', '{"item":"x","quantity":1} {}', "[" * 60_000,
+                                  '{"item":"' + "x" * 101 + '","quantity":1}'])
 def test_validation(body):
     c, _ = client()
     assert c.post("/orders", content=body, headers={"Content-Type": "application/json"}).status_code == 400
@@ -56,6 +58,36 @@ def test_validation(body):
 def test_id_must_be_a_number():
     c, _ = client()
     assert c.get("/orders/abc").status_code == 400
+    # digits, but more than 64 bits hold, or a line break after them: not a number either, as in Go and Java
+    for bad in ("99999999999999999999", "9" * 5000, "1%0A"):
+        assert c.get(f"/orders/{bad}").status_code == 400
+        assert c.get(f"/burn?ms={bad}").json()["burnedMs"] == 100
+
+
+def test_half_a_surrogate_pair_does_not_break_the_list():
+    """JSON can spell one (\\ud83d without its second half); it cannot be written as UTF-8."""
+    c, _ = client()
+    r = c.post("/orders", content=r'{"item":"gift \ud83d","quantity":1}')
+    assert r.status_code == 201 and r.json()["item"] == "gift \ufffd"
+    assert c.post("/orders", content=r'{"item":"gift \ud83c\udf81","quantity":1}').json()["item"] == "gift \U0001f381"
+    assert [o["item"] for o in c.get("/orders").json()] == ["gift \ufffd", "gift \U0001f381"]
+
+
+def test_a_large_body_is_refused_without_reading_it_all():
+    c, _ = client()
+    received, answers = [], []
+
+    async def receive():
+        received.append(1)
+        return {"type": "http.request", "body": b" " * 8192, "more_body": len(received) < 1000}
+
+    async def send(message):
+        answers.append(message)
+
+    scope = {"type": "http", "method": "POST", "path": "/orders", "raw_path": b"/orders", "query_string": b"",
+             "headers": [], "http_version": "1.1", "scheme": "http", "root_path": ""}
+    asyncio.run(c.app(scope, receive, send))
+    assert answers[0]["status"] == 400 and len(received) == 9  # stopped at the first chunk past 64 KiB
 
 
 def test_version_and_metrics():
