@@ -26,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from testkit import need, sh
+from testkit import kubectl_json, need, sh
 
 PINNED_ACTION = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@(v\d+|[0-9a-f]{40})$")
 PINNED_DOCKER = re.compile(r"^docker://[^:@\s]+(:[A-Za-z0-9_.-]+|@sha256:[0-9a-f]{64})$")
@@ -283,3 +283,16 @@ def wait_until(check, timeout: float = 180, interval: float = 2, what: str = "co
             return last
         time.sleep(interval)
     raise AssertionError(f"timed out after {timeout:.0f}s waiting for {what}; last value: {last!r}")
+
+
+def wait_established(crd: str, timeout: float = 60, interval: float = 1) -> None:
+    """Wait until the API server serves ``crd``.
+
+    ``kubectl wait --for=condition=Established`` fails at once when it reads the CRD before the API server has
+    written the first condition, so right after an ``apply`` read the status and ask again until it is there.
+    """
+    def check() -> bool:
+        conditions = (kubectl_json("get", f"crd/{crd}").get("status") or {}).get("conditions") or []
+        return any(c["type"] == "Established" and c["status"] == "True" for c in conditions)
+
+    wait_until(check, timeout, interval, f"crd/{crd} to be Established")

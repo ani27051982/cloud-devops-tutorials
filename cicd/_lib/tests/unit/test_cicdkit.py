@@ -198,6 +198,24 @@ def test_kustomize_build(on_path, tmp_path):
     assert logged(tmp_path)[1:] == ["build", "overlay"]
 
 
+def test_wait_established_asks_again_while_the_crd_has_no_conditions(on_path, tmp_path):
+    # the answers of an API server right after `kubectl apply`: no status, no conditions yet, not established, established
+    answers = ['{}', '{"status": {"conditions": null}}',
+               '{"status": {"conditions": [{"type": "NamesAccepted", "status": "True"}, {"type": "Established", "status": "False"}]}}',
+               '{"status": {"conditions": [{"type": "Established", "status": "True"}]}}']
+    for i, answer in enumerate(answers, 1):
+        (tmp_path / f"answer{i}").write_text(answer)
+    on_path.add("kubectl", 'printf "%s\\n" "$*" >>"$STUB_LOG"; cat "$(dirname "$STUB_LOG")/answer$(wc -l <"$STUB_LOG" | tr -d " ")"\n')
+    cicdkit.wait_established("apps.example.com", interval=0)
+    assert logged(tmp_path) == ["get crd/apps.example.com -o json"] * 4
+
+
+def test_wait_established_names_the_crd_when_it_never_comes(on_path):
+    on_path.add("kubectl", "echo '{}'\n")
+    with pytest.raises(AssertionError, match="waiting for crd/apps.example.com to be Established"):
+        cicdkit.wait_established("apps.example.com", timeout=0.2, interval=0.05)
+
+
 def test_kustomize_failure_raises_with_the_output(on_path):
     on_path.add("kustomize", 'echo "no kustomization" >&2; exit 1\n')
     with pytest.raises(AssertionError, match="no kustomization"):

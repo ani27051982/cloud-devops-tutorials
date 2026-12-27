@@ -31,7 +31,7 @@ def argocd():
     require_cluster()
     kubectl("apply", "--server-side", "--force-conflicts", "-k", str(LESSON / "argocd"), timeout=300)
     for crd in ("applications.argoproj.io", "appprojects.argoproj.io"):
-        kubectl("wait", "--for=condition=Established", f"crd/{crd}", "--timeout=60s")
+        cicdkit.wait_established(crd)
     for workload in ("statefulset/argocd-application-controller", "deployment/argocd-repo-server", "deployment/argocd-redis"):
         kubectl("-n", "argocd", "rollout", "status", workload, "--timeout=300s", timeout=400)
 
