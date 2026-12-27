@@ -28,7 +28,7 @@ Without a healthcheck, Docker knows only whether the process exists. A service t
 
 Adding `HEALTHCHECK CMD curl -f http://localhost:8080/` is the usual answer and fails twice in a minimal image: there is no `curl` (and no shell to run a `CMD` string) in distroless, and installing curl adds its libraries and their CVEs back. This lesson builds a **5.9 MB static probe** (one GET, exit 0 on 200) from [probe/main.go](probe/main.go) and copies it next to the service.
 
-The timing matters as much as the command. With `--interval=5s --retries=3` an outage is reported after **at most 15 s**; the 30 s `--start-period` keeps a slow start from being reported as a failure, and `--start-interval=1s` reports `healthy` within a second of the service being ready instead of up to 5 s later.
+The timing matters as much as the command. With `--interval=5s --retries=3` an outage is reported after **at most about 15 s** when each probe fails at once, and after about **21 s** when each one hangs until the probe's 2 s timeout, because Docker counts the interval from the end of the previous probe; the 30 s `--start-period` keeps a slow start from being reported as a failure, and `--start-interval=1s` reports `healthy` within a second of the service being ready instead of up to 5 s later.
 
 ## When to use it and when not to
 
@@ -66,7 +66,7 @@ HEALTHCHECK --interval=5s --timeout=3s --start-period=30s --start-interval=1s --
   CMD ["/probe", "/healthz/ready"]
 ```
 
-- `--interval=5s`: a probe every 5 s once the container is past its start period.
+- `--interval=5s`: the next probe starts 5 s after the previous one finished, once the container is past its start period.
 - `--timeout=3s`: a probe that takes longer counts as a failure (the probe's own HTTP timeout is 2 s, so it reports the reason first).
 - `--start-period=30s` with `--start-interval=1s`: during the first 30 s probes run every second and failures do not count; the first success ends the start period.
 - `--retries=3`: three consecutive failures make it `unhealthy`; one success makes it `healthy` again.
@@ -113,7 +113,7 @@ make unit regression integration
 | Everything restarts when the database blips | readiness depends on the database | check dependencies in readiness only; keep liveness to "the process works" |
 | Healthy container that does not serve | a probe of `/` or of a port that is open before the app is ready | probe the readiness endpoint the app controls |
 | `unhealthy` but nothing happens | outage test: RestartCount 0 | alert on it, or let Swarm, Compose `depends_on` or Kubernetes probes act |
-| Probes pile up and add load | timeout longer than the interval | timeout below interval (unit test) and cheap endpoints |
+| An outage is noticed late | each hanging probe adds its timeout to the interval (Docker never runs two at once), so 3 x (5 s + 2 s) here | a short timeout, below the interval (unit test), and cheap endpoints |
 
 ## Real-world notes
 

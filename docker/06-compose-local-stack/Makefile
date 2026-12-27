@@ -4,7 +4,7 @@
 #   make test | unit | integration | regression | golden
 #   make up | down | ps | logs   the stack (orders + postgres) with env/local.env
 #   make polyglot            also start the Java and Python orders services
-#   make psql                open psql in the db container
+#   make psql                open psql in a container of its own, on the stack's network
 LESSON := docker/06-compose-local-stack
 ROOT := ../..
 PYTHON ?= python3
@@ -31,7 +31,7 @@ up:
 	$(COMPOSE) up -d --build --wait
 
 down:
-	$(COMPOSE) --profile polyglot --profile tools down --volumes
+	$(COMPOSE) --profile polyglot --profile tools down
 
 ps:
 	$(COMPOSE) ps -a

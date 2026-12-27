@@ -4,8 +4,8 @@
 #   docker build -f docker/08-tags-digests-and-registries/Dockerfile.pinned -t orders:pinned apps/orders/go
 #
 # The tag is for people (which release is this?); the digest is what Docker resolves.
-# Refresh on purpose, e.g. weekly by a bot:  python3 docker/08-tags-digests-and-registries/pin.py pin golang:1.27
-# (for Docker Hub use: docker buildx imagetools inspect golang:1.27)
+# Refresh on purpose, e.g. weekly by a bot:  docker buildx imagetools inspect golang:1.27
+# (it logs in to Docker Hub; pin.py reads only registries without a login)
 FROM golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS build
 WORKDIR /src
 COPY go.mod go.sum ./

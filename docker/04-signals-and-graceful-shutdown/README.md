@@ -83,7 +83,7 @@ EOF
 
 Without `exec`, `sh` forks `/orders` as a child, stays PID 1, and never forwards the signal. With it, the shell process becomes `/orders`. The integration test reads the process table (`docker top`): `["/orders"]` versus `["/bin/sh /entrypoint.sh", "/orders"]`.
 
-Shell form is subtler. busybox `sh -c "/orders"` execs a lone command, so it would work by accident; the pipe to `tee` forces the shell to stay. `pid1_check.py` reports `;`/`&&` chains as "maybe" because the answer depends on the shell.
+Shell form is subtler. busybox `sh -c "/orders"` execs the last command of the line, so on Alpine and busybox images it works by accident; the pipe to `tee` forces the shell to stay. dash, which is `/bin/sh` on Debian and Ubuntu images, never does this: on `python:3.13.18-slim-trixie` a plain `CMD python -m orders` leaves `sh -c` as PID 1 and ends in 137. So `pid1_check.py` answers "maybe" for a shell form without `exec`, "yes" when its last command starts with `exec`, and "NO" when a pipe, a trap or `&` keeps the shell in every case. It reads `["sh", "-c", "..."]` the same way, and also says "maybe" for a script it cannot see because the Dockerfile copies it from a file.
 
 tini is a static init of under 1 MB that forwards signals to its child and reaps zombies:
 
@@ -110,17 +110,17 @@ The drain delay exists for load balancers: they notice the 503 (or, in Kubernete
 make images       # cdt-docker/orders-go:04-<variant> for the five variants
 make stop-all     # exit code and time of docker stop -t 3 for each
 make lint         # pid1_check.py over every Dockerfile in docker/ (exits 1: two variants are bad on purpose)
-docker run -d --name o -e DRAIN_DELAY_SECONDS=5 -p 127.0.0.1:8080:8080 cdt-docker/orders-go:04-exec-form
-docker stop o & sleep 1; curl -s localhost:8080/healthz/ready; wait; docker logs o
+docker run -d --name drain -e DRAIN_DELAY_SECONDS=5 -p 127.0.0.1:8080:8080 cdt-docker/orders-go:04-exec-form
+docker stop drain & sleep 1; curl -s localhost:8080/healthz/ready; wait; docker logs drain; docker rm drain
 ```
 
 ## What the tests prove
 
 | Level | File | Proves |
 |---|---|---|
-| unit | [tests/unit/test_signals_pid1.py](tests/unit/test_signals_pid1.py) | `pid1_check` verdicts for exec form, shell form (lone command, pipe, trap), `&&` chains, scripts with and without `exec`, tini and dumb-init; the lesson's five targets get the expected verdicts; the last stage is the good one; the tini `ADD` has a checksum; heredoc scripts are parsed |
+| unit | [tests/unit/test_signals_pid1.py](tests/unit/test_signals_pid1.py) | `pid1_check` verdicts for exec form, shell form (lone command, `exec`, pipe, trap), `&&` chains, `["sh", "-c", ...]`, scripts with and without `exec` or copied from a file, tini and dumb-init, several `ENTRYPOINT`s; the lesson's five targets get the expected verdicts; the last stage is the good one; the tini `ADD` has a checksum; heredoc scripts are parsed |
 | regression | [tests/regression/test_signals_verdicts.py](tests/regression/test_signals_verdicts.py) | PID 1 and verdict for every stage of every Dockerfile in `docker/` against `golden/pid1_verdicts.json`: a new lesson with a shell-form entrypoint shows up in review |
-| integration | [tests/integration/test_signals_shutdown.py](tests/integration/test_signals_shutdown.py) | exit 0 with drain logs for exec form, script with `exec` and tini; exit 137 after the timeout for shell form and script without `exec`; the process table of each variant; a request in flight finishes during the drain while readiness is 503 and liveness 200; grace too short exits 1; Go, Java and Python all exit 0; `sleep` needs `--init` |
+| integration | [tests/integration/test_signals_shutdown.py](tests/integration/test_signals_shutdown.py) | exit 0 with drain logs for exec form, script with `exec` and tini; exit 137 after the timeout for shell form and script without `exec`; the process table of each variant; a request in flight finishes during the drain while readiness is 503 and liveness 200; grace too short exits 1; Go, Java and Python all exit 0; `sleep` needs `--init`; the same shell-form line is PID 1 itself under busybox and a child of `sh` under dash |
 
 ## Failure modes
 

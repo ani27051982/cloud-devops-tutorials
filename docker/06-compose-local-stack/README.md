@@ -29,11 +29,11 @@ Running the service locally by hand means four `docker run` commands with a netw
 |---|---|
 | `depends_on: [db]` (started, not healthy) | orders starts while PostgreSQL is still running `initdb`; its first queries fail and `/healthz/ready` says `DB_DOWN` until the app retries |
 | no named volume | `docker compose down` deletes every order; each morning starts from an empty database |
-| `ports: ["8080:8080"]` | the service and an unauthenticated database are reachable from the whole café Wi-Fi |
+| `ports: ["8080:8080"]` | the service, and a database published the same way with its password from the wiki, are reachable from the whole café Wi-Fi |
 | passwords in `compose.yaml` | they end up in git and in every fork |
 | default `stop_grace_period` (10 s) | shorter than drain (2 s) + grace (10 s): Compose kills orders mid-request |
 
-This lesson's stack starts with `docker compose --env-file env/local.env up -d --wait`, returns only when every service is healthy, and the integration test proves an order survives `restart` and `down`/`up`.
+This lesson's stack starts with `docker compose --env-file env/local.env up -d --wait`, returns only when `db` is healthy and `orders` is running (its image has no healthcheck, so readiness is still `/healthz/ready`), and the integration test proves an order survives `restart` and `down`/`up`.
 
 ## When to use it and when not to
 
@@ -104,12 +104,13 @@ The image of every service can be overridden (`ORDERS_IMAGE`, `ORDERS_JAVA_IMAGE
 ## Run it
 
 ```bash
-make up              # build orders, start db, wait for healthy, start orders, wait for healthy
+make up              # build orders, start db, wait for healthy, start orders
 curl -s -XPOST localhost:8080/orders -d '{"item":"book","quantity":2}'
 make psql            # psql inside the network:  table orders;
 make polyglot        # + Java on 8081 and Python on 8082
 make ps logs
-make down            # keeps the volume;  docker compose --env-file env/local.env down --volumes  deletes it
+make down            # stops everything and keeps the volume
+docker compose --env-file env/local.env --profile tools --profile polyglot down --volumes   # also deletes the data
 make unit regression integration
 ```
 
@@ -119,7 +120,7 @@ The whole integration run (build, `up --wait`, restart, down/up, psql, graceful 
 
 | Level | File | Proves |
 |---|---|---|
-| unit | [tests/unit/test_compose_rules.py](tests/unit/test_compose_rules.py) | `service_healthy` dependency and a db healthcheck; named volume; exact image tags; localhost-only ports; optional services in profiles; no literal secrets and `:?` on required ones; `stop_grace_period` covers drain + grace; env files define every variable used; `docker compose config --quiet` passes |
+| unit | [tests/unit/test_compose_rules.py](tests/unit/test_compose_rules.py) | `service_healthy` dependency and a db healthcheck; named volume; exact image tags; localhost-only ports; optional services in profiles; no literal secrets and `:?` on required ones; `stop_grace_period` covers drain + grace; env files define every variable used; `docker compose config --quiet` passes; `make down` keeps the volume |
 | regression | [tests/regression/test_compose_summary.py](tests/regression/test_compose_summary.py) | services, images, build contexts, start conditions, ports, profiles, env keys and the database URL (password masked), computed from the YAML without Docker, against `golden/compose_summary.json` |
 | integration | [tests/integration/test_compose_stack.py](tests/integration/test_compose_stack.py) | db `Healthy` before orders `Starting`; an order survives restart and down/up and is in PostgreSQL; `compose stop` exits 0 after the drain; the polyglot profile serves Java and Python with the shared settings |
 
@@ -137,6 +138,6 @@ The whole integration run (build, `up --wait`, restart, down/up, psql, graceful 
 ## Real-world notes
 
 - Most teams keep a `compose.yaml` for local development even when production is Kubernetes; the trick is to keep the app's configuration in environment variables so both read the same contract.
-- `docker compose up --wait` makes Compose usable in CI: the job fails if a service never becomes healthy, instead of failing later with a confusing connection error.
+- `docker compose up --wait` makes Compose usable in CI: the job fails if a service with a healthcheck never becomes healthy, instead of failing later with a confusing connection error. A service without one counts as up as soon as it runs.
 - `develop.watch` (Compose's file sync) and bind mounts make the inner loop faster; this lesson rebuilds the image instead, so what runs locally is exactly what CI builds.
 - For more than a handful of services, teams split files (`compose.yaml` plus `compose.override.yaml` or `include:`) and use profiles per team, so nobody starts forty containers to work on one.

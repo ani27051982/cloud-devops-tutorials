@@ -39,10 +39,16 @@ def token_file(tmp_path_factory) -> Path:
 
 
 @pytest.fixture(scope="module")
-def good_image(token_file) -> str:
+def good_image(token_file, tmp_path_factory) -> str:
+    # The secret is not part of the cache key: on a warm cache the RUN would not see this run's token,
+    # and looking for it would prove nothing. A changed requirements.txt makes the RUN happen.
+    ctx = tmp_path_factory.mktemp("good") / "python"
+    shutil.copytree(ORDERS / "python", ctx)
+    with (ctx / "requirements.txt").open("a") as f:
+        f.write(f"# scanned build {time.time_ns()}\n")
     tag = "cdt-docker/orders-python:07"
-    log = build(tag, ORDERS / "python", LESSON / "Dockerfile", extra=["--secret", f"id=index_token,src={token_file}"])
-    assert f"index token present: {len(TOKEN)} bytes" in log or "CACHED" in log
+    log = build(tag, ctx, LESSON / "Dockerfile", extra=["--secret", f"id=index_token,src={token_file}"])
+    assert f"index token present: {len(TOKEN)} bytes" in log, "the RUN saw this run's token"
     return tag
 
 

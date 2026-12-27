@@ -83,7 +83,7 @@ COPY --from=build /out/application/ ./
 ENTRYPOINT ["/opt/jre/bin/java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "org.springframework.boot.loader.launch.JarLauncher"]
 ```
 
-`MaxRAMPercentage=75` sizes the heap from the container's memory limit instead of the host's; `ExitOnOutOfMemoryError` makes an OOM a restart instead of a zombie JVM.
+`MaxRAMPercentage=75` lets the heap use 75% of the container's memory limit; Java 21 reads the limit by itself but takes only 25% of it by default (128 MB instead of 384 MB with a 512 MB limit); `ExitOnOutOfMemoryError` makes an OOM a restart instead of a zombie JVM.
 
 Python ([python/Dockerfile](python/Dockerfile)) installs into a venv in the build stage and copies the venv:
 
@@ -94,7 +94,7 @@ COPY --from=build /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 APP_VERSION=${VERSION}
 ```
 
-pip, its cache and anything a wheel needed to build stay in the build stage. [go/Dockerfile.single-stage](go/Dockerfile.single-stage) is the counterexample the size test compares against.
+pip's cache and anything a wheel needed to build stay in the build stage. pip itself does not: `python -m venv` puts a copy (13 MB) into the venv and the base image has one too. [go/Dockerfile.single-stage](go/Dockerfile.single-stage) is the counterexample the size test compares against.
 
 ## Run it
 
@@ -123,12 +123,12 @@ Measured cold build steps: Go `go build` 14.1 s; Java `dependency:go-offline` 42
 | `exec /orders: no such file or directory` on distroless | a binary built with CGO needs libc, which `static` lacks | `CGO_ENABLED=0`, or use `distroless/base` |
 | Python wheel fails to import in production | a venv built on another distribution or glibc | build the venv on the runtime's base (unit test enforces it) |
 | `java.lang.NoClassDefFoundError: java/sql/...` at run time | a module missing from `jlink --add-modules` | run `jdeps --print-module-deps` on the jar, and the integration test calls every endpoint |
-| JVM killed by the OOM killer instead of a clean OOM | heap sized from the host's RAM | `-XX:MaxRAMPercentage`, `-XX:+ExitOnOutOfMemoryError` |
+| JVM killed by the OOM killer instead of a clean OOM | heap plus metaspace, threads and buffers larger than the container limit (an `-Xmx` near the limit, or `MaxRAMPercentage` close to 100) | leave room (75% here), `-XX:+ExitOnOutOfMemoryError` |
 | Every release pushes 100 MB | a fat jar in one layer | `extract --layers`: code layer 135 KB, dependencies reused |
 
 ## Real-world notes
 
 - Many teams standardise on two or three base images (static, base with glibc, a language runtime) and rebuild them weekly; services then inherit patches by rebuilding, which is why lesson 08 pins bases by digest and updates them on purpose.
 - Buildpacks and Jib produce layered Java images without a Dockerfile; the layering idea is the same, and so is the size.
-- `jlink` saves about 134 MB against `distroless/java21-debian12` (197.8 MB, lesson 03 measures both), but every new library may need another module. Some teams prefer a vendor JRE image (`eclipse-temurin:21-jre`) and accept the size for the simplicity.
+- `jlink` saves about 109 MB: distroless base plus the JRE is 88.6 MB, `distroless/java21-debian12` 197.8 MB (lesson 03 compares the finished images), but every new library may need another module. Some teams prefer a vendor JRE image (`eclipse-temurin:21-jre`) and accept the size for the simplicity.
 - Python images stay larger because the interpreter and its standard library are in the base. `distroless/python3` exists but pins you to Debian's Python version, not 3.13.

@@ -134,3 +134,14 @@ def test_a_process_without_a_handler_needs_an_init():
             results["init" if init else "pid1"] = stop(c["name"], timeout=2)
     assert results["pid1"][0] == 137 and results["pid1"][1] >= 2
     assert results["init"][0] == 143 and results["init"][1] < 2, "128 + 15: SIGTERM's default action"
+
+
+def test_a_lone_command_in_shell_form_depends_on_the_shell():
+    """busybox sh replaces itself with the last command; dash, /bin/sh of Debian images, waits as PID 1."""
+    seen = {}
+    for name in ("busybox:1.37.0", "python:3.13.18-slim-trixie"):
+        with docker_run(name, cmd=["/bin/sh", "-c", "sleep 300"]) as c:
+            time.sleep(0.5)
+            seen[name] = processes(c["name"])
+    assert seen["busybox:1.37.0"] == ["sleep 300"]
+    assert seen["python:3.13.18-slim-trixie"] == ["/bin/sh -c sleep 300", "sleep 300"]

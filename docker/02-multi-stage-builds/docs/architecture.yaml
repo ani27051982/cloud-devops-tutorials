@@ -18,7 +18,7 @@ columns:
   - name: what is left behind
     color: red
     boxes:
-      - {id: left, title: never shipped, lines: ["compilers, Maven repo", "pip, caches, tests", "single-stage Go: 1210 MB"]}
+      - {id: left, title: never shipped, lines: ["compilers, Maven repo", "pip cache, build files, tests", "single-stage Go: 1210 MB"]}
 arrows:
   - {from: gob, to: gor, label: COPY --from}
   - {from: javab, to: javar, label: 4 layer COPYs}

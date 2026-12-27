@@ -119,7 +119,7 @@ make unit regression integration
 
 | Level | File | Proves |
 |---|---|---|
-| unit | [tests/unit/test_image_references.py](tests/unit/test_image_references.py) | reference parsing for nine shapes (Docker Hub short names, `library/`, ports, `localhost`, nested paths, `tag@digest`); bad references rejected; http for local registries, https otherwise; `find_refs` skips stage names, `scratch` and `${VARS}`; `Dockerfile.pinned` has only `tag@digest` bases; `check` exit codes |
+| unit | [tests/unit/test_image_references.py](tests/unit/test_image_references.py) | reference parsing for ten shapes (Docker Hub short names, `library/`, ports, `localhost`, nested paths, `__` and `--` in names, `tag@digest`); bad references rejected; http for local registries, https otherwise; `find_refs` skips stage names, `scratch` and `${VARS}`, but not the image in `FROM postgres AS postgres`; `Dockerfile.pinned` has only `tag@digest` bases; `check` exit codes |
 | regression | [tests/regression/test_section_image_pins.py](tests/regression/test_section_image_pins.py) | the image inventory of the whole section (every resolved reference, the files that use it by tag only and by tag and digest), no implicit `:latest`, against `golden/image_inventory.json` |
 | integration | [tests/integration/test_registry_tags_digests.py](tests/integration/test_registry_tags_digests.py) | push digests equal what the registry serves; `stable` moved while version tags did not; tags list; digest equals the SHA-256 of the manifest bytes; after deleting local copies, pull by old digest runs 1.0.0 and by tag 2.0.0; `pin` output; `DELETE` is 405 with deletes off; `tag@digest` follows the digest; `Dockerfile.pinned` builds and serves |
 

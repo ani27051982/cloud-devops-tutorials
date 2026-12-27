@@ -50,7 +50,7 @@ Three things every serious image build needs, and the obvious way to do each is 
 - Without `--secret` the build fails: `secret index_token: not found`.
 - [Dockerfile.leaky](Dockerfile.leaky) shows three leaks (build arg in history, deleted file in a layer, `ENV`); BuildKit's own `SecretsUsedInArgOrEnv` check warns but the build succeeds.
 - [Dockerfile.multiarch](Dockerfile.multiarch) builds on `$BUILDPLATFORM` with `GOOS`/`GOARCH` from `TARGETOS`/`TARGETARCH`, and the final stage has no `RUN`.
-- [scan_image.py](scan_image.py) finds a string in the config, manifests and every file of every layer of a `docker save` archive.
+- [scan_image.py](scan_image.py) finds a string in the config, manifests and every file of every layer of a `docker save` archive. It also undoes JSON's escapes (Docker stores a token `a&b` as `a\u0026b` in the config), and exits 2 on a zstd-compressed layer, which it cannot read, instead of calling the image clean.
 
 **Non-functional**
 
@@ -125,7 +125,7 @@ make unit regression integration
 
 | Level | File | Proves |
 |---|---|---|
-| unit | [tests/unit/test_buildkit_rules.py](tests/unit/test_buildkit_rules.py) | no secret-named `ARG`/`ENV` and no secret written by `COPY` in the good Dockerfile, three leaks found in the leaky one; secret and cache mounts on the install step with the exact options; runtime stage never sees the secret; cross-compile stage on `$BUILDPLATFORM` with `TARGETOS`/`TARGETARCH` and no `RUN` in the final stage; bases pinned and exec form; `scan_image.py` finds a token in a deleted file and in a config blob |
+| unit | [tests/unit/test_buildkit_rules.py](tests/unit/test_buildkit_rules.py) | no secret-named `ARG`/`ENV` and no secret written by `COPY` in the good Dockerfile, three leaks found in the leaky one; secret and cache mounts on the install step with the exact options; runtime stage never sees the secret; cross-compile stage on `$BUILDPLATFORM` with `TARGETOS`/`TARGETARCH` and no `RUN` in the final stage; bases pinned and exec form; `scan_image.py` finds a token in a deleted file and in a config blob ([test_scan_image_cli.py](tests/unit/test_scan_image_cli.py): also one that JSON escapes, and exit 2 for a layer it cannot unpack) |
 | regression | [tests/regression/test_buildkit_mount_plan.py](tests/regression/test_buildkit_mount_plan.py) | every `RUN --mount` and every `ARG`/`ENV` name per stage of the three Dockerfiles against `golden/mount_plan.json` |
 | integration | [tests/integration/test_buildkit_secrets_cache_multiarch.py](tests/integration/test_buildkit_secrets_cache_multiarch.py) | a random token is in no history line, config or layer of the good image; the `RUN` saw it (length logged, value never); the build fails without it; the leaky image exposes it in history, `ENV`, a layer's `.netrc` and the config while the file looks deleted, with the `SecretsUsedInArgOrEnv` warning; pip `Using cached` and zero Go module fetches after a manifest change; the OCI index has exactly amd64 and arm64 with matching ELF binaries; the arm64 binary serves `/version` under QEMU |
 

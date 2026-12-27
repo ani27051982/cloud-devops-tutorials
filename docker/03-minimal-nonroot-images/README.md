@@ -38,7 +38,7 @@ None of that matters until someone finds a remote code execution in the app or o
 
 **Use `--read-only`** whenever the app writes only to known places; mount a size-limited `tmpfs` for those. **Use distroless** when you can debug without a shell in the image (`docker cp`, logs, metrics, an ephemeral debug container).
 
-**Do not** add capabilities back to fix a permission error; fix the ownership. The exceptions are real: a service binding to port 80 needs `NET_BIND_SERVICE` (or just listen on 8080, as here).
+**Do not** add capabilities back to fix a permission error; fix the ownership. The exceptions are rare: binding to port 80 needed `NET_BIND_SERVICE` once, but Docker now lets every user bind low ports inside a container (it sets `net.ipv4.ip_unprivileged_port_start=0`); on a runtime that does not, listen on 8080, as here.
 
 ## Requirements
 
@@ -117,5 +117,5 @@ make unit regression integration
 
 - Kubernetes Pod Security Standards (`restricted` profile) require most of this: non-root, no privilege escalation, all capabilities dropped, a seccomp profile. Images built like these pass it without exceptions.
 - Distroless images still contain CA certificates, `tzdata` and `/etc/passwd`; "no shell" is the part that changes how teams debug. `kubectl debug --image=busybox --target=<container>` attaches a shell that shares the process namespace without putting one in the image.
-- Read-only root filesystems catch more than attackers: libraries that write caches next to themselves (Python `.pyc` files, here prevented with `PYTHONDONTWRITEBYTECODE=1`) fail loudly in staging instead of filling a disk in production.
+- Read-only root filesystems catch more than attackers: libraries that write caches or logs next to themselves fail loudly in staging instead of filling a disk in production. Python's `.pyc` files are the quiet exception: the interpreter skips them without an error when it cannot write (the images set `PYTHONDONTWRITEBYTECODE=1`, so it does not try).
 - Rootless Docker or user namespaces add another layer: uid 0 in the container maps to an unprivileged uid on the host.

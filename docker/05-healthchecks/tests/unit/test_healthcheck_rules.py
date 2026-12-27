@@ -36,11 +36,11 @@ def test_healthcheck_is_exec_form_and_uses_the_probe():
 def test_timing_rules():
     opts, _ = healthcheck()
     interval, timeout = seconds(opts["interval"]), seconds(opts["timeout"])
-    assert timeout < interval, "a probe must finish before the next one starts"
+    assert timeout < interval, "a hanging probe delays the next one: its timeout adds to every interval"
     assert seconds(opts["start-interval"]) < interval
     assert seconds(opts["start-period"]) >= 10
     detect = interval * int(opts["retries"])
-    assert detect <= 30, f"an outage is noticed after {detect} s"
+    assert detect <= 30, f"an outage is noticed after {detect} s, plus the time each probe takes"
 
 
 def test_probe_binary_is_copied_into_the_runtime_stage():

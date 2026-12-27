@@ -83,7 +83,7 @@ COPY . .
 RUN pip install -r requirements.txt
 ```
 
-`ARG VERSION` is in scope for the `RUN`, so a release build with a new version re-runs `pip install` even when nothing else changed. `COPY . .` hashes every file in the context, so any edit (or a stray `.pyc`) busts it.
+`ARG VERSION` is in scope for the `RUN`, so a release build with a new version re-runs `pip install` even when nothing else changed. `COPY . .` hashes every file in the context, so any edit busts it (a `.pyc` would too, if `.dockerignore` did not leave it out).
 
 The context is what the client sends to BuildKit. [apps/orders/python/.dockerignore](../../apps/orders/python/.dockerignore) leaves out `tests`, `__pycache__`, `.pytest_cache`, `.venv`, `requirements-test.txt`, `pytest.ini`, `README.md` and the Dockerfiles, so editing a test does not even reach the builder.
 

@@ -33,7 +33,7 @@ registry:
 	docker run -d --name cdt-registry -p 127.0.0.1:5000:5000 -e REGISTRY_STORAGE_DELETE_ENABLED=false registry:3.1.4
 
 registry-down:
-	docker container rm --force cdt-registry
+	docker container rm --force --volumes cdt-registry
 
 release:
 	cd $(ROOT) && docker build -f $(LESSON)/Dockerfile.pinned --build-arg VERSION=$(V) -t $(REGISTRY)/orders:$(V) apps/orders/go

@@ -50,7 +50,8 @@ def parse_ref(ref: str) -> dict:
         path, tag = path.rsplit(":", 1)
     if registry == DEFAULT_REGISTRY and "/" not in path:
         path = f"library/{path}"
-    if not re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*", path):
+    part = r"[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*"
+    if not re.fullmatch(rf"{part}(?:/{part})*", path):
         raise ValueError(f"bad repository in {ref!r}")
     if tag is not None and not re.fullmatch(r"[\w][\w.-]{0,127}", tag):
         raise ValueError(f"bad tag in {ref!r}")
@@ -116,11 +117,12 @@ def find_refs(text: str) -> list[str]:
         if not m:
             continue
         ref = m["from"] or m["image"]
+        known = ref.lower() in stages  # before this line's own alias: FROM postgres AS postgres is an image
         if m["from"]:
             alias = re.search(r"\s+AS\s+(\S+)", line, re.I)
             if alias:
                 stages.add(alias[1].lower())
-        if ref.lower() in stages or ref == "scratch" or "$" in ref:
+        if known or ref == "scratch" or "$" in ref:
             continue
         refs.append(ref)
     return refs

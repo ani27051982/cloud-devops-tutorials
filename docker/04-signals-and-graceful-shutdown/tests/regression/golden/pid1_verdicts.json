@@ -61,7 +61,7 @@
       "sigterm_reaches_app": false
     },
     "shell-form": {
-      "pid1": "/bin/sh -c (shell form; a pipe or subshell keeps the shell)",
+      "pid1": "/bin/sh -c (a pipe, a trap or & keeps the shell)",
       "sigterm_reaches_app": false
     },
     "tini": {

@@ -8,21 +8,43 @@ Author: Animesh Kumar Dubey
 
 Layers are tar files, gzip-compressed or not; files deleted in a later layer
 are still inside the layer that added them, so this finds those too.
-Exit code 1 when the string is found.
+JSON is searched as written and with its escapes undone (Docker writes & as \\u0026).
+Exit code 1 when the string is found, 2 when a layer cannot be read (zstd):
+"not found" would be a guess.
 """
 
 from __future__ import annotations
 
 import gzip
 import io
+import json
 import sys
 import tarfile
 
 
+def _unpack(name: str, data: bytes) -> bytes:
+    """The bytes of a blob without its compression; refuses what the standard library cannot read."""
+    if data[:4] == b"\x28\xb5\x2f\xfd":
+        raise ValueError(f"{name}: zstd layer, rebuild with compression=gzip to scan it")
+    return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+
+
+def _json_strings(data: bytes):
+    """Every key and value of a JSON blob with the escapes undone; nothing for other blobs."""
+    try:
+        todo = [json.loads(data)]
+    except ValueError:
+        return
+    while todo:
+        x = todo.pop()
+        if isinstance(x, str):
+            yield x
+        elif isinstance(x, (list, dict)):
+            todo += [*x, *(x.values() if isinstance(x, dict) else ())]
+
+
 def _members(data: bytes):
-    """Yield (name, bytes) of a tar archive given as bytes (gzip handled)."""
-    if data[:2] == b"\x1f\x8b":
-        data = gzip.decompress(data)
+    """Yield (name, bytes) of a tar archive given as bytes."""
     try:
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             for m in tar:
@@ -39,17 +61,21 @@ def scan(image_tar: str, needle: str) -> list[str]:
         for m in outer:
             if not m.isfile():
                 continue
-            data = outer.extractfile(m).read()
+            data = _unpack(m.name, outer.extractfile(m).read())
             files = list(_members(data))
             if files:
                 found += [f"layer {m.name}:{name}" for name, body in files if raw in body]
-            elif raw in data:
+            elif raw in data or any(needle in text for text in _json_strings(data)):
                 found.append(f"blob {m.name}")
     return found
 
 
 def main(argv: list[str]) -> int:
-    hits = scan(argv[0], argv[1])
+    try:
+        hits = scan(argv[0], argv[1])
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
     for hit in hits:
         print(hit)
     print(f"{len(hits)} place(s)")

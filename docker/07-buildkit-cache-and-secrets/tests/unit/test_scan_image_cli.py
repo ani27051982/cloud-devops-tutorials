@@ -69,3 +69,21 @@ def test_a_clean_image_exits_zero(tmp_path, monkeypatch, capsys):
 def test_gzip_data_that_is_not_a_tar_is_scanned_as_a_blob(tmp_path, monkeypatch, capsys):
     image = saved_image(tmp_path, {"blobs/sha256/odd": gzip.compress(b"not a tar at all " * 40)})
     assert run(monkeypatch, image, TOKEN) == 0
+    image = saved_image(tmp_path, {"blobs/sha256/odd": gzip.compress(f"not a tar, but {TOKEN}".encode() * 40)})
+    assert run(monkeypatch, image, TOKEN) == 1, "the unpacked bytes are searched, not the compressed ones"
+
+
+def test_a_token_that_json_escapes_is_found_in_the_config(tmp_path, monkeypatch, capsys):
+    # Docker writes JSON with & < > as \u0026 \u003c \u003e, so the raw token is not in the bytes.
+    config = b'{"config":{"Env":["INDEX_TOKEN=a\\u0026b\\u003cc\\"d"]},"history":[]}'
+    image = saved_image(tmp_path, {"blobs/sha256/config": config})
+    assert run(monkeypatch, image, 'a&b<c"d') == 1
+    assert capsys.readouterr().out.splitlines() == ["blob blobs/sha256/config", "1 place(s)"]
+
+
+def test_a_layer_it_cannot_unpack_is_an_error_not_a_clean_result(tmp_path, monkeypatch, capsys):
+    zstd = b"\x28\xb5\x2f\xfd" + b"\x00" * 40  # the zstd magic number: BuildKit can write such layers
+    image = saved_image(tmp_path, {"blobs/sha256/layer": zstd})
+    assert run(monkeypatch, image, TOKEN) == 2
+    out = capsys.readouterr()
+    assert out.out == "" and "blobs/sha256/layer: zstd layer" in out.err

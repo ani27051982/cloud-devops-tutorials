@@ -21,7 +21,7 @@ columns:
 arrows:
   - {from: hc, to: probe, label: runs}
   - {from: probe, to: app, label: HTTP}
-  - {from: app, to: status, label: exit code}
+  - {from: probe, to: status, label: exit code}
   - {from: status, to: compose, label: gates start}
   - {from: k8s, to: app, label: own probes}
 notes:

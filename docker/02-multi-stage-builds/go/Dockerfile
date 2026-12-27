@@ -1,4 +1,4 @@
-# Multi-stage build of the Go orders service: a 1.3 GB toolchain stage, a distroless runtime stage.
+# Multi-stage build of the Go orders service: a 1 GB toolchain stage, a distroless runtime stage.
 # Author: Animesh Kumar Dubey
 #
 # Build from the repository root:

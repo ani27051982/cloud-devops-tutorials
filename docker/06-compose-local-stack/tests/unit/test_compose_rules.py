@@ -80,3 +80,10 @@ def test_compose_config_is_valid():
     need("docker")
     sh(["docker", "compose", "--env-file", str(LESSON / "env" / "local.env"), "-f", str(LESSON / "compose.yaml"),
         "--profile", "tools", "--profile", "polyglot", "config", "--quiet"])
+
+
+def test_make_down_keeps_the_volume():
+    need("make")
+    down = sh(["make", "-n", "down"], cwd=LESSON).stdout
+    assert " down" in down
+    assert "--volumes" not in down and " -v" not in down, f"make down must keep the orders: {down}"

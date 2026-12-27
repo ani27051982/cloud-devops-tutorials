@@ -37,7 +37,7 @@
 <rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#fdeaea" stroke="#c0392b" stroke-width="2.0"/>
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">never shipped</text>
 <text x="823.0" y="197.1" font-size="13" fill="#4a5565">compilers, Maven repo</text>
-<text x="823.0" y="216.1" font-size="13" fill="#4a5565">pip, caches, tests</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">pip cache, build files, tests</text>
 <text x="823.0" y="235.1" font-size="13" fill="#4a5565">single-stage Go: 1210 MB</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,192.5 435.0,192.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,192.5 425.0,197.5 425.0,187.5" fill="#3d4756"/>

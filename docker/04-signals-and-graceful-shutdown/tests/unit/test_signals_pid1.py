@@ -25,10 +25,24 @@ def verdict(tmp_path, body: str) -> bool | None:
 @pytest.mark.parametrize("body,expected", [
     ('ENTRYPOINT ["/orders"]', True),
     ('CMD ["/orders", "--port", "8080"]', True),
-    ("CMD /orders", True),
+    ("CMD /orders", None),  # busybox execs it, dash (Debian, Ubuntu) stays PID 1
+    ("CMD exec /orders", True),
+    ("CMD cd /srv && exec /orders", True),
+    ("CMD exec /orders $(cat /args)", True),
+    ("CMD /orders $(cat /args)", None),
+    ("CMD exec /orders | tee /tmp/log", False),
     ("CMD /orders 2>&1 | tee /tmp/log", False),
     ("CMD trap 'echo bye' TERM; /orders", False),
     ("CMD echo starting && /orders", None),
+    ("CMD test -f /ready || exec /orders", None),  # exec runs only if the test fails
+    ('CMD ["sh", "-c", "/orders 2>&1 | tee /tmp/log"]', False),
+    ('CMD ["/bin/bash", "-ec", "cd /srv; exec /orders"]', True),
+    ('CMD ["/bin/sh", "-c", "/orders"]', None),
+    ('ENTRYPOINT ["/bin/sh", "-c"]\nCMD ["/orders | cat"]', False),
+    ('ENTRYPOINT ["/entrypoint.sh"]', None),  # copied from a file: not in the Dockerfile
+    ('ENTRYPOINT ["/bin/sh", "/entrypoint.sh"]', None),
+    ('CMD ["/old"]\nENTRYPOINT ["/orders"]\nCMD ["--port", "8080"]', True),
+    ('ENTRYPOINT ["/orders"]\nENTRYPOINT ["sh", "-c", "/orders | cat"]', False),
     ('ENTRYPOINT ["/sbin/tini", "--", "/orders"]', True),
     ('ENTRYPOINT ["dumb-init", "/orders"]', True),
     ("COPY <<'EOF' /e.sh\n#!/bin/sh\n/orders\nEOF\nENTRYPOINT [\"/e.sh\"]", False),
@@ -36,6 +50,12 @@ def verdict(tmp_path, body: str) -> bool | None:
 ])
 def test_rules(tmp_path, body, expected):
     assert verdict(tmp_path, body) is expected
+
+
+def test_only_the_last_entrypoint_counts(tmp_path):
+    f = tmp_path / "Dockerfile"
+    f.write_text('FROM busybox:1.37.0 AS s\nCMD ["/old"]\nENTRYPOINT ["/orders"]\nCMD ["--port", "8080"]\n')
+    assert pid1.check(f)["s"]["pid1"] == "/orders (exec form)"
 
 
 def test_lesson_targets():

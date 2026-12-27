@@ -37,7 +37,7 @@ def test_every_stage_is_reported(tmp_path, monkeypatch, capsys):
     assert run(monkeypatch, df) == 1
     assert capsys.readouterr().out.splitlines() == [
         f"{df}:good: PID 1 = /app (exec form); SIGTERM reaches the app: yes",
-        f"{df}:piped: PID 1 = /bin/sh -c (shell form; a pipe or subshell keeps the shell); SIGTERM reaches the app: NO",
+        f"{df}:piped: PID 1 = /bin/sh -c (a pipe, a trap or & keeps the shell); SIGTERM reaches the app: NO",
         f"{df}:chained: PID 1 = /bin/sh -c or the last command, depending on the shell; SIGTERM reaches the app: maybe"]
 
 
@@ -52,7 +52,7 @@ def test_the_default_is_the_dockerfile_here(tmp_path, monkeypatch, capsys):
     (tmp_path / "Dockerfile").write_text("FROM busybox:1.37.0\nCMD exec /app\n")
     monkeypatch.chdir(tmp_path)
     assert run(monkeypatch) == 0
-    assert capsys.readouterr().out.startswith("Dockerfile:stage0: PID 1 = the command")
+    assert capsys.readouterr().out.startswith("Dockerfile:stage0: PID 1 = the command after exec")
 
 
 def test_the_lesson_dockerfile(monkeypatch, capsys):

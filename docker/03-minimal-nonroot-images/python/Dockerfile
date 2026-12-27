@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN /opt/venv/bin/pip install --no-compile -r requirements.txt
 
 FROM python:3.13.18-slim-trixie AS runtime
-# 1. A fixed UID/GID (10001, above any host range), no home, no login shell.
+# 1. A fixed UID/GID (10001, higher than the first users of a host), no home, no login shell.
 # 2. No setuid/setgid programs: su, passwd, mount and friends cannot raise privileges.
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app \

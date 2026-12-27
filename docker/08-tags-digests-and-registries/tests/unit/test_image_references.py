@@ -25,13 +25,14 @@ D = "sha256:" + "a" * 64
     (f"localhost:5000/orders@{D}", ("localhost:5000", "orders", None, D)),
     (f"golang:1.27@{D}", ("docker.io", "library/golang", "1.27", D)),
     ("ghcr.io/org/team/orders:v2", ("ghcr.io", "org/team/orders", "v2", None)),
+    ("my__app--api:1", ("docker.io", "library/my__app--api", "1", None)),
 ])
 def test_parse_ref(ref, want):
     got = pin.parse_ref(ref)
     assert (got["registry"], got["repository"], got["tag"], got["digest"]) == want
 
 
-@pytest.mark.parametrize("bad", ["Orders:1", "orders@sha256:abc", "orders:-bad", "orders@md5:" + "a" * 32])
+@pytest.mark.parametrize("bad", ["Orders:1", "a___b:1", "a..b:1", "orders@sha256:abc", "orders:-bad", "orders@md5:" + "a" * 32])
 def test_parse_ref_rejects_bad_references(bad):
     with pytest.raises(ValueError):
         pin.parse_ref(bad)
@@ -56,6 +57,11 @@ containers:
   - image: ghcr.io/o/orders@%s
 """ % D
     assert pin.find_refs(text) == ["golang:1.27", "postgres:17.12", f"ghcr.io/o/orders@{D}"]
+
+
+def test_find_refs_keeps_an_image_whose_stage_has_the_same_name():
+    # A stage name is known only to the FROM lines after it, so this first line pulls postgres:latest.
+    assert pin.find_refs("FROM postgres AS postgres\nFROM postgres\n") == ["postgres"]
 
 
 def test_pinned_dockerfile_has_only_digest_pinned_bases():
