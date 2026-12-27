@@ -66,6 +66,8 @@ def test_workspace_guard_compares_workspace_with_tfvars():
     guard = {n: b for t, n, b in hclrules.resources(hclrules.merged(WS)) if t == "terraform_data"}["workspace_guard"]
     pre = guard["lifecycle"][0]["precondition"][0]
     assert pre["condition"] == "terraform.workspace == var.environment"
+    validations = dict(hclrules.labelled(hclrules.merged(WS)["variable"]))["environment"]["validation"]
+    assert "var.environment == terraform.workspace" in [v["condition"] for v in validations]
 
 
 def test_module_has_cross_variable_validation_for_prod():

@@ -41,9 +41,10 @@ import-plan:
 import-apply:
 	cd import && $(TF) apply -var legacy_volume_name=$(VOLUME)
 
-# Let Terraform write the resource block for an import block that has none.
+# Let Terraform write the resource block for an import block that has none. It refuses to write into
+# an existing file, so every run starts in an empty folder.
 generate:
-	mkdir -p $(WORK)/generate && cp import/versions.tf $(WORK)/generate/
+	rm -rf $(WORK)/generate && mkdir -p $(WORK)/generate && cp import/versions.tf $(WORK)/generate/
 	printf 'import {\n  to = docker_volume.generated\n  id = "%s"\n}\n' $(VOLUME) > $(WORK)/generate/generate.tf
 	cd $(WORK)/generate && $(TF) init && $(TF) plan -generate-config-out=generated.tf && cat generated.tf
 

@@ -144,7 +144,7 @@ and `one(docker_container.orders[*].name)`, which is the name or `null` when the
 | Level | File | Proves |
 |---|---|---|
 | unit | `tests/unit/test_tf02_config.py` | `fmt` and section rules; `count` uses `count.index`, `for_each` uses a local map; duplicates rejected by validation; token sensitive without default, output sensitive, file 0600; dynamic `ports` and `labels`; `optional(number)` for the external port |
-| regression | `tests/regression/test_tf02_golden.py` | inventory (offline); the normalised dev plan: 3 + 3 files, token file content `(sensitive)`, container env and name, sensitive variable redacted |
+| regression | `tests/regression/test_tf02_golden.py` | inventory (offline); the normalised dev plan: 3 + 3 files, token file content `(sensitive)`, container env and name in clear, sensitive variable redacted |
 | integration | `tests/integration/test_tf02_count_for_each_sensitive_dynamic.py` | the exact index-shift plan; token hidden in plan, `<sensitive>` in output, clear in state, file mode 0600; validation messages for duplicates and a short token; a real container with merged labels, a random host port answering `/version` with `staging`, and `enable_container=false` planning one delete |
 
 ## Failure modes

@@ -16,7 +16,7 @@ columns:
     color: teal
     boxes:
       - {id: ws, title: workspaces/main.tf, lines: ["terraform workspace select", "-var-file=env/<ws>.tfvars"]}
-      - {id: guard, title: workspace_guard, lines: ["precondition: workspace == environment", "default workspace refused"]}
+      - {id: guard, title: workspace_guard, lines: ["precondition: workspace == environment", "same rule as a validation, for destroy", "default workspace refused"]}
       - {id: states, title: terraform.tfstate.d/, lines: ["dev/terraform.tfstate", "prod/terraform.tfstate"]}
 arrows:
   - {from: fdev, to: mod}

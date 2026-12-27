@@ -55,6 +55,23 @@ def test_normalise_plan_keeps_configured_known_values_and_drops_the_rest():
     }
 
 
+def test_a_list_is_redacted_only_when_one_of_its_elements_is_sensitive():
+    """Terraform marks a list element by element: [false, false] means nothing in it is sensitive."""
+    change = {"address": "terraform_data.d", "mode": "managed", "type": "terraform_data", "name": "d"}
+    config = {"root_module": {"resources": [{"mode": "managed", "type": "terraform_data", "name": "d",
+                                             "expressions": {"input": {}}}]}}
+
+    def after(marks):
+        plan = {"configuration": config, "resource_changes": [
+            {**change, "change": {"actions": ["create"], "after": {"input": ["a", "b"]}, "after_unknown": {},
+                                  "after_sensitive": {"input": marks}}}]}
+        return tfkit.normalise_plan(plan)["resource_changes"][0]["after"]["input"]
+
+    assert after([False, False]) == ["a", "b"]
+    assert after([False, True]) == "(sensitive)"
+    assert after({"password": True}) == after(True) == "(sensitive)"
+
+
 def test_actions_and_changed():
     assert tfkit.changed(PLAN) == {"module.site.random_id.r": ["create"], "local_file.f": ["delete", "create"]}
 

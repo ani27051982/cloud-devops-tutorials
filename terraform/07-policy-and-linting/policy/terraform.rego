@@ -3,7 +3,8 @@
 #
 # They read resource_changes[*].change.after: the values the plan will create or update. Values
 # that are "known after apply" are absent from `after`, so a rule that needs a value treats
-# "not known" as "not compliant" (an unknown metadata option is not IMDSv2).
+# "not known" as "not compliant" (an unknown metadata option is not IMDSv2). The ACL and SSH
+# rules look for a bad value instead: they cannot deny one that is not known yet.
 package main
 
 taggable := {"aws_s3_bucket", "aws_security_group", "aws_instance"}
@@ -31,11 +32,20 @@ deny contains msg if {
 	some rc in writes
 	rc.type == "aws_security_group"
 	some rule in rc.change.after.ingress
-	"0.0.0.0/0" in rule.cidr_blocks
+	allows_ssh(rule)
+	some key in {"cidr_blocks", "ipv6_cidr_blocks"}
+	some cidr in rule[key]
+	cidr in {"0.0.0.0/0", "::/0"}
+	msg := sprintf("%s: SSH (22) is open to %s", [rc.address, cidr])
+}
+
+allows_ssh(rule) if {
 	rule.from_port <= 22
 	rule.to_port >= 22
-	msg := sprintf("%s: SSH (22) is open to 0.0.0.0/0", [rc.address])
 }
+
+# Protocol -1 is every protocol and port; its from_port and to_port are 0.
+allows_ssh(rule) if rule.protocol == "-1"
 
 deny contains msg if {
 	some rc in writes

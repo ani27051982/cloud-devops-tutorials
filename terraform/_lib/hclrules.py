@@ -164,12 +164,12 @@ def violations(lesson: Path, deliberately_bad: tuple[str, ...] = ()) -> list[str
             version = str(spec.get("version", ""))
             if not spec.get("source"):
                 problems.append(f"{rel}: provider {name} has no source")
-            if is_module(d):
+            if is_module(d.relative_to(lesson)):
                 if not FLOOR.match(version):
                     problems.append(f"{rel}: module provider {name} should declare a floor like \">= 2.5\", not {version!r}")
             elif not EXACT.match(version):
                 problems.append(f"{rel}: root provider {name} must be pinned exactly (x.y.z), not {version!r}")
-        if is_module(d) and cfg.get("provider"):
+        if is_module(d.relative_to(lesson)) and cfg.get("provider"):
             problems.append(f"{rel}: a reusable module must not configure provider blocks")
         # 4. variables
         for name, body in labelled(cfg.get("variable", [])):

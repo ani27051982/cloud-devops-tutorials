@@ -3,7 +3,10 @@
 Author: Animesh Kumar Dubey
 """
 
+import shutil
 from pathlib import Path
+
+from testkit import need, sh
 
 import hclrules
 
@@ -79,3 +82,26 @@ def test_random_integer_import_id_matches_its_bounds():
     shard = {f"{t}.{n}": b for t, n, b in hclrules.resources(IMPORT)}["random_integer.shard"]
     (imp,) = [i for i in IMPORT["import"] if i["to"] == "random_integer.shard"]
     assert imp["id"].endswith(f",{shard['min']},{shard['max']}")
+
+
+# Like terraform, it refuses to generate into a file that already exists.
+STAND_IN_TERRAFORM = """#!/bin/sh
+if [ "$1" = plan ]; then
+  if [ -e generated.tf ]; then echo "Error: Target generated file already exists" >&2; exit 1; fi
+  echo "# generated" > generated.tf
+fi
+"""
+
+
+def test_make_generate_can_run_twice(tmp_path):
+    need("make")
+    lesson = tmp_path / "lesson"
+    (lesson / "import").mkdir(parents=True)
+    shutil.copy(LESSON / "Makefile", lesson)
+    shutil.copy(LESSON / "import/versions.tf", lesson / "import")
+    terraform = tmp_path / "terraform"
+    terraform.write_text(STAND_IN_TERRAFORM)
+    terraform.chmod(0o755)
+    for _ in range(2):
+        sh(["make", "-C", str(lesson), "generate", f"TF={terraform}"], timeout=60)
+    assert sorted(f.name for f in (lesson / ".work/generate").iterdir()) == ["generate.tf", "generated.tf", "versions.tf"]

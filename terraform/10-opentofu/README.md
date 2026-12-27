@@ -98,8 +98,9 @@ terraform {
 | `terraform test`, `import`/`moved`/`removed`, `check` | yes | yes (`tofu test`) |
 
 Other key providers (AWS KMS, GCP KMS, OpenBao) replace the passphrase with a managed key; the
-`method` and `state` blocks stay the same. To encrypt an existing state, add a `method "unencrypted"`
-as `fallback` for one apply, then remove it.
+`method` and `state` blocks stay the same. To encrypt an existing state, leave `enforced` out, add a
+`method "unencrypted"` as `fallback` for one apply, then remove the fallback and set `enforced = true`:
+OpenTofu rejects the unencrypted method while `enforced` is set, as a fallback too.
 
 ## Run it
 
@@ -127,7 +128,7 @@ as `fallback` for one apply, then remove it.
 | Running Terraform on an OpenTofu-encrypted state | Terraform cannot read it | pin the tool per directory (`.terraform-version`, `.opentofu-version`, CI) |
 | OpenTofu-only syntax in `*.tf` breaks Terraform | unit test forbids it | keep it in `*.tofu` files |
 | Lock files from one tool used by the other | lock files are not committed in this repository | generate `.terraform.lock.hcl` per tool, or keep one tool per directory |
-| Encryption turned on for part of a team only | `enforced = true` refuses to write plain state | migrate with a `fallback` in one change, then remove it |
+| Encryption turned on for part of a team only | `enforced = true` refuses to write plain state | migrate with a `fallback` and without `enforced`, then remove the fallback and set `enforced` |
 
 ## Real-world notes
 

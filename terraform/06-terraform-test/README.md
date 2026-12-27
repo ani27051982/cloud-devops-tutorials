@@ -2,8 +2,9 @@
 
 Author: Animesh Kumar Dubey
 
-> Terraform 1.17.3 (`mock_provider` needs 1.7+), hashicorp/aws 6.8.0 (schema only for the mocked
-> runs), Moto 5.2.7 for the real apply. Run `make test` from inside this folder, or `make tf-test`
+> Terraform 1.17.3 (`mock_provider` needs 1.7+), hashicorp/aws 6.8.0 against Moto 5.2.7 for the real
+> apply; the mocked runs only need the provider's schema and use the newest 6.x, because `init` in the
+> module follows its range `>= 6.0, < 7.0`. Run `make test` from inside this folder, or `make tf-test`
 > for the Terraform suite alone.
 
 Builds on [03-modules](../03-modules/) (a module with an interface) and
@@ -100,7 +101,10 @@ run "versioning_is_on_by_default" {
 ```hcl
 run "prod_refuses_to_suspend_versioning" {
   command   = plan
-  variables { environment = "prod", versioning_enabled = false }
+  variables {
+    environment        = "prod"
+    versioning_enabled = false
+  }
   expect_failures = [aws_s3_bucket.this]      # the precondition on that resource
 }
 ```
@@ -153,5 +157,6 @@ state in reverse order.
   test` covers most configuration logic without leaving HCL.
 * `terraform test -junit-xml=report.xml` feeds CI test reports; `-filter=tests/validation.tftest.hcl`
   runs one file.
-* Generated mock values are random strings of the right type; give `defaults` for anything an assertion
-  or a downstream format check (ARN parsing, CIDR math) depends on.
+* Generated mock values are `0`, `false`, an empty collection or a random 8-character string, depending on
+  the attribute's type; give `defaults` for anything an assertion or a downstream format check (ARN
+  parsing, CIDR math) depends on.

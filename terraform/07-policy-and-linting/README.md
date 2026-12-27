@@ -90,8 +90,8 @@ plugin "aws" {
 
 **Checkov** (`.checkov.yaml`) runs only the listed checks, on HCL (`checkov -d bad`) and on plan JSON
 (`checkov -f bad-plan.json --framework terraform_plan`). Graph checks such as CKV2_AWS_6 (a bucket
-without a public access block) need the whole folder; the integration test compares only the four
-single-resource checks on the plan.
+without a public access block) need the whole folder; the integration test compares only the three
+single-resource checks that also work on a plan (CKV_AWS_24, CKV_AWS_79 and CKV_AWS_8).
 
 **conftest** evaluates `deny` rules in `policy/terraform.rego` against `resource_changes`:
 
@@ -100,16 +100,28 @@ deny contains msg if {
 	some rc in writes
 	rc.type == "aws_security_group"
 	some rule in rc.change.after.ingress
-	"0.0.0.0/0" in rule.cidr_blocks
+	allows_ssh(rule)
+	some key in {"cidr_blocks", "ipv6_cidr_blocks"}
+	some cidr in rule[key]
+	cidr in {"0.0.0.0/0", "::/0"}
+	msg := sprintf("%s: SSH (22) is open to %s", [rc.address, cidr])
+}
+
+allows_ssh(rule) if {
 	rule.from_port <= 22
 	rule.to_port >= 22
-	msg := sprintf("%s: SSH (22) is open to 0.0.0.0/0", [rc.address])
 }
+
+allows_ssh(rule) if rule.protocol == "-1" # every protocol and port; from_port and to_port are 0
 ```
 
-Values that are "known after apply" are missing from `after`, so the rules treat "unknown" as "not
-compliant": an instance whose metadata options are not set in the configuration fails the IMDSv2
-rule. `policy/terraform_test.rego` has 9 Rego unit tests; `policy/testdata/` holds three small plan
+A security group that allows every protocol (`-1`) opens SSH without naming port 22, and `::/0` is the
+whole internet over IPv6; a rule that only looked for port 22 and `0.0.0.0/0` would pass both.
+
+Values that are "known after apply" are missing from `after`. The rules that need a value (tags, IMDSv2,
+encryption) treat "unknown" as "not compliant": an instance whose metadata options are not set in the
+configuration fails the IMDSv2 rule. The ACL and SSH rules look for a bad value, so they cannot deny one
+that the plan does not know yet. `policy/terraform_test.rego` has 11 Rego unit tests; `policy/testdata/` holds three small plan
 documents (good, bad, a bucket replacement) so the policies are tested in milliseconds without a
 provider.
 
@@ -130,7 +142,7 @@ provider.
 |---|---|
 | `make tflint DIR=bad` | `tflint --init` then both rulesets on `bad/` (or `DIR=good`) |
 | `make checkov DIR=bad` | Checkov with `.checkov.yaml` on the folder |
-| `make policy-verify` | the 9 Rego unit tests |
+| `make policy-verify` | the 11 Rego unit tests |
 | `make policy-fixtures` | conftest on the good and bad fixture plans |
 | `make policy-plan DIR=bad` | a real plan as JSON (needs registry access and Moto for the endpoint), then conftest |
 | `make unit` / `make regression` / `make integration` / `make test` | the pytest levels |

@@ -41,7 +41,8 @@ resource "docker_container" "orders" {
   }
 }
 
-# Written once; later edits by operators are kept (Terraform ignores configuration changes to content).
+# Written once: a new message in the configuration changes nothing (ignore_changes). An edit on disk is
+# not kept, because the local provider drops an edited file from the state and creates it again.
 resource "local_file" "motd" {
   filename = "${path.module}/out/motd.txt"
   content  = "${var.motd}\n"

@@ -46,7 +46,7 @@ pipeline.
 |---|---|---|
 | `import` | adopting existing objects; one block per object, or `for_each` over a list | creating objects (it never creates); objects another state still manages |
 | `plan -generate-config-out` | a first draft of the resource block for an imported object | the final code: review and trim it like any generated code |
-| `moved` | renames, `count` -> `for_each`, moving into or between modules | changing the resource type (use `removed` + `import`) or moving between states |
+| `moved` | renames, `count` -> `for_each`, moving into or between modules | changing the resource type, unless the new type's provider supports that move (Terraform 1.8+; otherwise `removed` + `import`), or moving between states |
 | `removed` with `destroy = false` | handing an object to another state or leaving it unmanaged | deleting the object (just delete the resource block) |
 | CLI `import` / `state mv` | emergencies, one-off local fixes | anything a team should review |
 

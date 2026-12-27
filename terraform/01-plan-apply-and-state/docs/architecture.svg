@@ -26,33 +26,32 @@
 <text x="453.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">terraform apply tfplan</text>
 <text x="453.0" y="341.1" font-size="13" fill="#4a5565">calls providers in graph order</text>
 <text x="453.0" y="360.1" font-size="13" fill="#4a5565">random first, then the file</text>
-<rect x="805.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">terraform.tfstate</text>
-<text x="823.0" y="197.1" font-size="13" fill="#4a5565">version 4, lineage, serial</text>
-<text x="823.0" y="216.1" font-size="13" fill="#4a5565">every attribute in clear text</text>
-<rect x="805.0" y="265.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">out/inventory.json</text>
-<text x="823.0" y="319.1" font-size="13" fill="#4a5565">server and build from state</text>
+<text x="823.0" y="197.1" font-size="13" fill="#4a5565">version 4, lineage</text>
+<text x="823.0" y="216.1" font-size="13" fill="#4a5565">serial: grows with every write</text>
+<text x="823.0" y="235.1" font-size="13" fill="#4a5565">every attribute in clear text</text>
+<rect x="805.0" y="284.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">out/inventory.json</text>
+<text x="823.0" y="338.1" font-size="13" fill="#4a5565">server and build ids</text>
 <polyline points="315.0,200.5 375.0,200.5 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
 <polyline points="560.0,261.0 560.0,287.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="560.0,287.0 555.0,277.0 565.0,277.0" fill="#3d4756"/>
-<polyline points="685.0,303.0 745.0,303.0 745.0,223.0 805.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,223.0 795.0,228.0 795.0,218.0" fill="#3d4756"/>
-<polyline points="930.0,239.0 930.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="930.0,265.0 925.0,255.0 935.0,255.0" fill="#3d4756"/>
+<polyline points="685.0,303.0 745.0,303.0 745.0,232.5 805.0,232.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,232.5 795.0,237.5 795.0,227.5" fill="#3d4756"/>
+<polyline points="685.0,335.0 745.0,335.0 745.0,322.5 805.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,322.5 795.0,327.5 795.0,317.5" fill="#3d4756"/>
 <polyline points="315.0,332.0 375.0,332.0 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
-<polyline points="805.0,191.0 745.0,191.0 745.0,202.0 685.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="805.0,200.5 745.0,200.5 745.0,202.0 685.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="685.0,202.0 695.0,197.0 695.0,207.0" fill="#3d4756"/>
 <rect x="317.0" y="176.5" width="52.3" height="20" fill="white"/>
 <text x="321.0" y="189.7" font-size="12" fill="#4a5565">desired</text>
-<rect x="687.0" y="306.0" width="65.9" height="20" fill="white"/>
-<text x="691.0" y="319.2" font-size="12" fill="#4a5565">serial + 1</text>
 <rect x="317.0" y="308.0" width="47.0" height="20" fill="white"/>
 <text x="321.0" y="321.2" font-size="12" fill="#4a5565">values</text>
-<rect x="687.0" y="167.0" width="76.1" height="20" fill="white"/>
-<text x="691.0" y="180.2" font-size="12" fill="#4a5565">what exists</text>
+<rect x="687.0" y="176.5" width="76.1" height="20" fill="white"/>
+<text x="691.0" y="189.7" font-size="12" fill="#4a5565">what exists</text>
 <text x="40.0" y="456.9" font-size="15" fill="#4a5565">- Lose terraform.tfstate and the next plan wants to create all 3 resources again: the state is Terraform's only memory.</text>
 <text x="40.0" y="479.9" font-size="15" fill="#4a5565">- Change environment and only local_file is replaced; the random values in state survive.</text>
 <text x="40.0" y="515.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>

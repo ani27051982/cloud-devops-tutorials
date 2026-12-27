@@ -67,6 +67,12 @@ resource "local_file" "f" {
     assert hclrules.is_module(tmp_path / "modules" / "site") and not hclrules.is_module(tmp_path)
 
 
+def test_a_checkout_below_a_folder_called_modules_does_not_turn_roots_into_modules(tmp_path):
+    lesson = tmp_path / "modules" / "cloud-devops-tutorials" / "terraform" / "01"
+    write(lesson, "main.tf", GOOD_ROOT)
+    assert hclrules.violations(lesson) == []
+
+
 def test_config_dirs_skip_state_tests_and_docs(tmp_path):
     for rel in ("a/main.tf", "b/c/x.tofu", ".terraform/modules/m/main.tf", "tests/fixtures/main.tf",
                 "docs/example.tf", "out/plan.tf"):

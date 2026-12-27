@@ -70,7 +70,7 @@ def test_checkov_passes_good_and_fails_bad_on_exactly_the_chosen_checks():
 def test_conftest_policies_have_passing_unit_tests():
     p = lintkit.conftest(LESSON, ["verify", "--policy", "policy"])
     assert p.returncode == 0, p.stdout + p.stderr
-    assert re.search(r"9 tests, 9 passed, 0 warnings, 0 failures", p.stdout)
+    assert re.search(r"11 tests, 11 passed, 0 warnings, 0 failures", p.stdout)
 
 
 def test_checkov_config_lists_only_the_checks_the_lesson_teaches():

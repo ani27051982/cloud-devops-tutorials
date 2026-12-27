@@ -60,7 +60,7 @@ def test_v2_changes_the_pages_type_and_the_changelog_says_so():
 
 
 def test_module_resources_keep_the_same_addresses_across_versions():
-    """Same addresses in v1 and v2 mean an upgrade updates in place instead of moving state."""
+    """Same addresses in v1 and v2 mean an upgrade needs no moved blocks and random_id (the site_id) survives."""
     def addrs(v):
         return {f"{t}.{n}" for t, n, _ in hclrules.resources(hclrules.merged(LESSON / f"modules/static-site/{v}"))}
     assert addrs("v1") <= addrs("v2")

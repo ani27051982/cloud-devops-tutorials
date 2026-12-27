@@ -140,7 +140,7 @@ module "blog" {
 | Level | File | Proves |
 |---|---|---|
 | unit | `tests/unit/test_tf03_modules.py` | `fmt`, section rules (exact pins in the root, floors in modules); no provider or backend blocks in modules; v2 used twice, v1 once, no `version` on path sources; naming composed into every site; v2 is a superset of v1's outputs and addresses; the changelog records the breaking change |
-| regression | `tests/regression/test_tf03_golden.py` | inventory of the root and all four module folders (offline); normalised plan: 11 creates with file names, contents and keepers |
+| regression | `tests/regression/test_tf03_golden.py` | inventory of the root and the three module folders (offline); normalised plan: 11 creates with file names, contents and keepers |
 | integration | `tests/integration/test_tf03_modules_apply.py` | names, page counts, three distinct site ids, exact index content, 11 state addresses; `environment=staging` replaces all 11; the v1 -> v2 upgrade needs init, touches only `module.wiki` and keeps its `site_id` |
 
 ## Failure modes

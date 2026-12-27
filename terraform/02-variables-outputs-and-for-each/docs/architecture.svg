@@ -37,7 +37,7 @@
 <text x="453.0" y="520.1" font-size="13" fill="#4a5565">labels from merge(common,</text>
 <text x="453.0" y="539.1" font-size="13" fill="#4a5565">extra)</text>
 <rect x="805.0" y="143.0" width="250.0" height="77.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">out/count</text>
+<text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">out/count, out/each</text>
 <text x="823.0" y="197.1" font-size="13" fill="#4a5565">one file per instance</text>
 <rect x="805.0" y="246.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="823.0" y="274.9" font-size="16" font-weight="bold" fill="#1d2430">out/token.txt (0600)</text>

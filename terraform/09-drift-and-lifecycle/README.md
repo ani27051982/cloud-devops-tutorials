@@ -43,7 +43,7 @@ operators set on purpose, and knows nothing about dependencies that are not attr
 | `plan -refresh-only` | seeing drift on its own; `apply -refresh-only` accepts it into state | fixing drift (a normal apply does that) |
 | `create_before_destroy` | anything serving traffic; the new object must be able to coexist (unique name, no fixed port) | objects with fixed unique names (it fails on the clash) |
 | `prevent_destroy` | stateful objects: volumes, databases, buckets with data | protection against deleting the resource block (then nothing protects it) |
-| `ignore_changes` | attributes owned by someone else after creation (an operator, an autoscaler) | hiding a diff you do not understand |
+| `ignore_changes` | attributes owned by someone else after creation (an operator, an autoscaler) | hiding a diff you do not understand; keeping a hand-edited `local_file` (see below) |
 | `replace_triggered_by` | restarting on a change Terraform cannot see as an attribute reference | ordinary dependencies (use references) |
 
 ## Requirements
@@ -55,7 +55,8 @@ operators set on purpose, and knows nothing about dependencies that are not attr
   `delete` (the local provider treats an edited file as gone).
 * A normal apply converges both: restart policy `unless-stopped` again, the file rewritten, and the
   next plan says `No changes.`
-* Changing `motd` gives `No changes.` (`ignore_changes = [content]`).
+* Changing `motd` gives `No changes.` (`ignore_changes = [content]`); after an edit of `out/motd.txt` on disk
+  the plan creates the file again.
 * `app_version=1.1.0`: the container's actions are `["create", "delete"]`; the new container answers
   `/version` with 1.1.0, the old one is gone, the volume's creation time is unchanged.
 * `config_version=v2`: `terraform_data` is updated and the container replaced with
@@ -90,9 +91,19 @@ resource "docker_volume" "data" {
 | Rule | Plan without it | Plan with it |
 |---|---|---|
 | `create_before_destroy` | `["delete", "create"]`: downtime | `["create", "delete"]` |
-| `replace_triggered_by` | config v2: only `terraform_data` updates | container replaced, reason `replace_by_triggers` |
+| `replace_triggered_by` | a resource that does not use the changed value itself stays as it is | container replaced, reason `replace_by_triggers` |
 | `prevent_destroy` | volume and its data deleted | error, nothing happens |
 | `ignore_changes = [content]` | file rewritten with the new message | `No changes.` |
+
+In this lesson the container would be replaced on `config_version` even without the trigger: its name
+carries the version too, because the old and the new container must have different names while both run,
+and Docker's `name` forces a replacement. The trigger still decides the reason the plan gives. It is what
+you need for a resource in which no argument changes.
+
+`ignore_changes` compares the configuration with an object that is in the state. The local provider drops
+a file from the state when its content was edited, so an edit of `out/motd.txt` is not kept: the next plan
+creates the file again, with the content from the configuration. The rule protects an operator's change
+only where the provider reads the changed attribute back, as it does for a tag or an instance count.
 
 Drift is visible in the plan JSON under `resource_drift`, separately from `resource_changes`; the
 tests read it with `tfkit.drift()`.
@@ -113,9 +124,9 @@ tests read it with `tfkit.drift()`.
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_tf09_config.py` | `fmt`, section rules; each lifecycle rule on its resource only; no fixed host port and a versioned name for create-before-destroy; config version reaches the container only through the trigger |
+| unit | `tests/unit/test_tf09_config.py` | `fmt`, section rules; each lifecycle rule on its resource only; no fixed host port and a versioned name for create-before-destroy; config version is in the trigger and the name, not in the environment |
 | regression | `tests/regression/test_tf09_golden.py` | inventory with lifecycle keys; the normalised default plan |
-| integration | `tests/integration/test_tf09_drift_and_lifecycle.py` | drift detection and convergence; `ignore_changes`; create-before-destroy on a real container with the volume untouched; replacement by trigger; `prevent_destroy` on destroy and on a replacing rename |
+| integration | `tests/integration/test_tf09_drift_and_lifecycle.py` | drift detection and convergence; `ignore_changes` for a new value, and its limit for an edited file; create-before-destroy on a real container with the volume untouched; replacement by trigger; `prevent_destroy` on destroy and on a replacing rename |
 
 ## Failure modes
 

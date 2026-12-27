@@ -46,7 +46,7 @@ variable "config_version" {
 }
 
 variable "motd" {
-  description = "Initial message of the day. Operators edit it later, so Terraform ignores changes to it (ignore_changes)."
+  description = "Initial message of the day. Once the file exists, a new value is ignored (ignore_changes)."
   type        = string
   default     = "Welcome to orders."
 

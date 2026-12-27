@@ -48,6 +48,7 @@ def test_create_before_destroy_needs_no_fixed_host_port_and_a_versioned_name():
     assert RES["docker_container.orders"]["name"] == "local.container_name"
 
 
-def test_config_version_reaches_the_container_only_through_the_trigger():
-    """If the env carried config_version, the replace would happen anyway and the trigger would teach nothing."""
+def test_config_version_is_in_the_name_and_the_trigger_but_not_in_the_env():
+    """The name has to change with it: old and new exist together, and Docker names are unique."""
+    assert "config_version" in CFG["locals"][0]["container_name"]
     assert "config_version" not in str(RES["docker_container.orders"]["env"])

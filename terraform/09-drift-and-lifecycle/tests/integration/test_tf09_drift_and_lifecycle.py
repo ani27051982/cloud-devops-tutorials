@@ -69,12 +69,17 @@ def test_refresh_only_reports_drift_and_apply_reverts_it(stack):
     assert code == 0 and "No changes." in text
 
 
-def test_ignore_changes_keeps_an_operator_edit_and_ignores_new_config(stack):
+def test_ignore_changes_ignores_new_config_but_does_not_keep_an_edited_file(stack):
     tf, _ = stack
     motd = tf.cwd / "out/motd.txt"
     assert motd.read_text(encoding="utf-8") == "Welcome to orders.\n"
     code, text = tf.plan_exit("-var", "motd=Maintenance at 22:00.")
     assert code == 0 and "No changes." in text, "content is in ignore_changes"
+
+    # An edit on disk is another matter: the provider drops the file from the state, so there is no
+    # object left whose changes could be ignored, and the plan creates it again.
+    motd.write_text("Maintenance at 22:00.\n", encoding="utf-8")
+    assert tfkit.changed(tf.plan_json()) == {"local_file.motd": ["create"]}
 
 
 def test_create_before_destroy_starts_the_new_container_first(stack):

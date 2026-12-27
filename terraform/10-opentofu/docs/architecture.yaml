@@ -20,6 +20,7 @@ columns:
       - {id: enc, title: encrypted_data, lines: ["unreadable without passphrase", "Terraform cannot read it"]}
 arrows:
   - {from: tf, to: terraform}
+  - {from: tf, to: opentofu}
   - {from: tofu, to: opentofu}
   - {from: terraform, to: plain}
   - {from: opentofu, to: enc}

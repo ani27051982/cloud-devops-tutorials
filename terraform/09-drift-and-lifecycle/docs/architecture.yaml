@@ -25,4 +25,4 @@ arrows:
   - {from: ctr, to: vol, label: mounts /data}
   - {from: newmotd, to: motd, label: ignored}
 notes:
-  - "terraform_data.config_version holds the config version; changing it replaces the container even though nothing in the container changed."
+  - "terraform_data.config_version holds the config version; changing it replaces the container (reason replace_by_triggers). The name carries the version too, so old and new can run side by side."

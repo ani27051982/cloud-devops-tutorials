@@ -48,9 +48,11 @@ app:
 	cd app && $(TF) init $(BACKEND) && $(TF) apply -auto-approve
 
 # Two applies of app at once: the second one fails with "Error acquiring the state lock".
+# -replace runs the slow step again every time, so a second demo also has a lock to meet; `wait`
+# keeps make from returning while the first apply still holds the lock.
 lock-demo:
-	cd app && ($(TF) apply -auto-approve -var apply_delay_seconds=30 &) ; sleep 10; \
-	  $(TF) apply -auto-approve -lock-timeout=0s -var apply_delay_seconds=30; wait
+	cd app && { $(TF) apply -auto-approve -replace=terraform_data.slow_step -var apply_delay_seconds=30 & \
+	  sleep 10; $(TF) apply -auto-approve -lock-timeout=0s -var apply_delay_seconds=30; wait; }
 
 destroy:
 	cd app && $(TF) destroy -auto-approve

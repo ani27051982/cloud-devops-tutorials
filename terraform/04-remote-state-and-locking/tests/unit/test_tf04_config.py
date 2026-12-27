@@ -4,7 +4,10 @@ Author: Animesh Kumar Dubey
 """
 
 import re
+import shutil
 from pathlib import Path
+
+from testkit import need, sh
 
 import hclrules
 
@@ -73,3 +76,30 @@ def test_every_provider_targets_the_emulator():
         assert aws["access_key"] == "test" and aws["secret_key"] == "test"
         assert aws["skip_credentials_validation"] is True and aws["s3_use_path_style"] is True
         assert set(aws["endpoints"][0].values()) == {"var.aws_endpoint"}
+
+
+STAND_IN_TERRAFORM = """#!/bin/sh
+exec >/dev/null 2>&1  # or the test would wait for this process, not for make
+echo "start $*" >> "$LOG"
+case "$*" in *-lock-timeout=0s*) exit 1;; esac
+/bin/sleep 1
+echo "done $*" >> "$LOG"
+"""
+
+
+def test_lock_demo_waits_for_the_first_apply_and_runs_its_slow_step_every_time(tmp_path):
+    """Without the wait, `make destroy` right after the demo meets the first apply's lock."""
+    need("make")
+    lesson, bin_dir, log = tmp_path / "lesson", tmp_path / "bin", tmp_path / "log"
+    (lesson / "app").mkdir(parents=True)
+    bin_dir.mkdir()
+    shutil.copy(LESSON / "Makefile", lesson)
+    for name, script in (("terraform", STAND_IN_TERRAFORM), ("sleep", "#!/bin/sh\nexec /bin/sleep 0.3\n")):
+        (bin_dir / name).write_text(script)
+        (bin_dir / name).chmod(0o755)
+    sh(["make", "-C", str(lesson), "lock-demo", f"TF={bin_dir / 'terraform'}"], timeout=60,
+       env={"PATH": f"{bin_dir}:/usr/bin:/bin", "LOG": str(log)})
+    first, second, *rest = log.read_text().splitlines()
+    assert first.startswith("start apply") and "-replace=terraform_data.slow_step" in first
+    assert second.startswith("start apply") and "-lock-timeout=0s" in second
+    assert rest == [first.replace("start", "done", 1)], "make returned while the first apply was still running"

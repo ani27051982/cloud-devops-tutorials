@@ -18,7 +18,7 @@ columns:
   - name: Result
     color: green
     boxes:
-      - {id: files, title: out/count, out/each, lines: [one file per instance]}
+      - {id: files, title: "out/count, out/each", lines: [one file per instance]}
       - {id: secret, title: out/token.txt (0600), lines: ["plan: (sensitive value)", "state: clear text"]}
       - {id: ctr, title: container orders-<env>, lines: ["random host port -> 8080", "labels app, environment, team"]}
 arrows:

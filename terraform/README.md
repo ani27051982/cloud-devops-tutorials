@@ -74,5 +74,5 @@ For your own projects:
 * `terraform` 1.17.3 on PATH (and `tofu` 1.13.2 for lesson 10), Docker, Python with
   `requirements-dev.txt`.
 * Without registry access the tests that need `init` skip locally (they fail in CI instead).
-* Lessons 02, 08 (import part) and 09 use the local Docker daemon; lessons 04, 06 and 07 start Moto
-  with `make moto-up` or through the pytest fixture.
+* Lessons 02, 08 (import part) and 09 use the local Docker daemon; the tests of lessons 04,
+  06 and 07 start Moto themselves, and lessons 04 and 06 also have `make moto-up`.

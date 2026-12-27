@@ -72,7 +72,8 @@ configuration, so whoever can write dev's state can write prod's.
 * Each environment has its own state; destroying dev leaves prod's state byte-for-byte unchanged and its
   plan empty.
 * prod with 1 replica or `debug` logging fails validation in the module (cross-variable validation).
-* In the workspaces layout, the `default` workspace and a workspace/tfvars mismatch fail at plan time.
+* In the workspaces layout, the `default` workspace and a workspace/tfvars mismatch fail at plan time, and a
+  `destroy` with the wrong tfvars is refused too.
 * For the same environment, both layouts plan exactly the same `module.service` resources.
 
 **Non-functional**
@@ -108,7 +109,7 @@ resource "local_file" "runbook" { ... }
 ```
 
 **Workspaces** (`workspaces/main.tf`): one configuration; the values come from `env/<workspace>.tfvars`;
-the guard compares the two before anything else is planned:
+the guard compares the two, and a failed guard means no plan is saved and nothing is applied:
 
 ```hcl
 resource "terraform_data" "workspace_guard" {
@@ -122,12 +123,25 @@ resource "terraform_data" "workspace_guard" {
 }
 ```
 
+A precondition is part of a resource's plan, and `terraform destroy` does not evaluate it: with the guard
+alone, `destroy -var-file=env/dev.tfvars` in the `prod` workspace deletes prod. Variable validations do
+run for a destroy, so `workspaces/variables.tf` repeats the rule there, with the same message:
+
+```hcl
+variable "environment" {
+  validation {
+    condition     = var.environment == terraform.workspace
+    error_message = "Workspace \"${terraform.workspace}\" does not match environment \"${var.environment}\" from the tfvars file."
+  }
+}
+```
+
 | Step (workspaces) | Result |
 |---|---|
 | `plan -var-file=env/dev.tfvars` in `default` | error: `Workspace "default" does not match environment "dev"` |
 | `workspace new dev`, apply dev.tfvars | 1 instance, state in `terraform.tfstate.d/dev/` |
 | `workspace new prod`, apply prod.tfvars | 3 instances + runbook, state in `terraform.tfstate.d/prod/` |
-| in prod, `plan -var-file=env/dev.tfvars` | error: `Workspace "prod" does not match environment "dev"` |
+| in prod, `plan` or `destroy` with `-var-file=env/dev.tfvars` | error: `Workspace "prod" does not match environment "dev"` |
 
 ## Run it
 
@@ -143,15 +157,15 @@ resource "terraform_data" "workspace_guard" {
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_tf05_config.py` | `fmt`, section rules; identical pins in `envs/dev`, `envs/prod` and `workspaces`; both layouts use the same module; tfvars set every variable and equal the folder values; prod values meet prod rules; the guard condition; cross-variable validation in the module |
+| unit | `tests/unit/test_tf05_config.py` | `fmt`, section rules; identical pins in `envs/dev`, `envs/prod` and `workspaces`; both layouts use the same module; tfvars set every variable and equal the folder values; prod values meet prod rules; the guard condition, in the precondition and in the validation; cross-variable validation in the module |
 | regression | `tests/regression/test_tf05_golden.py` | inventory; four normalised plans (folder dev/prod, workspace dev/prod); identical `module.service` plans across layouts |
-| integration | `tests/integration/test_tf05_environments.py` | separate states, 1 vs 3 instances, prod summary and runbook, destroying dev leaves prod untouched; prod rules reject 1 replica and debug; workspaces: default refused, two states under `terraform.tfstate.d`, prod workspace with dev tfvars refused, both destroyed |
+| integration | `tests/integration/test_tf05_environments.py` | separate states, 1 vs 3 instances, prod summary and runbook, destroying dev leaves prod untouched; prod rules reject 1 replica and debug; workspaces: default refused, two states under `terraform.tfstate.d`, prod workspace with dev tfvars refused, both destroyed; a destroy of prod with dev tfvars refused with its state unchanged |
 
 ## Failure modes
 
 | Failure | How the lesson shows it | Fix |
 |---|---|---|
-| Wrong tfvars for the selected workspace | the guard fails the plan | precondition comparing `terraform.workspace` with an input |
+| Wrong tfvars for the selected workspace | the guard fails the plan, the validation also fails a destroy | compare `terraform.workspace` with an input, in a precondition and in a variable validation |
 | Applying in the `default` workspace | the guard fails the plan | never use `default` for an environment |
 | Provider or module drift between env folders | unit test compares pins | one shared `versions.tf` source (Renovate groups, or a symlink) and a test |
 | prod configured like dev | module validation rejects 1 replica and debug | put environment rules in the module, not in each caller |

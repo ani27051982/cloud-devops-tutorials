@@ -201,6 +201,15 @@ def _scalar(v: Any) -> bool:
     return False
 
 
+def _marked(marks: Any) -> bool:
+    """Is anything in a plan's ``after_sensitive`` value marked? A list is marked per element: ``[false, true]``."""
+    if isinstance(marks, dict):
+        return any(_marked(m) for m in marks.values())
+    if isinstance(marks, list):
+        return any(_marked(m) for m in marks)
+    return marks is True
+
+
 def _after(plan: dict, c: dict) -> dict:
     ch = c["change"]
     after, unknown, sens = ch.get("after") or {}, ch.get("after_unknown") or {}, ch.get("after_sensitive") or {}
@@ -208,7 +217,7 @@ def _after(plan: dict, c: dict) -> dict:
     for key in sorted(_configured_keys(plan, c)):
         if key not in after or after[key] is None or unknown.get(key) is True or not _scalar(after[key]):
             continue
-        out[key] = "(sensitive)" if sens.get(key) else after[key]
+        out[key] = "(sensitive)" if _marked(sens.get(key)) else after[key]
     return out
 
 

@@ -17,11 +17,14 @@ columns:
     color: teal
     boxes:
       - {id: plan, title: terraform show -json, lines: ["resource_changes[*].after"]}
-      - {id: opa, title: conftest v0.71.1, lines: ["policy/terraform.rego", "6 deny rules, 9 Rego tests"]}
+      - {id: opa, title: conftest v0.71.1, lines: ["policy/terraform.rego", "6 deny rules, 11 Rego tests"]}
 arrows:
   - {from: good, to: tflint}
+  - {from: good, to: checkov}
+  - {from: bad, to: tflint}
   - {from: bad, to: checkov}
-  - {from: checkov, to: plan, label: also on plan}
+  - {from: bad, to: plan, label: "both: init, plan"}
+  - {from: plan, to: checkov, label: plan JSON}
   - {from: plan, to: opa}
 notes:
   - "The real bad plan produces exactly the 7 deny messages of the hand-written fixture policy/testdata/bad-plan.json."

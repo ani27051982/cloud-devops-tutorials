@@ -2,7 +2,7 @@
 
 Author: Animesh Kumar Dubey
 
-Needs the `tofu` binary (installed by opentofu/setup-opentofu in CI); skipped locally without it.
+Needs the `tofu` binary (CI installs the pinned release); skipped locally without it.
 """
 
 import json

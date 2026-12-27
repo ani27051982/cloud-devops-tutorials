@@ -16,13 +16,13 @@ columns:
   - name: State and the world
     color: green
     boxes:
-      - {id: state, title: terraform.tfstate, lines: ["version 4, lineage, serial", "every attribute in clear text"]}
-      - {id: file, title: out/inventory.json, lines: [server and build from state]}
+      - {id: state, title: terraform.tfstate, lines: ["version 4, lineage", "serial: grows with every write", "every attribute in clear text"]}
+      - {id: file, title: out/inventory.json, lines: [server and build ids]}
 arrows:
   - {from: cfg, to: plan, label: desired}
   - {from: plan, to: apply}
-  - {from: apply, to: state, label: serial + 1}
-  - {from: state, to: file}
+  - {from: apply, to: state}
+  - {from: apply, to: file}
   - {from: vars, to: plan, label: values}
   - {from: state, to: plan, label: what exists}
 notes:

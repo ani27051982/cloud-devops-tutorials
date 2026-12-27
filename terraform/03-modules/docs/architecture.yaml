@@ -11,7 +11,7 @@ columns:
   - name: Module calls
     color: purple
     boxes:
-      - {id: name, title: "module.name[blog|docs|wiki]", lines: ["./modules/naming/v1", "pure function: acme-dev-<app>"]}
+      - {id: name, title: "module.name [blog, docs, wiki]", lines: ["./modules/naming/v1", "pure function: acme-dev-<app>"]}
       - {id: blog, title: module.blog, lines: ["./modules/static-site/v2", "2 pages + index"]}
       - {id: docs, title: module.docs, lines: ["./modules/static-site/v2", "2 pages + index"]}
       - {id: wiki, title: module.wiki, lines: ["./modules/static-site/v1", "2 pages, no index"]}

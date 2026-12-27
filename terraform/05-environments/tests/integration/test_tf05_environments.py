@@ -78,3 +78,29 @@ def test_workspaces_keep_one_state_each_and_refuse_the_wrong_tfvars(workdir):
     for env in ("dev", "prod"):
         tf.run("workspace", "select", env)
         tf.destroy(f"-var-file=env/{env}.tfvars")
+
+
+def test_the_guard_also_stops_a_destroy_with_the_wrong_tfvars(tmp_path):
+    """Preconditions are not evaluated by a destroy, so var.environment carries the same rule.
+
+    Built from the lesson's own guard and variables, with one built-in resource in place of the
+    module: no provider to download, so this runs without the registry as well.
+    """
+    for f in ("variables.tf", "env/dev.tfvars", "env/prod.tfvars"):
+        (tmp_path / f).parent.mkdir(exist_ok=True)
+        (tmp_path / f).write_text((LESSON / "workspaces" / f).read_text())
+    guard = (LESSON / "workspaces/main.tf").read_text().split('module "service"')[0]
+    (tmp_path / "main.tf").write_text(
+        guard + 'resource "terraform_data" "service" {\n  count = var.replicas\n  input = var.log_level\n}\n')
+    tf = tfkit.TF(tmp_path)
+    tf.run("init", "-input=false", "-no-color")
+    tf.run("workspace", "new", "prod")
+    tf.apply("-var-file=env/prod.tfvars")
+    before = tf.state_list()
+    assert len(before) == 4
+    refused = tf.destroy("-var-file=env/dev.tfvars", check=False)
+    assert tf.state_list() == before, "prod was destroyed with dev's tfvars"
+    assert refused.returncode == 1
+    assert 'Workspace "prod" does not match environment "dev"' in tfkit.flat(refused.stdout + refused.stderr)
+    tf.destroy("-var-file=env/prod.tfvars")
+    assert tf.state_list() == []

@@ -2,7 +2,7 @@
 # Author: Animesh Kumar Dubey
 
 output "container_name" {
-  description = "Name of the running container (changes with app_version)."
+  description = "Name of the running container (changes with app_version and config_version)."
   value       = docker_container.orders.name
 }
 

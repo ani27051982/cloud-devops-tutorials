@@ -27,6 +27,16 @@ test_open_ssh_is_denied_also_inside_a_port_range if {
 	deny == {"aws_security_group.x: SSH (22) is open to 0.0.0.0/0"} with input as plan(sg)
 }
 
+test_a_rule_for_every_protocol_opens_ssh_too if {
+	sg := change("aws_security_group", {"tags": tags, "ingress": [{"cidr_blocks": ["0.0.0.0/0"], "protocol": "-1", "from_port": 0, "to_port": 0}]})
+	deny == {"aws_security_group.x: SSH (22) is open to 0.0.0.0/0"} with input as plan(sg)
+}
+
+test_ssh_open_to_every_ipv6_address_is_denied if {
+	sg := change("aws_security_group", {"tags": tags, "ingress": [{"cidr_blocks": [], "ipv6_cidr_blocks": ["::/0"], "protocol": "tcp", "from_port": 22, "to_port": 22}]})
+	deny == {"aws_security_group.x: SSH (22) is open to ::/0"} with input as plan(sg)
+}
+
 test_ssh_from_a_private_range_is_allowed if {
 	sg := change("aws_security_group", {"tags": tags, "ingress": [{"cidr_blocks": ["10.0.0.0/8"], "from_port": 22, "to_port": 22}]})
 	count(deny) == 0 with input as plan(sg)

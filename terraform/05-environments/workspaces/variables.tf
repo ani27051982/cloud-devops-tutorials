@@ -2,12 +2,19 @@
 # Author: Animesh Kumar Dubey
 
 variable "environment" {
-  description = "Must equal the selected workspace (checked by a precondition)."
+  description = "Must equal the selected workspace."
   type        = string
 
   validation {
     condition     = contains(["dev", "prod"], var.environment)
     error_message = "environment must be dev or prod."
+  }
+
+  # The guard in main.tf is a precondition, and `terraform destroy` does not evaluate those.
+  # A variable validation runs for plan, apply and destroy.
+  validation {
+    condition     = var.environment == terraform.workspace
+    error_message = "Workspace \"${terraform.workspace}\" does not match environment \"${var.environment}\" from the tfvars file."
   }
 }
 

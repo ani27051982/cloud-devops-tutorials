@@ -40,7 +40,7 @@ locals {
 }
 
 output "name" {
-  description = "org-environment-app, at most 34 characters."
+  description = "org-environment-app, at most 40 characters."
   value       = local.name
 }
 

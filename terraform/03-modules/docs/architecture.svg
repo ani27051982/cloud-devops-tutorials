@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="766" viewBox="0 0 1120 766" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1120" height="766" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="788" viewBox="0 0 1120 788" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1120" height="788" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">Modules - one interface, many instances, versions pinned by path</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">naming/v1 feeds three sites; static-site v2 is used twice, v1 once until it is upgraded</text>
-<rect x="40.0" y="99.0" width="300.0" height="542.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="40.0" y="99.0" width="300.0" height="564.0" rx="16" fill="#f6faff" stroke="#2f6fb0" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="52.0" y="125.9" font-size="16" font-weight="bold" fill="#2f6fb0">Root configuration</text>
-<rect x="410.0" y="99.0" width="300.0" height="542.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="410.0" y="99.0" width="300.0" height="564.0" rx="16" fill="#faf8ff" stroke="#6b46c1" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="422.0" y="125.9" font-size="16" font-weight="bold" fill="#6b46c1">Module calls</text>
-<rect x="780.0" y="99.0" width="300.0" height="542.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="780.0" y="99.0" width="300.0" height="564.0" rx="16" fill="#f5fcf8" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="792.0" y="125.9" font-size="16" font-weight="bold" fill="#2e8b57">Resources in state</text>
 <rect x="65.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
 <text x="83.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">main.tf</text>
@@ -16,22 +16,23 @@
 <text x="83.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">upgrade_override.tf</text>
 <text x="83.0" y="319.1" font-size="13" fill="#4a5565">wiki source -&gt; v2</text>
 <text x="83.0" y="338.1" font-size="13" fill="#4a5565">needs terraform init</text>
-<rect x="435.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">module.name[blog|docs|wiki]</text>
-<text x="453.0" y="197.1" font-size="13" fill="#4a5565">./modules/naming/v1</text>
-<text x="453.0" y="216.1" font-size="13" fill="#4a5565">pure function: acme-dev-&lt;app&gt;</text>
-<rect x="435.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="453.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">module.blog</text>
-<text x="453.0" y="319.1" font-size="13" fill="#4a5565">./modules/static-site/v2</text>
-<text x="453.0" y="338.1" font-size="13" fill="#4a5565">2 pages + index</text>
-<rect x="435.0" y="387.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="453.0" y="415.9" font-size="16" font-weight="bold" fill="#1d2430">module.docs</text>
-<text x="453.0" y="441.1" font-size="13" fill="#4a5565">./modules/static-site/v2</text>
-<text x="453.0" y="460.1" font-size="13" fill="#4a5565">2 pages + index</text>
-<rect x="435.0" y="509.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="453.0" y="537.9" font-size="16" font-weight="bold" fill="#1d2430">module.wiki</text>
-<text x="453.0" y="563.1" font-size="13" fill="#4a5565">./modules/static-site/v1</text>
-<text x="453.0" y="582.1" font-size="13" fill="#4a5565">2 pages, no index</text>
+<rect x="435.0" y="143.0" width="250.0" height="118.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">module.name [blog,</text>
+<text x="453.0" y="193.9" font-size="16" font-weight="bold" fill="#1d2430">docs, wiki]</text>
+<text x="453.0" y="219.1" font-size="13" fill="#4a5565">./modules/naming/v1</text>
+<text x="453.0" y="238.1" font-size="13" fill="#4a5565">pure function: acme-dev-&lt;app&gt;</text>
+<rect x="435.0" y="287.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="315.9" font-size="16" font-weight="bold" fill="#1d2430">module.blog</text>
+<text x="453.0" y="341.1" font-size="13" fill="#4a5565">./modules/static-site/v2</text>
+<text x="453.0" y="360.1" font-size="13" fill="#4a5565">2 pages + index</text>
+<rect x="435.0" y="409.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="437.9" font-size="16" font-weight="bold" fill="#1d2430">module.docs</text>
+<text x="453.0" y="463.1" font-size="13" fill="#4a5565">./modules/static-site/v2</text>
+<text x="453.0" y="482.1" font-size="13" fill="#4a5565">2 pages + index</text>
+<rect x="435.0" y="531.0" width="250.0" height="96.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="453.0" y="559.9" font-size="16" font-weight="bold" fill="#1d2430">module.wiki</text>
+<text x="453.0" y="585.1" font-size="13" fill="#4a5565">./modules/static-site/v1</text>
+<text x="453.0" y="604.1" font-size="13" fill="#4a5565">2 pages, no index</text>
 <rect x="805.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">module.blog.*</text>
 <text x="823.0" y="197.1" font-size="13" fill="#4a5565">random_id.suffix</text>
@@ -45,37 +46,37 @@
 <text x="823.0" y="434.9" font-size="16" font-weight="bold" fill="#1d2430">module.wiki.*</text>
 <text x="823.0" y="460.1" font-size="13" fill="#4a5565">upgrade: 2 replaced, 1 created</text>
 <text x="823.0" y="479.1" font-size="13" fill="#4a5565">site_id unchanged</text>
-<polyline points="315.0,191.0 435.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,191.0 425.0,196.0 425.0,186.0" fill="#3d4756"/>
-<polyline points="685.0,313.0 745.0,313.0 745.0,200.5 805.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,200.5 795.0,205.5 795.0,195.5" fill="#3d4756"/>
-<polyline points="685.0,435.0 745.0,435.0 745.0,332.0 805.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,332.0 795.0,337.0 795.0,327.0" fill="#3d4756"/>
-<polyline points="685.0,557.0 745.0,557.0 745.0,454.0 805.0,454.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="315.0,191.0 375.0,191.0 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
+<polyline points="685.0,303.0 745.0,303.0 745.0,232.5 805.0,232.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,232.5 795.0,237.5 795.0,227.5" fill="#3d4756"/>
+<polyline points="685.0,425.0 745.0,425.0 745.0,364.0 805.0,364.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,364.0 795.0,369.0 795.0,359.0" fill="#3d4756"/>
+<polyline points="685.0,579.0 745.0,579.0 745.0,454.0 805.0,454.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,454.0 795.0,459.0 795.0,449.0" fill="#3d4756"/>
-<polyline points="560.0,239.0 560.0,265.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="560.0,265.0 555.0,255.0 565.0,255.0" fill="#3d4756"/>
-<polyline points="315.0,313.0 375.0,313.0 375.0,557.0 435.0,557.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,557.0 425.0,562.0 425.0,552.0" fill="#3d4756"/>
-<polyline points="435.0,223.0 420.0,223.0 420.0,403.0 435.0,403.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,403.0 425.0,408.0 425.0,398.0" fill="#3d4756"/>
-<polyline points="435.0,223.0 420.0,223.0 420.0,525.0 435.0,525.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="435.0,525.0 425.0,530.0 425.0,520.0" fill="#3d4756"/>
-<rect x="567.0" y="242.0" width="85.5" height="20" fill="white"/>
-<text x="571.0" y="255.2" font-size="12" fill="#4a5565">name output</text>
+<polyline points="560.0,261.0 560.0,287.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="560.0,287.0 555.0,277.0 565.0,277.0" fill="#3d4756"/>
+<polyline points="315.0,313.0 375.0,313.0 375.0,579.0 435.0,579.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,579.0 425.0,584.0 425.0,574.0" fill="#3d4756"/>
+<polyline points="435.0,234.0 420.0,234.0 420.0,425.0 435.0,425.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,425.0 425.0,430.0 425.0,420.0" fill="#3d4756"/>
+<polyline points="435.0,234.0 420.0,234.0 420.0,547.0 435.0,547.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="435.0,547.0 425.0,552.0 425.0,542.0" fill="#3d4756"/>
+<rect x="567.0" y="264.0" width="85.5" height="20" fill="white"/>
+<text x="571.0" y="277.2" font-size="12" fill="#4a5565">name output</text>
 <rect x="317.0" y="289.0" width="84.6" height="20" fill="white"/>
 <text x="321.0" y="302.2" font-size="12" fill="#4a5565">source -&gt; v2</text>
-<text x="40.0" y="679.0" font-size="15" fill="#4a5565">- Modules declare provider floors (&gt;= 2.5, &lt; 3.0) and no provider blocks; the root pins the exact version for every module.</text>
-<text x="40.0" y="714.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
-<rect x="150.0" y="702.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="184.0" y="714.1" font-size="13" fill="#1d2430">Root configuration</text>
-<rect x="329.8" y="702.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="363.8" y="714.1" font-size="13" fill="#1d2430">Module calls</text>
-<rect x="470.3" y="702.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="504.3" y="714.1" font-size="13" fill="#1d2430">Resources in state</text>
-<polyline points="150.0,734.0 190.0,734.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="190.0,734.0 180.0,739.0 180.0,729.0" fill="#3d4756"/>
-<text x="200.0" y="738.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
-<rect x="563.8" y="726.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="597.8" y="738.1" font-size="13" fill="#1d2430">one group of boxes</text>
+<text x="40.0" y="701.0" font-size="15" fill="#4a5565">- Modules declare provider floors (&gt;= 2.5, &lt; 3.0) and no provider blocks; the root pins the exact version for every module.</text>
+<text x="40.0" y="736.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="724.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="184.0" y="736.1" font-size="13" fill="#1d2430">Root configuration</text>
+<rect x="329.8" y="724.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="363.8" y="736.1" font-size="13" fill="#1d2430">Module calls</text>
+<rect x="470.3" y="724.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="504.3" y="736.1" font-size="13" fill="#1d2430">Resources in state</text>
+<polyline points="150.0,756.0 190.0,756.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,756.0 180.0,761.0 180.0,751.0" fill="#3d4756"/>
+<text x="200.0" y="760.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="748.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="760.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

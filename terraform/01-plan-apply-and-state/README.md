@@ -24,7 +24,7 @@ flowchart LR
   PLAN --> APPLY[terraform apply tfplan]
   APPLY -->|random_pet, random_id| ST
   APPLY -->|local_file| F[out/inventory.json]
-  APPLY -->|serial + 1, same lineage| ST
+  APPLY -->|serial grows, same lineage| ST
 ```
 
 ## The problem
@@ -104,9 +104,9 @@ resource "local_file" "inventory" {
 | Field | Value in this lesson | Meaning |
 |---|---|---|
 | `version` | `4` | state format version (not your serial) |
-| `terraform_version` | `1.17.3` | the binary that last wrote it; an older binary refuses to read it |
+| `terraform_version` | `1.17.3` | the binary that last wrote it; a note, not a gate: an older binary (0.14 or later) still reads the file while the format stays 4 |
 | `lineage` | a UUID, fixed for life | identifies *this* state; a backend refuses to overwrite a different lineage |
-| `serial` | 1, then +1 per write | lets a backend reject a stale write |
+| `serial` | 4: +1 for every write, and one apply writes several times (after each resource that finishes) | lets a backend reject a stale write |
 | `resources[]` | 3 entries, with `provider` and every attribute | the memory: `random_pet.server.id` lives only here |
 
 Read it with `terraform show -json` (stable, documented) rather than parsing the file directly; the
@@ -154,5 +154,5 @@ are in state and the configuration that produced them did not change.
   reports (lesson 09). Its format has a `format_version` and is stable across minor releases.
 * Keep state small. One state per blast radius (network, data, app) is easier to plan, faster to
   refresh (a 3,000-resource state takes minutes to plan) and safer to break (lesson 04, lesson 05).
-* `terraform.tfstate.backup` is only the previous write; it is not a history. Remote backends with
-  object versioning give you every serial.
+* `terraform.tfstate.backup` is only the state from before the last apply that changed something; it is
+  not a history. A bucket with object versioning keeps every state that was written to it.

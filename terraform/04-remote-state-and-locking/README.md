@@ -158,7 +158,7 @@ the step whenever the delay changes; a plain `input` would update in place and n
 
 | Level | File | Proves |
 |---|---|---|
-| unit | `tests/unit/test_tf04_config.py` | `fmt`, section rules; both stacks use `use_lockfile`, no DynamoDB, distinct keys, no endpoint or keys in the block; bootstrap has local state and a versioned, encrypted, private bucket; the `.tfbackend` holds only Moto's dummy keys; app reads network's key; every provider targets the emulator |
+| unit | `tests/unit/test_tf04_config.py` | `fmt`, section rules; both stacks use `use_lockfile`, no DynamoDB, distinct keys, no endpoint or keys in the block; bootstrap has local state and a versioned, encrypted, private bucket; the `.tfbackend` holds only Moto's dummy keys; app reads network's key; every provider targets the emulator; `make lock-demo` waits for its first apply and can be repeated |
 | regression | `tests/regression/test_tf04_golden.py` | inventory of bootstrap, network and app (offline) |
 | integration | `tests/integration/test_tf04_remote_state_and_lock.py` | the whole flow against Moto: local bootstrap state, S3 state with no local copy, object versions, remote state read, the `.tflock` object while A applies, B refused at 0 s and served at 180 s with `No changes.`, lock gone, destroy in dependency order |
 

@@ -2,7 +2,8 @@
 # Author: Animesh Kumar Dubey
 
 # The classic workspace accident: `terraform workspace select prod` and then
-# `-var-file=env/dev.tfvars`. This guard fails the plan before anything is touched.
+# `-var-file=env/dev.tfvars`. This guard fails the plan before anything is touched. A destroy does
+# not evaluate preconditions, so the validation of var.environment repeats the rule.
 resource "terraform_data" "workspace_guard" {
   input = terraform.workspace
 
