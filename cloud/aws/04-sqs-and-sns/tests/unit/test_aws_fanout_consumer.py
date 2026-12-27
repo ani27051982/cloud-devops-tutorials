@@ -5,9 +5,10 @@ Author: Animesh Kumar Dubey
 
 import json
 
+import pytest
 from fake_sqs import FakeSQS
 
-from fanout.consumer import Consumer, MemoryStore, event_of
+from fanout.consumer import BUSY, DONE, Claim, Consumer, MemoryStore, event_of
 
 
 def make(handler, **kw):
@@ -52,6 +53,69 @@ def test_crash_after_side_effect_before_delete_is_safe():
     assert len(seen) == 1 and c.stats.duplicates == 1 and q.messages == []
 
 
+class Killed(BaseException):
+    """The process dies: no ``except Exception`` runs, so nothing is released or deleted."""
+
+
+def test_a_worker_killed_mid_handler_does_not_lose_the_event():
+    """Two events in one batch: the first takes 10 s, the worker dies inside the second.
+
+    The second message is visible again 30 s after it was received, but its claim runs until
+    40 s. The next worker must leave the message in the queue, not delete it as a duplicate.
+    """
+    seen = []
+
+    def first_worker(e):
+        q.now += 10
+        if e["orderId"] == 2:
+            raise Killed
+        seen.append(e["orderId"])
+
+    q, c = make(first_worker, max_receive=3)
+    q.send(ev(1))
+    q.send(ev(2))
+    with pytest.raises(Killed):
+        c.poll()
+    second = Consumer(q, "q", lambda e: seen.append(e["orderId"]), c.store, visibility_s=30)
+    q.now = 31  # the message is back, the dead worker's claim still runs
+    second.poll()
+    assert seen == [1] and len(q.messages) == 1 and second.stats.busy == 1
+    q.now = q.messages[0].visible_at  # the claim has run out by the time the message returns
+    second.poll()
+    assert seen == [1, 2] and q.messages == [] and q.dlq == []
+
+
+def test_a_copy_of_an_event_in_progress_waits_instead_of_being_deleted():
+    seen = []
+
+    def worker(e):
+        q.send(ev(4))  # SNS delivers the event again while the first copy is being handled
+        other.poll()
+        assert other.stats.busy == 1 and len(q.messages) == 2
+        seen.append(e["orderId"])
+
+    q, c = make(worker)
+    other = Consumer(q, "q", lambda e: seen.append("twice"), c.store, visibility_s=30)
+    q.send(ev(4))
+    c.poll()
+    q.now = q.messages[0].visible_at
+    other.poll()
+    assert seen == [4] and other.stats.duplicates == 1 and q.messages == []
+
+
+def test_a_worker_that_outlives_its_lease_cannot_release_the_next_workers_claim():
+    now = [0.0]
+    store = MemoryStore(clock=lambda: now[0])
+    assert store.claim("e1", "slow", lease_s=30).mine
+    now[0] = 31
+    assert store.claim("e1", "next", lease_s=30).mine
+    store.release("e1", "slow")  # the slow worker fails at last: the claim is no longer its own
+    assert store.claim("e1", "third", lease_s=30) == Claim(BUSY, retry_in_s=30)
+    store.done("e1")  # the slow worker's handler did succeed after all
+    store.release("e1", "next")  # ... so a failure of the next one must not reopen the event
+    assert store.claim("e1", "third", lease_s=30) == Claim(DONE)
+
+
 def test_failures_back_off_then_land_in_the_dlq_after_max_receive():
     def boom(_):
         raise RuntimeError("payment service down")
@@ -88,12 +152,12 @@ def test_a_failed_attempt_releases_its_claim_so_the_retry_can_run():
 def test_an_expired_lease_lets_another_consumer_take_over():
     store = MemoryStore(clock=lambda: now[0])
     now = [0.0]
-    assert store.claim("e1", lease_s=30) and not store.claim("e1", lease_s=30)
+    assert store.claim("e1", "a", lease_s=30).mine and store.claim("e1", "b", lease_s=30).state == BUSY
     now[0] = 31
-    assert store.claim("e1", lease_s=30)
+    assert store.claim("e1", "b", lease_s=30).mine
     store.done("e1")
     now[0] = 10_000
-    assert not store.claim("e1", lease_s=30)
+    assert store.claim("e1", "c", lease_s=30).state == DONE
 
 
 def test_sns_envelope_and_raw_delivery_give_the_same_event():

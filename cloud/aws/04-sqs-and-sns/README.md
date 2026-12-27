@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (30 unit and regression tests, 7 integration tests).
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (48 unit and regression tests, 8 integration tests).
 
 Builds on [03-lambda-and-api-gateway](../03-lambda-and-api-gateway/) (the orders API that publishes the events) and [01-iam-least-privilege](../01-iam-least-privilege/) (the queue policies are IAM documents). Equivalents: [azure/04-service-bus](../../azure/04-service-bus/), [gcp/04-pubsub](../../gcp/04-pubsub/). Related in engineering-tutorials: [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues), [system-design/messaging/exactly-once](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/exactly-once) and [system-design/patterns/retry-backoff](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/retry-backoff).
 
@@ -56,7 +56,8 @@ Without a broker, the orders API calls billing, shipping and audit itself. One s
 
 - One publish reaches billing and audit always, and shipping only for `order.created` with `quantity > 0` and `channel` not `test` (`fanout/topology.py`, the routing golden).
 - Billing and shipping get the raw message body; audit gets the SNS envelope (message id, topic ARN, timestamp) as evidence.
-- Each event is handled once per queue even when delivered twice, after a crash between side effect and delete, and with two consumers on one queue.
+- Each event is handled once per queue even when delivered twice, after a crash between marking it done and the delete, and with two consumers on one queue.
+- No event is lost when a consumer dies in the middle of its handler: the message stays in the queue until some consumer has finished it, or it reaches the DLQ.
 - Failures retry with exponential backoff (5, 10, 20 s ... capped at 12 h) and move to the DLQ after `maxReceiveCount`.
 
 **Non-functional**
@@ -84,15 +85,21 @@ Without a broker, the orders API calls billing, shipping and audit itself. One s
 **The consumer** (`fanout/consumer.py`). For each message:
 
 ```python
-if not self.store.claim(key, lease_s=self.visibility_s):   # someone has it, or it is done
-    ...delete if done, else leave it for later
-handle(event)              # side effect
-self.store.done(key)       # record success
-sqs.delete_message(...)    # only now
-# on exception: store.release(key); change_message_visibility(backoff)
+claim = self.store.claim(key, owner, lease_s=self.visibility_s)
+if claim.state == DONE:    # handled before: a duplicate
+    ...delete_message
+elif claim.state == BUSY:  # another worker holds the claim, or died holding it
+    ...change_message_visibility(claim.retry_in_s)     # look again when its lease is over
+else:
+    handle(event)          # side effect
+    self.store.done(key)   # record success
+    sqs.delete_message(...)  # only now
+# on exception: store.release(key, owner); change_message_visibility(backoff)
 ```
 
-`DynamoStore.claim` is one conditional `PutItem`: `attribute_not_exists(pk) OR (#s = :p AND lease_until < :now)`. A claim has a lease equal to the visibility timeout, so a consumer that dies mid-handler does not block the event forever. The key is the event's own `eventId`, not the SQS message id, because a duplicate publish produces a new message id for the same event.
+**Busy is not done.** The two answers look alike (the claim failed) and need opposite actions. A done event is finished, so its copy can be deleted. A busy event is finished only if its worker survives. When a worker dies in the middle, its message returns after the visibility timeout, and the dead worker's claim can still be running at that moment: the lease starts at the claim, a little after the message was received, and much later for the last message of a batch of ten. Deleting the message there would lose the event for good. So the consumer hides it for the rest of the lease and looks again. That costs one receive out of `maxReceiveCount`.
+
+`DynamoStore.claim` is one conditional `PutItem`: `attribute_not_exists(pk) OR (#s = :p AND lease_until < :now)`. When it fails, `ReturnValuesOnConditionCheckFailure="ALL_OLD"` hands back the item that was in the way, so the same call tells done from busy and how long the lease still runs. A claim has a lease equal to the visibility timeout, so a consumer that dies mid-handler does not block the event forever. It also has an owner: `release` deletes the claim only if it still belongs to the caller, so a slow consumer that outlived its lease cannot reopen an event that another one has taken over or finished. The key is the event's own `eventId`, not the SQS message id, because a duplicate publish produces a new message id for the same event.
 
 **Backoff without a scheduler.** On failure, the consumer sets the message's visibility to `5 * 2 ** (receives - 1)` seconds, using `ApproximateReceiveCount`. The message comes back later by itself; after `maxReceiveCount` receives SQS moves it to the DLQ.
 
@@ -109,9 +116,9 @@ make moto-down
 | Test file | Level | Proves |
 |---|---|---|
 | `tests/unit/test_aws_fanout_topology.py` | unit | shipping gets only real created orders; filter operators; policies inside SNS limits; visibility = 6 x processing; DLQ outlives its source; redrive policy and queue policy contents |
-| `tests/unit/test_aws_fanout_consumer.py` | unit | with an in-memory SQS (`fake_sqs.py`): once-only handling, duplicates skipped, crash after side effect is safe, backoff 5, 10, 20 s then DLQ after 3 receives, a failed claim is released, an expired lease is taken over, envelope and raw give the same event |
+| `tests/unit/test_aws_fanout_consumer.py` | unit | with an in-memory SQS (`fake_sqs.py`): once-only handling, duplicates skipped, a crash after marking done is safe, a worker killed mid-handler loses nothing, a copy of an event in progress waits in the queue, a late release leaves the next worker's claim alone, backoff 5, 10, 20 s then DLQ after 3 receives, a failed claim is released, an expired lease is taken over, envelope and raw give the same event |
 | `tests/regression/test_aws_fanout_routing.py` | regression | which queues get each of 7 events; the exact queue attributes |
-| `tests/integration/test_aws_fanout_moto.py` | integration | in Moto: the topology reads back; fan-out and filters; raw vs envelope; a received message is invisible for the timeout; a poison message reaches the DLQ after 3 receives; the DynamoDB claim store; two consumers on one queue process 20 events exactly once |
+| `tests/integration/test_aws_fanout_moto.py` | integration | in Moto: the topology reads back; fan-out and filters; raw vs envelope; a received message is invisible for the timeout; a poison message reaches the DLQ after 3 receives; the DynamoDB claim store; an event survives a worker that dies in the middle; two consumers on one queue process 20 events exactly once |
 
 **What Moto does not show.** Real SQS delivers duplicates rarely and unpredictably; the unit tests force them with the fake. Moto does not enforce the queue policy on SNS deliveries, so the policy is checked as a document.
 
@@ -120,7 +127,9 @@ make moto-down
 | What breaks | How it shows here | Fix |
 |---|---|---|
 | Handler slower than the visibility timeout | `test_visibility_timeout_hides_a_received_message`; the 6x rule in the topology test | 6x the worst case, or extend with `ChangeMessageVisibility` while working |
-| Crash between side effect and delete | `test_crash_after_side_effect_before_delete_is_safe` | idempotency store keyed by event id, delete last |
+| Crash between marking done and delete | `test_crash_after_side_effect_before_delete_is_safe` | idempotency store keyed by event id, delete last |
+| Crash in the middle of the handler | `test_a_worker_killed_mid_handler_does_not_lose_the_event`, `test_an_event_survives_a_worker_that_dies_in_the_middle` | delete a message only when its event is done; leave a busy one in the queue until the lease ends |
+| Crash between the side effect and marking done | not hidden here: the event runs again when the lease ends | make the side effect itself idempotent (the event id as the payment provider's idempotency key), or write it in one transaction with the done mark |
 | Poison message retried for days | `test_poison_message_moves_to_the_dlq_after_max_receive_count` | redrive policy with a small `maxReceiveCount` |
 | DLQ expires messages early | `test_dlq_outlives_its_source_queue` | DLQ retention 14 days, longer than the source |
 | Any SNS topic in any account can fill the queue | `test_queue_policy_admits_only_the_topic` | `ArnEquals aws:SourceArn` |

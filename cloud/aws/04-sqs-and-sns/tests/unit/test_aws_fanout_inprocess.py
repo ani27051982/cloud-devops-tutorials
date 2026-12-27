@@ -10,7 +10,7 @@ import pytest
 from moto import mock_aws
 
 from fanout import topology
-from fanout.consumer import Consumer, DynamoStore, event_of
+from fanout.consumer import BUSY, DONE, MINE, Claim, Consumer, DynamoStore, event_of
 from fanout.filter_policy import matches
 
 
@@ -67,18 +67,22 @@ def test_dynamo_store_claims_once_until_the_lease_ends(aws):
                      KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}])
     now = [1000.0]
     store = DynamoStore(ddb, "idem", clock=lambda: now[0])
-    assert store.claim("e1", lease_s=30) is True
-    assert store.claim("e1", lease_s=30) is False  # in progress, lease running
-    now[0] += 31
-    assert store.claim("e1", lease_s=30) is True  # the lease ran out: a crashed consumer's claim
+    assert store.claim("e1", "a", lease_s=30) == Claim(MINE)
+    now[0] += 10
+    assert store.claim("e1", "b", lease_s=30) == Claim(BUSY, retry_in_s=20)
+    now[0] += 21
+    assert store.claim("e1", "b", lease_s=30) == Claim(MINE)  # the lease ran out: a crashed consumer's claim
+    store.release("e1", "a")  # not its claim any more: nothing happens
+    assert store.claim("e1", "c", lease_s=30).state == BUSY
     store.done("e1")
+    store.release("e1", "b")  # done stays done, also for its last owner
     now[0] += 100
-    assert store.claim("e1", lease_s=30) is False  # done stays done
+    assert store.claim("e1", "c", lease_s=30) == Claim(DONE)
     assert ddb.get_item(TableName="idem", Key={"pk": {"S": "EVENT#e1"}})["Item"]["status"] == {"S": "DONE"}
-    assert store.claim("e2", lease_s=30) is True
-    store.release("e2")
+    assert store.claim("e2", "a", lease_s=30).mine
+    store.release("e2", "a")
     assert "Item" not in ddb.get_item(TableName="idem", Key={"pk": {"S": "EVENT#e2"}})
-    assert store.claim("e2", lease_s=30) is True
+    assert store.claim("e2", "b", lease_s=30).mine
 
 
 def test_consumer_with_the_dynamo_store_processes_each_event_once(aws):

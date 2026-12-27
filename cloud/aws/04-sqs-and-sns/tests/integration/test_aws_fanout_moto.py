@@ -113,6 +113,32 @@ def test_idempotent_consumer_with_a_dynamodb_store(world, moto_endpoint):
     assert item["status"]["S"] == "DONE"
 
 
+def test_an_event_survives_a_worker_that_dies_in_the_middle(world, moto_endpoint):
+    """The message is visible after 2 s, the dead worker's claim runs for 4: the event must still be billed."""
+    sns, sqs, t = world
+    q = t["queues"]["billing"]
+    sqs.set_queue_attributes(QueueUrl=q["url"], Attributes={"VisibilityTimeout": "2"})
+    ddb = cloudkit.aws_client("dynamodb", moto_endpoint)
+    table = f"idem-{uuid.uuid4().hex[:6]}"
+    ddb.create_table(TableName=table, BillingMode="PAY_PER_REQUEST",
+                     AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"}],
+                     KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}])
+    store, charged = DynamoStore(ddb, table), []
+
+    def killed(_):
+        raise KeyboardInterrupt  # not an Exception: nothing is released, as in a killed process
+
+    topology.publish(sns, t["topic_arn"], event(11))
+    with pytest.raises(KeyboardInterrupt):
+        Consumer(sqs, q["url"], killed, store, visibility_s=4).poll()
+    survivor = Consumer(sqs, q["url"], charged.append, store, visibility_s=4)
+    deadline = time.monotonic() + 20
+    while not charged and time.monotonic() < deadline:
+        survivor.poll(wait_s=1)
+    assert [e["orderId"] for e in charged] == [11] and survivor.stats.busy == 1
+    assert sqs.receive_message(QueueUrl=q["dlq_url"], WaitTimeSeconds=0).get("Messages") is None
+
+
 def test_two_consumers_share_the_work_without_double_processing(world):
     sns, sqs, t = world
     url, store, seen = t["queues"]["billing"]["url"], MemoryStore(), []
