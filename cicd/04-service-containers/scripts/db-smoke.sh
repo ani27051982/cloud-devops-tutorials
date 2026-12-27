@@ -47,7 +47,8 @@ id="$(printf '%s' "$created" | grep -o '"id":[0-9]*' | cut -d: -f2)"
 
 stop
 start
-if ! curl -fsS "$base/orders/$id" | grep -q "\"item\":\"$item\""; then
+# Not "curl | grep -q": grep stops at the first match, and with pipefail curl's broken pipe would look like a lost order.
+if [[ "$(curl -fsS "$base/orders/$id")" != *"\"item\":\"$item\""* ]]; then
   echo "db-smoke: order $id is gone after a restart" >&2
   exit 1
 fi

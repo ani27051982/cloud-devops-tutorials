@@ -34,5 +34,6 @@ fi
 
 created="$(curl -fsS -X POST -H 'Content-Type: application/json' -d '{"item":"smoke-test","quantity":2}' "$base/orders")"
 id="$(printf '%s' "$created" | grep -o '"id":[0-9]*' | cut -d: -f2)"
-curl -fsS "$base/orders/$id" | grep -q '"item":"smoke-test"'
+# Not "curl | grep -q": grep stops at the first match, and with pipefail curl's broken pipe would fail the step.
+[[ "$(curl -fsS "$base/orders/$id")" == *'"item":"smoke-test"'* ]]
 echo "smoke: store=$store, order $id created and read back"
