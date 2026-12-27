@@ -47,7 +47,7 @@ def operator():
     crd_text = kl.build(LESSON / "config" / "crd")
     operator_text = kl.build(LESSON / "config" / "operator")
     kubectl("apply", "-f", "-", input=crd_text)
-    kubectl("wait", "--for=condition=Established", "crd/orderservices.cdt.example.com", "--timeout=120s")
+    kl.wait_established("orderservices.cdt.example.com")
     apply_text(OPERATOR_NS, operator_text)
     try:
         rollout(OPERATOR_NS, "deployment/orders-operator", timeout="180s")

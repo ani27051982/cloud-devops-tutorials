@@ -254,6 +254,24 @@ def test_wait_until_retries_failed_calls_and_reports_the_last_error():
     assert len(calls) >= 2 and time.monotonic() - start < 5
 
 
+def test_wait_established_asks_again_while_the_crd_has_no_conditions(monkeypatch):
+    # the answers of an API server right after `kubectl apply`: no status, no conditions yet, not established, established
+    accepted, established = {"type": "NamesAccepted", "status": "True"}, "Established"
+    answers = [{}, {"status": {"conditions": None}},
+               {"status": {"conditions": [accepted, {"type": established, "status": "False"}]}},
+               {"status": {"conditions": [accepted, {"type": established, "status": "True"}]}}]
+    asked = []
+    monkeypatch.setattr(k8slesson, "kubectl_json", lambda *args: (asked.append(args), answers[len(asked) - 1])[1])
+    k8slesson.wait_established("apps.example.com", interval=0)
+    assert asked == [("get", "crd/apps.example.com")] * 4
+
+
+def test_wait_established_names_the_crd_when_it_never_comes(monkeypatch):
+    monkeypatch.setattr(k8slesson, "kubectl_json", lambda *args: {})
+    with pytest.raises(AssertionError, match="crd/apps.example.com to be Established"):
+        k8slesson.wait_established("apps.example.com", timeout=0.2, interval=0.05)
+
+
 def test_wait_until_reports_a_falsy_last_value():
     with pytest.raises(AssertionError, match=r"waiting for replicas \(last: 0\)"):
         k8slesson.wait_until(lambda: 0, timeout=0.05, what="replicas", interval=0.01)

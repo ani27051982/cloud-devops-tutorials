@@ -46,7 +46,8 @@ image:
 
 install: image
 	kubectl apply -k config/crd
-	kubectl wait --for=condition=Established crd/orderservices.cdt.example.com --timeout=120s
+# asked again, because kubectl wait fails at once while the CRD has no conditions yet
+	@for i in $$(seq 30); do kubectl wait --for=condition=Established crd/orderservices.cdt.example.com --timeout=120s && exit 0; sleep 1; done; exit 1
 	kubectl apply -k config/operator
 	kubectl rollout status -n orders-operator deployment/orders-operator --timeout=180s
 

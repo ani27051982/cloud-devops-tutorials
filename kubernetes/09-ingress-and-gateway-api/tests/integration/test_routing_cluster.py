@@ -78,7 +78,7 @@ def test_gateway_api_objects_are_validated_but_not_served():
     sh("kustomize build {} | kubectl apply --server-side -f -".format(LESSON / "addons" / "gateway-api"),
        timeout=300)
     for crd in ("gatewayclasses", "gateways", "httproutes"):
-        kubectl("wait", "--for=condition=Established", f"crd/{crd}.gateway.networking.k8s.io", "--timeout=120s")
+        kl.wait_established(f"{crd}.gateway.networking.k8s.io")
     version = kl.jsonpath("default", "crd/httproutes.gateway.networking.k8s.io",
                           "{.metadata.annotations.gateway\\.networking\\.k8s\\.io/bundle-version}")
     assert version == "v1.7.0"

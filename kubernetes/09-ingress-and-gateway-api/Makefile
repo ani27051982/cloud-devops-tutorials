@@ -41,7 +41,8 @@ ingress-nginx:
 
 gateway-api:
 	kustomize build addons/gateway-api | kubectl apply --server-side -f -
-	kubectl wait --for=condition=Established crd/httproutes.gateway.networking.k8s.io --timeout=120s
+# asked again, because kubectl wait fails at once while the CRD has no conditions yet
+	@for i in $$(seq 30); do kubectl wait --for=condition=Established crd/httproutes.gateway.networking.k8s.io --timeout=120s && exit 0; sleep 1; done; exit 1
 
 deploy: ns
 	kubectl apply -n $(NS) -k k8s

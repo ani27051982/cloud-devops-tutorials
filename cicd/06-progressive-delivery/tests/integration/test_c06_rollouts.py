@@ -33,7 +33,7 @@ def argo_rollouts():
     require_cluster()
     kubectl("apply", "--server-side", "--force-conflicts", "-k", str(LESSON / "argo-rollouts"), timeout=300)
     kubectl("-n", "argo-rollouts", "rollout", "status", "deployment/argo-rollouts", "--timeout=240s", timeout=300)
-    kubectl("wait", "--for=condition=Established", "crd/rollouts.argoproj.io", "--timeout=60s")
+    cicdkit.wait_established("rollouts.argoproj.io")
 
 
 def manifest(strategy: str, greeting: str = "v1") -> str:

@@ -30,7 +30,7 @@ import pytest
 import yaml
 
 import testkit
-from testkit import kubectl, need, sh
+from testkit import kubectl, kubectl_json, need, sh
 
 SECTION = Path(__file__).resolve().parent.parent
 K8S_VERSION = "1.34.0"
@@ -176,6 +176,19 @@ def wait_until(fn: Callable[[], Any], timeout: float, what: str, interval: float
                 return last
         time.sleep(interval)
     raise AssertionError(f"timed out after {timeout:.0f}s waiting for {what} (last: {last!r})")
+
+
+def wait_established(crd: str, timeout: float = 120, interval: float = 1) -> None:
+    """Wait until the API server serves ``crd``.
+
+    ``kubectl wait --for=condition=Established`` fails at once when it reads the CRD before the API server has
+    written the first condition, so right after an ``apply`` read the status and ask again until it is there.
+    """
+    def established() -> bool:
+        conditions = (kubectl_json("get", f"crd/{crd}").get("status") or {}).get("conditions") or []
+        return any(c["type"] == "Established" and c["status"] == "True" for c in conditions)
+
+    wait_until(established, timeout, f"crd/{crd} to be Established", interval)
 
 
 def jsonpath(ns: str, what: str, path: str) -> str:
