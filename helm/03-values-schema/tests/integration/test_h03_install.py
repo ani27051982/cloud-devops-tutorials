@@ -19,7 +19,8 @@ def test_bad_install_creates_nothing_and_bad_upgrade_keeps_the_release():
         bad = helmkit.helm("install", "orders", CHART, "-n", ns, "-f", CASES / "bad" / "typo-replicas.yaml",
                            "--wait", check=False)
         assert bad.returncode != 0 and "additional properties 'replicas' not allowed" in bad.stderr
-        assert helmkit.helm("list", "-n", ns, "-q")  # Helm 4 lists every status by default.stdout.strip() == ""
+        # Helm 4 lists every status by default, so a failed or pending release would show up here too.
+        assert helmkit.helm("list", "-n", ns, "-q").stdout.strip() == ""
         assert kubectl("get", "deploy,svc,secret", "-n", ns, "-o", "name").stdout.strip() == ""
 
         helmkit.helm("install", "orders", CHART, "-n", ns, "-f", CASES / "good" / "dev.yaml", "--wait", "--timeout", "5m")
