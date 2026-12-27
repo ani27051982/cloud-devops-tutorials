@@ -47,9 +47,16 @@ def test_transition_without_source_class():
 
 
 def test_delete_inside_archive_minimum():
+    """The minimum counts from the object's creation: a lifecycle move does not start it again."""
     b = bucket_config()
-    b["lifecycle"]["rule"][3]["condition"]["age"] = 400  # archived at 365, minimum 365 more
+    b["lifecycle"]["rule"][2]["condition"]["age"] = 200  # archived at 200 ...
+    b["lifecycle"]["rule"][3]["condition"]["age"] = 300  # ... and deleted 65 days short of 365
     assert [p.split()[0] for p in check_bucket(b)] == ["GS008"]
+    b = bucket_config()
+    b["lifecycle"]["rule"][3]["condition"]["age"] = 400  # archived at 365: the 365 days have passed already
+    assert check_bucket(b) == []
+    b["lifecycle"]["rule"][3]["condition"]["age"] = 340  # deleted before it is archived: COLDLINE's 90 days count
+    assert check_bucket(b) == []
 
 
 def test_versioning_needs_noncurrent_cleanup_and_multipart_abort():

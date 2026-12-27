@@ -36,14 +36,23 @@ def test_equality_plus_order_needs_a_composite():
     assert need["eq"] == ["status"] and need["then"] == [("createdAt", "DESCENDING")]
 
 
-def test_range_field_comes_first_when_ordering_by_another():
+def test_range_field_that_is_not_ordered_by_comes_last():
+    """Firestore appends it to the order-by with the last direction: the given order wins, not the range."""
     need = required(q(where=[("totalCents", ">", 0)], order=[("createdAt", "DESCENDING")]))
-    assert need["then"] == [("totalCents", "ASCENDING"), ("createdAt", "DESCENDING")]
+    assert need["then"] == [("createdAt", "DESCENDING"), ("totalCents", "DESCENDING")]
 
 
-def test_two_range_fields_are_refused():
-    with pytest.raises(ValueError):
-        required(q(where=[("totalCents", ">", 0), ("createdAt", ">", "t")]))
+def test_two_range_fields_need_one_index_in_field_name_order():
+    need = required(q(where=[("totalCents", ">", 0), ("createdAt", ">", "t"), ("status", "==", "s")]))
+    assert need["eq"] == ["status"] and need["then"] == [("createdAt", "ASCENDING"), ("totalCents", "ASCENDING")]
+
+
+def test_an_array_field_in_an_index():
+    need = q(where=[("tags", "array-contains", "gift")], order=[("createdAt", "DESCENDING")])
+    index = {"collectionGroup": "orders", "queryScope": "COLLECTION",
+             "fields": [{"fieldPath": "tags", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]}
+    assert check({"indexes": [index]}, [need]) == []
+    assert [p.split()[0] for p in check({"indexes": [index]}, [])] == ["FX003"]
 
 
 def test_direction_and_scope_must_match():

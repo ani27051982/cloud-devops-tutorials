@@ -93,9 +93,7 @@ def wait_for_order(host, oid, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         r = api(host, "GET", f"/api/orders/{oid}")
-        # The blob output binding can create the blob a moment before its content lands,
-        # so a 200 with an empty body means "not yet", not "broken".
-        if r.status_code == 200 and r.content.strip():
+        if r.status_code == 200:  # never with an empty body: get_order answers 404 until the content is there
             return r.json()
         time.sleep(0.5)
     pytest.fail(f"order {oid} never appeared:\n" + docker_logs(host["name"])[-3000:])

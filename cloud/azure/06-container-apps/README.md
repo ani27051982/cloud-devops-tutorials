@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Azure subscription: the app YAML is checked statically and the same container runs locally with the YAML's env and probes. `make test` from inside this folder (29 unit and regression tests, 4 integration tests that run the container, about 15 seconds).
+> Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Azure subscription: the app YAML is checked statically and the same container runs locally with the YAML's env and probes. `make test` from inside this folder (35 unit and regression tests, 4 integration tests that run the container, about 15 seconds).
 
 Builds on [01-managed-identity](../01-managed-identity/) (the user-assigned identity, AcrPull and Key Vault Secrets User) and the orders service in [apps/orders](../../../apps/orders/). Equivalents: [aws/06-ecs-fargate](../../aws/06-ecs-fargate/), [gcp/06-cloud-run](../../gcp/06-cloud-run/). Related in engineering-tutorials: [system-design/scalability/stateless-services](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/stateless-services) and [system-design/scalability/auto-scaling](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/auto-scaling).
 
@@ -85,7 +85,7 @@ scale:
 
 **The checker** (`aca_lesson/checks.py`) reads the YAML the way a reviewer would: ports agree with `PORT`, probe budgets against the 30 s worst-case start, grace against `DRAIN_DELAY_SECONDS + SHUTDOWN_GRACE_SECONDS`, no secret values in config or env.
 
-**The probe replay** (`aca_lesson/probes.py`) runs a probe the platform's way: poll every `periodSeconds`, succeed on the first 2xx/3xx, fail after `failureThreshold` failures in a row. `summary()` turns the YAML into its commitments (`make budgets`): startup 60 s, liveness restarts after 30 s, readiness removes a replica after 10 s, drain 25 s inside 35 s, and KEDA's HTTP scaler gives `ceil(in-flight / 50)` replicas clamped to 2..10 (120 in flight: 3; 260: 6; 800: 10).
+**The probe replay** (`aca_lesson/probes.py`) runs a probe the platform's way: poll every `periodSeconds`, succeed on the first 2xx/3xx, fail after `failureThreshold` failures in a row. `summary()` turns the YAML into its commitments (`make budgets`): startup 60 s, liveness restarts after 30 s, readiness removes a replica after 10 s, drain 25 s inside 35 s, and KEDA's HTTP scaler gives `ceil(concurrent / 50)` replicas clamped to 2..10 (120: 3; 260: 6; 800: 10). "Concurrent" is the platform's own measure: every 15 s it divides the number of requests of the last 15 s by 15. That is a request rate, not the number of requests in flight. An API that answers 300 requests a second in 80 ms has about 24 of them in flight, but Container Apps counts 300 and runs 6 replicas, so set the target from requests per second and replica.
 
 ## Run it
 
@@ -102,7 +102,7 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_azure_containerapp_checks.py` | unit | the lesson YAML is clean; the first draft hits all 15 rules; Consumption sizes; startup budget; probe and target ports follow `PORT`; grace vs drain; digest pins; secret values; min/max |
+| `tests/unit/test_azure_containerapp_checks.py` | unit | the lesson YAML is clean; the first draft hits all 15 rules; Consumption sizes; startup budget; probe and target ports follow `PORT`; grace vs drain; digest pins; secret values, in config and in env; min/max |
 | `tests/unit/test_azure_containerapp_probes.py` | unit | probes read from YAML with platform defaults; success, threshold and 3xx/404 rules; KEDA HTTP replica arithmetic |
 | `tests/regression/test_azure_containerapp_report.py` | regression | the first draft's report; the budgets and replica counts |
 | `tests/integration/test_azure_containerapp_local.py` | integration | the real container: the startup probe holds through a 6 s warm-up and then liveness and readiness pass; the first draft's liveness kills a 20 s warm-up after 3 failures; after SIGTERM readiness fails while liveness still passes; the container exits 0 inside the termination grace period |

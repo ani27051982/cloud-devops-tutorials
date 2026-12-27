@@ -27,16 +27,16 @@
   },
   "lesson lifecycle, day 730": {
     "gb_by_class": {
-      "GLACIER_IR": 13750,
+      "GLACIER_IR": 16750,
       "STANDARD": 1500,
       "STANDARD_IA": 3000
     },
     "storage_usd": {
-      "GLACIER_IR": 55.0,
+      "GLACIER_IR": 67.0,
       "STANDARD": 34.5,
       "STANDARD_IA": 37.5
     },
-    "total_usd": 128.8,
+    "total_usd": 140.8,
     "transitions_usd": 1.8
   },
   "no lifecycle, day 365": {

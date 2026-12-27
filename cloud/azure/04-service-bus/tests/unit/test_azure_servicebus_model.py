@@ -85,6 +85,27 @@ def test_waiting_messages_do_not_lose_their_lock(bus):
     assert handled == stats.completed == [o["id"] for o in orders]
 
 
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_handler_that_outlives_the_lock_does_not_stop_the_consumer(bus, fails):
+    """Settling with a lost lock raises; the message comes back by itself and the next order still runs."""
+    client, clock = bus
+    slow, next_ = contract.order(1), contract.order(2)
+    attempts = []
+
+    def handle(order):
+        attempts.append(order["id"])
+        if attempts == [slow["id"]]:
+            clock.sleep(45)  # the lock lasts 30 s
+            if fails:
+                raise TimeoutError
+
+    contract.send(client, "orders", order_message(slow), order_message(next_))
+    with client.get_queue_receiver("orders") as r:
+        stats = drain(r, handle)
+    assert stats.lock_lost == 1 and stats.abandoned == 0
+    assert sorted(stats.completed) == sorted([slow["id"], next_["id"]]) and attempts.count(slow["id"]) == 2
+
+
 def test_a_crash_before_complete_repeats_the_work(bus):
     """Sent once, inside the duplicate window, and still handled twice: only an idempotent handler helps."""
     client, clock = bus

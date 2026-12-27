@@ -56,9 +56,27 @@ def test_unevaluable_condition_never_grants_and_still_denies():
      WIF, {"repository": "acme/website"}, False),
     ("principalSet://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/other/*", WIF, {}, False),
     ("principalSet://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/github/*", WIF, {}, True),
+    # a pool of the same name in someone else's project is another pool
+    ("principalSet://iam.googleapis.com/projects/999999999999/locations/global/workloadIdentityPools/github/*", WIF, {}, False),
 ])
 def test_member_matching(member, principal, attrs, want):
     assert member_matches(member, principal, attrs, GROUPS) is want
+
+
+def test_a_condition_with_a_malformed_date_never_grants_and_does_not_crash():
+    p = copy.deepcopy(POLICIES)
+    p["attachments"]["projects/_/buckets/orders-exports"]["bindings"][2]["condition"]["expression"] = (
+        'request.time < timestamp("next year")')
+    s = next(s for s in SCENARIOS if s["name"] == "on-call deletes a bad export during an incident")
+    assert decide(p, s) == {"decision": "DENY", "by": "no binding grants it"}
+
+
+def test_the_deny_rule_follows_the_tag_of_the_bucket():
+    """Deny conditions see resource tags only; the bucket's objects inherit its tags."""
+    s = copy.deepcopy(next(s for s in SCENARIOS if s["name"] == "worker deletes an export"))
+    assert decide(POLICIES, s)["by"].startswith("deny rule 1")
+    s["within"] = ["projects/orders-prod"]  # an object in a bucket without the tag
+    assert decide(POLICIES, s) == {"decision": "DENY", "by": "no binding grants it"}
 
 
 def test_role_permissions():

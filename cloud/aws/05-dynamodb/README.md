@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (14 unit and regression tests, 8 integration tests).
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (26 unit and regression tests, 8 integration tests).
 
 Builds on [03-lambda-and-api-gateway](../03-lambda-and-api-gateway/) (a first, one-entity table with an idempotency record) and [04-sqs-and-sns](../04-sqs-and-sns/) (a conditional write as a claim). Equivalents: [azure/05-cosmos-db](../../azure/05-cosmos-db/), [gcp/05-firestore](../../gcp/05-firestore/). Related in engineering-tutorials: [system-design/databases/sql-vs-nosql](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/sql-vs-nosql), [system-design/databases/indexing-at-scale](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/indexing-at-scale) and [system-design/databases/cap-consistency-levels](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/cap-consistency-levels).
 
@@ -82,7 +82,7 @@ A team moves orders from PostgreSQL to DynamoDB table by table: `customers`, `or
 | Order header | `ORDER#<id>` | `#META` |
 | Order line | `ORDER#<id>` | `LINE#<nnn>` |
 
-`#` sorts before letters, so one `Query` on `PK = ORDER#42` returns the header first and then the lines in order. Timestamps are fixed-width ISO 8601 UTC, so string order is time order and `ScanIndexForward=False` gives newest first. The summary duplicates `total` and `status` under the customer, so the order list is one query, not 1 + N. Duplication is the price; the transaction below keeps the copies in step.
+`#` sorts before letters, so one `Query` on `PK = ORDER#42` returns the header first and then the lines in order. Timestamps are fixed-width ISO 8601 UTC, so string order is time order and `ScanIndexForward=False` gives newest first. That also turns the collection around: read newest first, the customer's profile is its last item. One query still returns both when you read the whole collection; with a page limit the profile is not on the first page, so read it with its own `GetItem`. The summary duplicates `total` and `status` under the customer, so the order list is one query, not 1 + N. Duplication is the price; the transaction below keeps the copies in step.
 
 **Placing an order** (`orders_table/repo.py`):
 
@@ -94,7 +94,7 @@ ops.append({"Update": {..., "Key": {"PK": customer_pk(c), "SK": "#PROFILE"},
 self.client.transact_write_items(TransactItems=ops)  # up to 100 items, all or nothing
 ```
 
-An unknown customer fails the last condition and nothing is written (`test_transaction_is_all_or_nothing`). Transactions cost twice the write units of plain writes; use them where a half-write is a bug, not everywhere.
+An unknown customer fails the last condition and nothing is written (`test_transaction_is_all_or_nothing`). The limit of 100 items leaves room for 97 lines, because the header, the summary and the counter need three. Transactions cost twice the write units of plain writes; use them where a half-write is a bug, not everywhere.
 
 **Optimistic locking.** The header carries `version`. `update_status` updates header and summary in one transaction with `ConditionExpression: version = :v` and `SET version = version + :one`. A writer with a stale version gets `TransactionCanceledException`, raised as `Conflict`. `change_status` re-reads and retries up to 5 times; the re-read may show the move is no longer legal (someone already paid), which raises `IllegalTransition` instead of overwriting. Ten threads racing NEW -> PAID produce exactly one transition and `version == 2`.
 
@@ -114,6 +114,7 @@ make moto-up              # or keep one running on :5000 between runs
 | Test file | Level | Proves |
 |---|---|---|
 | `tests/unit/test_aws_dynamodb_model.py` | unit | every access pattern uses an index that exists with defined keys; no attribute defined without being a key; on-demand, encrypted, protected; sort keys sort by time and put the parent first; items per order; the status machine; cursor round-trip and tamper detection; item size |
+| `tests/unit/test_aws_dynamodb_repo_inprocess.py` | unit | the repository on Moto inside the test process: every write and read once; `flagged` reads all pages; newest first the profile comes last; an order has at most 97 lines |
 | `tests/regression/test_aws_dynamodb_items.py` | regression | the exact items one order writes; the access pattern table |
 | `tests/integration/test_aws_dynamodb_moto.py` | integration | in Moto: one order is one query, header first; transactions are all or nothing; newest-first pagination with cursors; status index with a time range; optimistic lock, one writer wins and the summary moves with it; 10 concurrent writers never lose an update; illegal transitions refused; the sparse index holds only flagged orders |
 
@@ -136,5 +137,5 @@ make moto-up              # or keep one running on :5000 between runs
 - **Start from the access patterns, not the entities.** Teams write the pattern table first (as `ACCESS_PATTERNS` here) and review it like an API; a pattern that is not on the list is a design change.
 - **Single table or several.** One table keeps related items in one collection and one query; several tables are easier to reason about, to export and to give separate IAM, backup and stream consumers. Many teams use one table per service, not one per company.
 - **Streams for the other views.** DynamoDB Streams (or Kinesis) feed search indexes, analytics and the order summary itself, if eventual consistency is acceptable there instead of a transaction.
-- **TTL** deletes items for free within a day or two of the timestamp; it is how the idempotency records in lesson 03 expire.
+- **TTL** deletes items for free, typically within a few days of the timestamp; it is how the idempotency records in lesson 03 expire.
 - **PITR and backups** are per table; `DeletionProtectionEnabled` stops a pipeline from deleting production by mistake.

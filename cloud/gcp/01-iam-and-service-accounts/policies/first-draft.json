@@ -27,11 +27,12 @@
      "deniedPrincipals": ["principalSet://goog/public:all"],
      "exceptionPrincipals": ["principalSet://goog/group/orders-oncall@acme.example"],
      "deniedPermissions": ["storage.googleapis.com/objects.delete"],
-     "denialCondition": {"title": "export bucket", "expression": "resource.name.startsWith(\"projects/_/buckets/orders-exports/\")"}},
+     "denialCondition": {"title": "export bucket", "expression": "resource.matchTag(\"orders-prod/data\", \"exports\")"}},
     {"description": "no service account keys, for anyone",
      "deniedPrincipals": ["principalSet://goog/public:all"],
      "deniedPermissions": ["iam.googleapis.com/serviceAccountKeys.create"]}
   ],
+  "tags": {"projects/_/buckets/orders-exports": {"orders-prod/data": "exports"}},
   "groups": {
     "orders-oncall@acme.example": ["user:dana@acme.example"],
     "finance-analysts@acme.example": ["user:lee@acme.example"]

@@ -52,6 +52,10 @@
 <polygon points="805.0,492.0 795.0,497.0 795.0,487.0" fill="#3d4756"/>
 <polyline points="1055.0,200.5 1115.0,200.5 1115.0,210.0 1175.0,210.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,210.0 1165.0,215.0 1165.0,205.0" fill="#3d4756"/>
+<polyline points="1055.0,319.0 1099.0,319.0 1099.0,242.0 1175.0,242.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,242.0 1165.0,247.0 1165.0,237.0" fill="#3d4756"/>
+<polyline points="1055.0,460.0 1099.0,460.0 1099.0,242.0 1175.0,242.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,242.0 1165.0,247.0 1165.0,237.0" fill="#3d4756"/>
 <polyline points="1055.0,200.5 1115.0,200.5 1115.0,351.0 1175.0,351.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1175.0,351.0 1165.0,356.0 1165.0,346.0" fill="#3d4756"/>
 <rect x="317.0" y="167.0" width="50.8" height="20" fill="white"/>

@@ -17,7 +17,7 @@ timeout ends, and SNS itself may deliver twice. So the consumer:
 4. on failure releases the claim and sets the message's visibility to a backoff
    (5 s, 10 s, 20 s ...), so retries spread out; after ``maxReceiveCount`` receives
    SQS moves it to the dead-letter queue by itself. Waiting for a busy event costs one
-   receive too.
+   receive too. A message that is no event at all takes the same way.
 
 The store is a protocol: ``MemoryStore`` here, ``DynamoStore`` (lesson 05's conditional
 write) in production. A claim has a lease, so a consumer that dies mid-handler does not
@@ -36,6 +36,7 @@ from typing import Callable, Protocol
 
 
 MINE, BUSY, DONE = "MINE", "BUSY", "DONE"
+BATCH = 5  # handled one after another inside a visibility timeout of 6 x the worst processing time
 
 
 @dataclass(frozen=True)
@@ -143,7 +144,7 @@ class Consumer:
     backoff_base_s: int = 5
     stats: Stats = field(default_factory=Stats)
 
-    def poll(self, wait_s: int = 1, max_messages: int = 10) -> int:
+    def poll(self, wait_s: int = 1, max_messages: int = BATCH) -> int:
         resp = self.sqs.receive_message(QueueUrl=self.queue_url, MaxNumberOfMessages=max_messages,
                                         WaitTimeSeconds=wait_s, MessageSystemAttributeNames=["ApproximateReceiveCount"])
         messages = resp.get("Messages", [])
@@ -152,8 +153,12 @@ class Consumer:
         return len(messages)
 
     def _one(self, m: dict) -> None:
-        event = event_of(m)
-        key = event["eventId"]
+        try:
+            event = event_of(m)
+            key = event["eventId"]
+        except (ValueError, KeyError, TypeError):  # not JSON, or no event: only the DLQ can take it
+            self._failed(m)
+            return
         owner = uuid.uuid4().hex
         claim = self.store.claim(key, owner, lease_s=self.visibility_s)
         if claim.state == DONE:  # handled before: this copy can go
@@ -168,15 +173,21 @@ class Consumer:
             self.handler(event)
         except Exception:
             self.store.release(key, owner)
-            self.stats.failed += 1
-            receives = int(m.get("Attributes", {}).get("ApproximateReceiveCount", "1"))
-            self._retry_in(m, self.backoff_base_s * 2 ** (receives - 1))
+            self._failed(m)
             return
         self.store.done(key)
         self.sqs.delete_message(QueueUrl=self.queue_url, ReceiptHandle=m["ReceiptHandle"])
         self.stats.processed += 1
 
+    def _failed(self, m: dict) -> None:
+        self.stats.failed += 1
+        receives = int(m.get("Attributes", {}).get("ApproximateReceiveCount", "1"))
+        self._retry_in(m, self.backoff_base_s * 2 ** (receives - 1))
+
     def _retry_in(self, m: dict, seconds: float) -> None:
         """Hide the message for this long (whole seconds, SQS allows at most 12 hours)."""
-        self.sqs.change_message_visibility(QueueUrl=self.queue_url, ReceiptHandle=m["ReceiptHandle"],
-                                           VisibilityTimeout=min(max(1, math.ceil(seconds)), 43200))
+        try:
+            self.sqs.change_message_visibility(QueueUrl=self.queue_url, ReceiptHandle=m["ReceiptHandle"],
+                                               VisibilityTimeout=min(max(1, math.ceil(seconds)), 43200))
+        except self.sqs.exceptions.MessageNotInflight:
+            pass  # its visibility timeout is over: it is in the queue again already

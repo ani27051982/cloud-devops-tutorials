@@ -6,15 +6,17 @@ A SAS is a URL that carries its own authorization: anyone holding it can use it 
 it expires. So every SAS here:
 
 * is for one blob (never the container or the account);
-* allows one operation: read a finished export, or create one upload;
+* allows one operation: read a finished export, or create one upload (``c`` without ``w``:
+  the link cannot overwrite what is there, not even its own upload);
 * starts 5 minutes in the past (clock skew between client and service) and lasts at most
   60 minutes;
 * is https only (``spr=https``), so it is never sent in the clear;
 * can be pinned to a client IP range.
 
 Signed with the account key here, because Azurite has one. In Azure, with shared keys
-disabled, sign with a **user delegation key** (``get_user_delegation_key`` with the
-app's managed identity): the same token format, revocable by revoking the identity's key.
+disabled, sign with a **user delegation key** instead: ``get_user_delegation_key`` with the
+app's managed identity, passed to ``generate_blob_sas`` as ``user_delegation_key``. Revoking
+the account's user delegation keys ends every SAS signed with one.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ def upload_sas(account: str, key: str, container: str, blob: str, now: dt.dateti
         raise ValueError("upload SAS only for blobs under uploads/")
     start, expiry = _window(now, minutes)
     return generate_blob_sas(account, container, blob, account_key=key,
-                             permission=BlobSasPermissions(create=True, write=True),
+                             permission=BlobSasPermissions(create=True),
                              start=start, expiry=expiry, protocol=protocol)
 
 

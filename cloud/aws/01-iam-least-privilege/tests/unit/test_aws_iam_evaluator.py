@@ -3,11 +3,13 @@
 Author: Animesh Kumar Dubey
 """
 
+import copy
+
 import pytest
 
-from iam_policy import Policy, Request, evaluate
+from iam_policy import Policy, Request, evaluate, load
 from iam_policy.evaluator import conditions_hold, wildcard_match
-from iam_policy.scenarios import SCENARIOS, decide
+from iam_policy.scenarios import BASE, ROLE, SCENARIOS, decide
 
 ALICE = "arn:aws:iam::123456789012:user/alice"
 
@@ -94,7 +96,7 @@ def test_missing_policy_variable_means_no_match():
      {"aws:SourceArn": "arn:aws:ecs:eu-west-1:999999999999:task/c/abc"}, False),
     ({"Null": {"aws:TokenIssueTime": "true"}}, {}, True),
     ({"Null": {"aws:TokenIssueTime": "false"}}, {}, False),
-    ({"aws:Unknown": {}} if False else {"StringLike": {"s3:prefix": "home/${aws:username}/*"}},
+    ({"StringLike": {"s3:prefix": "home/${aws:username}/*"}},
      {"s3:prefix": "home/alice/docs", "aws:username": "alice"}, True),
 ])
 def test_condition_operators(block, ctx, expected):
@@ -119,6 +121,46 @@ def test_for_any_value_versus_for_all_values():
     all_ = {"ForAllValues:StringEquals": {"aws:TagKeys": ["team"]}}
     assert conditions_hold(any_, Request("x:Y", "*", ALICE, tags))
     assert not conditions_hold(all_, Request("x:Y", "*", ALICE, tags))
+
+
+def test_for_any_value_is_false_when_the_key_is_missing_also_when_negated():
+    """No values means no value can satisfy it; only the unprefixed negated operators are true on a missing key."""
+    for op in ("StringEquals", "StringNotEquals", "StringNotLike"):
+        assert not conditions_hold({f"ForAnyValue:{op}": {"aws:TagKeys": ["team"]}}, Request("x:Y", "*", ALICE, {}))
+    assert conditions_hold({"StringNotEquals": {"aws:TagKeys": ["team"]}}, Request("x:Y", "*", ALICE, {}))
+
+
+def test_a_variable_in_an_arn_condition_cannot_inject_a_wildcard():
+    """ArnEquals matches wildcards like ArnLike, so a substituted ``*`` must stay a literal there too."""
+    for op in ("ArnEquals", "ArnLike"):
+        block = {op: {"aws:SourceArn": "arn:aws:sns:eu-west-1:123456789012:${aws:username}"}}
+        ctx = {"aws:SourceArn": "arn:aws:sns:eu-west-1:123456789012:billing"}
+        assert not conditions_hold(block, Request("x:Y", "*", ALICE, {**ctx, "aws:username": "*"})), op
+        assert conditions_hold(block, Request("x:Y", "*", ALICE, {**ctx, "aws:username": "billing"})), op
+
+
+def test_the_region_guardrail_leaves_global_services_alone():
+    """IAM lives in us-east-1: without ``iam:*`` in NotAction the guardrail would deny every IAM call."""
+    guardrails = load("guardrails")
+    list_roles = Request("iam:ListRoles", "*", ALICE, {"aws:SecureTransport": "true", "aws:RequestedRegion": "us-east-1"})
+    reader = [pol(allow("iam:ListRoles"))]
+    assert evaluate(list_roles, reader, guardrails=[guardrails])
+    broken = copy.deepcopy(guardrails.document)
+    region = next(s for s in broken["Statement"] if s["Sid"] == "DenyOutsideEuRegions")
+    region["NotAction"].remove("iam:*")
+    denied = evaluate(list_roles, reader, guardrails=[Policy("guardrails", broken)])
+    assert denied.by == ("guardrails/DenyOutsideEuRegions",)
+
+
+def test_the_task_may_use_the_exports_key_but_only_through_s3():
+    """With a customer managed key, S3 needs kms:GenerateDataKey to store an export and kms:Decrypt to read it."""
+    key = "arn:aws:kms:eu-west-1:123456789012:key/1111aaaa-2222-bbbb-3333-cccc4444dddd"
+    through_s3 = {**BASE, "kms:ViaService": "s3.eu-west-1.amazonaws.com"}
+    for action in ("kms:GenerateDataKey", "kms:Decrypt"):
+        assert decide(Request(action, key, ROLE, through_s3)), action
+        assert not decide(Request(action, key, ROLE, BASE)), action  # not directly, outside S3
+        assert not decide(Request(action, key.replace("1111", "9999"), ROLE, through_s3)), action
+    assert not decide(Request("kms:ScheduleKeyDeletion", key, ROLE, through_s3))
 
 
 def test_unknown_operator_is_an_error_not_a_silent_pass():

@@ -20,6 +20,7 @@ FARGATE_SIZES = {
     4096: list(range(8192, 30721, 1024)),
     8192: list(range(16384, 61441, 4096)),
     16384: list(range(32768, 122881, 8192)),
+    32768: [61440, 122880, 249856],
 }
 HEALTH_RANGES = {"interval": (5, 300), "timeout": (2, 60), "retries": (1, 10), "startPeriod": (0, 300)}
 SECRET_ENV = re.compile(r"(PASSWORD|SECRET|TOKEN|DATABASE_URL|API_KEY)", re.I)

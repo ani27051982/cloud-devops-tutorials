@@ -35,6 +35,14 @@ def test_task_definition_rule(mutate, expected):
     assert any(expected in p for p in found), found
 
 
+@pytest.mark.parametrize("cpu,memory,valid", [
+    ("16384", "122880", True), ("32768", "61440", True), ("32768", "249856", True), ("32768", "65536", False)])
+def test_the_largest_fargate_sizes(cpu, memory, valid):
+    """32 vCPU takes 60, 120 or 244 GB, nothing in between."""
+    found = problems_after(lambda td, c: td.update(cpu=cpu, memory=memory))
+    assert any("not a Fargate size" in p for p in found) is not valid
+
+
 @pytest.mark.parametrize("mutate,expected", [
     (lambda s, t: (s["deploymentConfiguration"].update(minimumHealthyPercent=50), s.update(desiredCount=2)),
      "drops capacity"),

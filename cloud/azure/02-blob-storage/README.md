@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, azure-storage-blob 12.31.1, Azurite 3.38.0 (`mcr.microsoft.com/azure-storage/azurite:3.38.0`) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (22 unit and regression tests, 9 integration tests).
+> Python 3.13, azure-storage-blob 12.31.1, Azurite 3.38.0 (`mcr.microsoft.com/azure-storage/azurite:3.38.0`) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (34 unit and regression tests, 10 integration tests).
 
 Builds on [01-managed-identity](../01-managed-identity/) (who may read and write the container). Equivalents: [aws/02-s3](../../aws/02-s3/), [gcp/02-cloud-storage](../../gcp/02-cloud-storage/). Related in engineering-tutorials: [system-design/file-storage](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/file-storage).
 
@@ -16,7 +16,7 @@ Builds on [01-managed-identity](../01-managed-identity/) (who may read and write
 flowchart LR
   J[export job] -- "PUT, If-Match etag / lease" --> E["exports/ (private)"]
   P[partner] -- "GET ?sv&sr=b&sp=r&spr=https&se&sig" --> E
-  U[client] -- "PUT ?sp=cw" --> UP["uploads/ (7 days)"]
+  U[client] -- "PUT ?sp=c" --> UP["uploads/ (7 days)"]
   E -- "> 30 days" --> C[Cool]
   C -- "> 90 days" --> D[Cold]
   D -- "> 180 days" --> A["Archive (offline)"]
@@ -53,7 +53,7 @@ The orders platform writes a 50 GB export of the day's orders every night and sh
 
 - Exports are written privately with `content_type`, `cache_control` and metadata (`day`, `rows`).
 - A partner gets a link for one blob, read only, https only, 15 minutes by default, at most 60; optionally bound to an IP range.
-- A client gets a create-only link for one name under `uploads/`.
+- A client gets a create-only link for one name under `uploads/`: it uploads once and cannot overwrite.
 - A writer that read an old version cannot overwrite a newer one (etag); one writer can hold the blob exclusively (lease); a finished export is never replaced by accident (`If-None-Match: *`).
 - An overwritten export can be restored from a snapshot; an archived export cannot be read until rehydrated.
 
@@ -79,9 +79,15 @@ The token's fields are what the service checks: `sr=b` (one blob), `sp=r`, `spr=
 st=2026-12-18T08%3A55%3A00Z&se=2026-12-18T09%3A15%3A00Z&sp=r&spr=https&sv=2026-10-06&sr=b&sig=TBdy...
 ```
 
-In Azure, with `allowSharedKeyAccess: false`, the same function signs with a **user delegation key** from `get_user_delegation_key` (obtained with the managed identity of lesson 01); revoking that identity's delegation keys revokes every SAS it signed.
+The upload link has `sp=c` and nothing else. `w` looks harmless next to it, but it means "overwrite": with `sp=cw` whoever holds the link can replace the file until the link expires, also after you have checked it.
+
+In Azure, with `allowSharedKeyAccess: false`, a SAS signed with the account key is refused. `generate_blob_sas` then takes a `user_delegation_key` instead of the `account_key`, obtained from `get_user_delegation_key` with the managed identity of lesson 01. `az storage account revoke-delegation-keys` ends every SAS signed that way, for the whole account; removing the identity's role assignment ends only its own.
 
 **Writers** (`blob_lesson/store.py`). `update_if_unchanged` passes the etag it read with `MatchConditions.IfNotModified` (`If-Match`); a stale writer gets `412` and a `Conflict`. `leased()` acquires a 15 s lease: until released, writes without the lease id fail with `412 LeaseIdMissing`. `upload_blob` without `overwrite` sends `If-None-Match: *`, so a second "create" fails with `ResourceExistsError`.
+
+**The policy's prefix names the container** (`config/lifecycle.json`). `prefixMatch` is compared with `<container>/<blob name>`, so the rule says `orders/exports/`. Written as `exports/`, it is a valid policy for a container called `exports`: Azure accepts it, it matches nothing here, and everything stays in Hot. The checker refuses a prefix that does not start with the container.
+
+**Old versions count from the day they were written.** The rule deletes a version 30 days after its creation, and a version is created when its content is written, not when something overwrites it. If a job overwrites a 40-day-old export by mistake, the good version is already older than 30 days and the next lifecycle run deletes it; from then on only blob soft delete still holds it, for 14 days. That is the time you have to notice.
 
 **Tiers and the bill** (`config/lifecycle.json`, `blob_lesson/tiers.py`). With 50 GB a day, after one year the lesson's policy holds 1,550 GB Hot, 3,000 Cool, 4,500 Cold and 9,200 Archive:
 
@@ -108,10 +114,10 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_azure_blob_config.py` | unit | the lesson's account and lifecycle are clean; 7 account rules; early deletion between Cold and Archive; tiers colder with age and ending in delete; a rule without a prefix; read SAS and upload SAS fields; lifetime bounds; the IP range is signed |
+| `tests/unit/test_azure_blob_config.py` | unit | the lesson's account and lifecycle are clean; 9 account rules, among them that public network access is the default and needs rules that deny; early deletion between Cold and Archive; tiers colder with age and ending in delete; a rule without a prefix, or with one that names no container; read SAS and upload SAS fields; lifetime bounds; the IP range is signed |
 | `tests/unit/test_azure_blob_tiers.py` | unit | tier by age at every boundary; prices fall with colder tiers; no policy means all Hot |
 | `tests/regression/test_azure_blob_bill.py` | regression | the bill for five policy and age pairs; the exact SAS token for a fixed time |
-| `tests/integration/test_azure_blob_azurite.py` | integration | in Azurite: private container and metadata; a read SAS reads that blob only (no write, no other blob) and an https-only SAS is refused over http; an expired SAS is refused; an upload SAS uploads once and cannot read; etag stops a lost update; a lease makes one writer exclusive; a snapshot restores an overwritten export; Archive is offline until rehydrated; create-only uploads |
+| `tests/integration/test_azure_blob_azurite.py` | integration | in Azurite: private container and metadata; a read SAS reads that blob only (no write, no other blob) and an https-only SAS is refused over http; an expired SAS is refused; an upload SAS uploads once, cannot overwrite and cannot read; etag stops a lost update; a lease makes one writer exclusive, and only a held lease counts as a conflict; a snapshot restores an overwritten export; Archive is offline until rehydrated; create-only uploads |
 
 **What Azurite does not show.** Lifecycle management (a service-side job that runs once a day in Azure), versioning and soft delete (`Current API is not implemented yet` for undelete), user delegation keys, and real rehydration time (Azurite rehydrates at once). The lifecycle is tested as a document and as a cost model.
 

@@ -101,6 +101,9 @@ def summary(app: dict) -> dict:
 
 
 def replicas_for(concurrent: int, per_replica: int, lo: int, hi: int) -> int:
-    """KEDA's HTTP scaler: ceil(in-flight / target), clamped to [min, max]."""
+    """KEDA's HTTP scaler: ceil(concurrent / target), clamped to [min, max].
+
+    ``concurrent`` is the platform's measure: the requests of the last 15 s divided by 15.
+    """
     need = -(-concurrent // per_replica)
     return max(lo, min(hi, need))

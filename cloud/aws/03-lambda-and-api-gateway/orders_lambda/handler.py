@@ -17,7 +17,9 @@ from __future__ import annotations
 import base64
 import json
 import os
+import random
 import re
+import threading
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -34,16 +36,18 @@ class MemoryStore:
     def __init__(self) -> None:
         self.orders: dict[int, dict] = {}
         self.keys: dict[str, int] = {}
+        self.lock = threading.Lock()  # local_api.py serves threads; Lambda runs one event at a time
 
     def create(self, item: str, quantity: int, idem_key: str | None) -> tuple[dict, bool]:
-        if idem_key and idem_key in self.keys:
-            return self.orders[self.keys[idem_key]], False
-        oid = len(self.orders) + 1
-        order = {"id": oid, "item": item, "quantity": quantity, "createdAt": _now()}
-        self.orders[oid] = order
-        if idem_key:
-            self.keys[idem_key] = oid
-        return order, True
+        with self.lock:
+            if idem_key and idem_key in self.keys:
+                return self.orders[self.keys[idem_key]], False
+            oid = len(self.orders) + 1
+            order = {"id": oid, "item": item, "quantity": quantity, "createdAt": _now()}
+            self.orders[oid] = order
+            if idem_key:
+                self.keys[idem_key] = oid
+            return order, True
 
     def get(self, oid: int) -> dict | None:
         return self.orders.get(oid)
@@ -54,6 +58,8 @@ class MemoryStore:
 
 class DynamoStore:
     """One table, three item types: ``ORDER#<id>``, ``COUNTER`` and ``IDEMPOTENCY#<key>``."""
+
+    ATTEMPTS = 5  # of one transaction, when it only collided with another one
 
     def __init__(self, table_name: str) -> None:
         import boto3  # in the Lambda runtime; AWS_ENDPOINT_URL points it at Moto in tests
@@ -70,7 +76,7 @@ class DynamoStore:
         if idem_key:
             prior = self.table.get_item(Key={"pk": f"IDEMPOTENCY#{idem_key}"}, ConsistentRead=True).get("Item")
             if prior:
-                return self.get(int(prior["order_id"])), False
+                return self.get(int(prior["order_id"]), consistent=True), False
         order = {"id": self._next_id(), "item": item, "quantity": quantity, "createdAt": _now()}
         puts = [{"Put": {"TableName": self.table.name, "Item": {"pk": f"ORDER#{order['id']}", **order},
                          "ConditionExpression": "attribute_not_exists(pk)"}}]
@@ -79,15 +85,21 @@ class DynamoStore:
                                  "Item": {"pk": f"IDEMPOTENCY#{idem_key}", "order_id": order["id"],
                                           "expires_at": int(time.time()) + 24 * 3600},
                                  "ConditionExpression": "attribute_not_exists(pk)"}})
-        try:
-            self.client.transact_write_items(TransactItems=puts)  # the resource's client serialises
-        except self.client.exceptions.TransactionCanceledException:
-            prior = self.table.get_item(Key={"pk": f"IDEMPOTENCY#{idem_key}"}, ConsistentRead=True)["Item"]
-            return self.get(int(prior["order_id"])), False  # a concurrent retry won the race
-        return order, True
+        for attempt in range(1, self.ATTEMPTS + 1):
+            try:
+                self.client.transact_write_items(TransactItems=puts)  # the resource's client serialises
+                return order, True
+            except self.client.exceptions.TransactionCanceledException as e:
+                why = [r.get("Code") for r in e.response["CancellationReasons"]]  # one per item, in order
+                if idem_key and why[-1] == "ConditionalCheckFailed":  # a concurrent retry won the race
+                    prior = self.table.get_item(Key={"pk": f"IDEMPOTENCY#{idem_key}"}, ConsistentRead=True)["Item"]
+                    return self.get(int(prior["order_id"]), consistent=True), False
+                if "TransactionConflict" not in why or attempt == self.ATTEMPTS:
+                    raise  # nothing was written: the client may retry with the same key
+            time.sleep(random.uniform(0, 0.05 * 2 ** attempt))  # the other transaction needs milliseconds
 
-    def get(self, oid: int) -> dict | None:
-        item = self.table.get_item(Key={"pk": f"ORDER#{oid}"}).get("Item")
+    def get(self, oid: int, consistent: bool = False) -> dict | None:
+        item = self.table.get_item(Key={"pk": f"ORDER#{oid}"}, ConsistentRead=consistent).get("Item")
         return _plain(item) if item else None
 
     def all(self) -> list[dict]:
@@ -145,14 +157,17 @@ def parse_event(event: dict) -> tuple[str, str, dict, str]:
     headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
     body = event.get("body") or ""
     if event.get("isBase64Encoded"):
-        body = base64.b64decode(body).decode()
+        try:
+            body = base64.b64decode(body).decode()
+        except ValueError:  # not base64, or not UTF-8 text: no JSON either, so validate() answers 400
+            body = ""
     return method, path, headers, body
 
 
 def validate(body: str) -> tuple[dict | None, str | None]:
     try:
         data = json.loads(body)
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: thousands of nested brackets
         return None, "body is not JSON"
     if not isinstance(data, dict):
         return None, "body must be an object"
@@ -185,7 +200,7 @@ def handler(event: dict, context: Any = None) -> dict:
         return _response(201 if created else 200, order, {"location": f"/orders/{order['id']}"})
     m = _ID.match(path)
     if m and method == "GET":
-        if not m.group(1).isdigit():
+        if not re.fullmatch(r"[0-9]{1,18}", m.group(1)):  # str.isdigit() also takes "²", and int() then fails
             return _response(400, {"error": "id must be a number"})
         order = store().get(int(m.group(1)))
         return _response(200, order) if order else _response(404, {"error": "not found"})

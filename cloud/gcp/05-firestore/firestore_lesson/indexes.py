@@ -6,8 +6,9 @@ Firestore indexes every field on its own (ascending, descending, array-contains)
 unless a field override exempts it. Those single-field indexes serve a query on one
 field, and equality-only queries on several fields (Firestore merges the indexes).
 Anything else, equality on some fields plus a range or order on another, or ordering
-on two fields, needs a composite index: the equality fields first (in any order),
-then the range field, then the order-by fields in their directions.
+on two fields, needs a composite index: the equality fields first (in any order), then
+the order-by fields in their directions, then the range fields the query does not order by
+(Firestore appends those itself, by name, in the direction of the last order-by).
 The emulator runs every query without indexes, so these rules are checked here.
 """
 
@@ -22,14 +23,10 @@ def required(query: dict) -> dict | None:
         return None
     where = query.get("where", [])
     eq = sorted({w[0] for w in where if w[1] in EQUALITY})
-    ranges = [w[0] for w in where if w[1] not in EQUALITY]
-    order = [tuple(o) for o in query.get("orderBy", [])]
-    if len(set(ranges)) > 1:
-        raise ValueError(f"{query['name']}: range filters on two fields need a newer query engine; keep one")
-    then: list[tuple[str, str]] = []
-    if ranges and (not order or order[0][0] != ranges[0]):
-        then.append((ranges[0], "ASCENDING"))  # Firestore orders by the range field first
-    then += order
+    ranges = {w[0] for w in where if w[1] not in EQUALITY}
+    then: list[tuple[str, str]] = [tuple(o) for o in query.get("orderBy", [])]
+    last = then[-1][1] if then else "ASCENDING"
+    then += [(f, last) for f in sorted(ranges - {f for f, _ in then})]
     fields = set(eq) | {f for f, _ in then}
     if len(fields) <= 1 or not then:
         return None  # single-field index, or equality-only (index merging)
@@ -37,10 +34,14 @@ def required(query: dict) -> dict | None:
             "eq": eq, "then": then}
 
 
+def _mode(field: dict) -> str:
+    return field.get("order") or field["arrayConfig"]  # an array-contains field has no direction
+
+
 def covers(index: dict, need: dict) -> bool:
     if (index["collectionGroup"], index["queryScope"]) != (need["collectionGroup"], need["queryScope"]):
         return False
-    fields = [(f["fieldPath"], f["order"]) for f in index["fields"]]
+    fields = [(f["fieldPath"], _mode(f)) for f in index["fields"]]
     n = len(need["eq"])
     if {f for f, _ in fields[:n]} != set(need["eq"]):
         return False
@@ -65,6 +66,6 @@ def check(index_file: dict, qs: list[dict]) -> list[str]:
         used.update(hit)
     for i, idx in enumerate(index_file["indexes"]):
         if i not in used:
-            fields = ", ".join(f"{f['fieldPath']} {f['order']}" for f in idx["fields"])
+            fields = ", ".join(f"{f['fieldPath']} {_mode(f)}" for f in idx["fields"])
             out.append(f"FX003 index {idx['collectionGroup']} ({fields}) serves no query: it only costs writes")
     return out

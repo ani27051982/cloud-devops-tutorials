@@ -21,8 +21,8 @@ def check_account(acc: dict) -> list[str]:
         out.append("allowBlobPublicAccess must be false (no anonymous containers)")
     if p.get("allowSharedKeyAccess", True):
         out.append("allowSharedKeyAccess should be false: Entra ID and user delegation SAS only")
-    if p.get("publicNetworkAccess") not in ("Disabled", None) and not acc.get("networkAcls"):
-        out.append("public network access without network rules")
+    if p.get("publicNetworkAccess") != "Disabled" and (acc.get("networkAcls") or {}).get("defaultAction") != "Deny":
+        out.append("public network access (the default) without network rules that deny by default")
     if not b.get("isVersioningEnabled"):
         out.append("enable blob versioning (overwrites keep the previous version)")
     for key, days in (("deleteRetentionPolicy", 7), ("containerDeleteRetentionPolicy", 7)):
@@ -34,12 +34,16 @@ def check_account(acc: dict) -> list[str]:
     return out
 
 
-def check_lifecycle(policy: dict) -> list[str]:
+def check_lifecycle(policy: dict, container: str = "orders") -> list[str]:
     out = []
     for rule in policy["rules"]:
         name, d = rule["name"], rule["definition"]
-        if not d.get("filters", {}).get("prefixMatch"):
+        prefixes = d.get("filters", {}).get("prefixMatch")
+        if not prefixes:
             out.append(f"{name}: no prefixMatch, the rule applies to the whole account")
+        for prefix in prefixes or []:
+            if not prefix.startswith(container + "/"):
+                out.append(f"{name}: prefixMatch {prefix} matches nothing in {container}: a prefix starts with the container")
         base = d["actions"].get("baseBlob", {})
         days = [(a, base[a]["daysAfterModificationGreaterThan"]) for a in TIER_ORDER if a in base]
         if [x for _, x in days] != sorted(x for _, x in days) or len({x for _, x in days}) != len(days):

@@ -1,6 +1,6 @@
 {
-  "autoscale_max_ru_per_second": 9100,
-  "autoscale_usd_month_if_peak_2h_a_day": 139.5,
+  "autoscale_max_ru_per_second": 10000,
+  "autoscale_usd_month_if_peak_2h_a_day": 153.3,
   "peak_ru_per_second": 7575.0,
   "provisioned_ru_per_second": 9100,
   "provisioned_usd_month": 531.44,

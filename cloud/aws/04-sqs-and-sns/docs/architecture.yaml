@@ -28,6 +28,8 @@ arrows:
   - {from: topic, to: shipping}
   - {from: topic, to: audit}
   - {from: billing, to: consumer, label: long poll 20 s}
+  - {from: shipping, to: consumer}
+  - {from: audit, to: consumer}
   - {from: billing, to: dlq, label: after 3 receives}
 notes:
   - Backoff on failure - 5 s, 10 s, 20 s via ChangeMessageVisibility, then the redrive policy moves it.

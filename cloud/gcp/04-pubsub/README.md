@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (31 unit and regression tests, 8 integration tests, about 70 seconds: three tests wait out a 10-second ack deadline on purpose).
+> Python 3.13, google-cloud-pubsub 2.44.1, the Pub/Sub emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (39 unit and regression tests, 8 integration tests, about 70 seconds: three tests wait out a 10-second ack deadline on purpose).
 
 Builds on [03-cloud-functions](../03-cloud-functions/) (which publishes `order.created`). Equivalents: [aws/04-sqs-and-sns](../../aws/04-sqs-and-sns/), [azure/04-service-bus](../../azure/04-service-bus/). Related in engineering-tutorials: [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues), [system-design/messaging/exactly-once](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/exactly-once) and [system-design/message-queue](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/message-queue).
 
@@ -89,7 +89,7 @@ The safe form is a claim with two states: *in progress* with a lease that runs o
 
 **Ordering keys.** With `enable_message_ordering` on the subscription and on the publisher, messages with the same key are delivered in publish order; different keys are independent, so a slow customer does not hold up the others.
 
-**Dead-lettering.** After `maxDeliveryAttempts` failed deliveries, Pub/Sub publishes the message to the dead-letter topic with attributes such as `CloudPubSubDeadLetterSourceDeliveryCount`. `delivery_attempt` on each received message counts up only on subscriptions with a dead-letter policy.
+**Dead-lettering.** After `maxDeliveryAttempts` failed deliveries, Pub/Sub publishes the message to the dead-letter topic (on a best-effort basis: the service may count a few more or fewer than the emulator's exact 5) with attributes such as `CloudPubSubDeadLetterSourceDeliveryCount`. `delivery_attempt` on each received message counts up only on subscriptions with a dead-letter policy.
 
 ## Run it
 
@@ -105,7 +105,7 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_gcp_pubsub_topology.py` | unit | the lesson topology is clean; the first draft's 8 findings; each of 10 rules fires on its own breakage; 8 filter expressions; durations; the request carries every setting |
+| `tests/unit/test_gcp_pubsub_topology.py` | unit | the lesson topology is clean; the first draft's 8 findings; each of 10 rules fires on its own breakage; 16 filter expressions; durations; the requests carry every setting, topic retention too |
 | `tests/unit/test_gcp_pubsub_worker.py` | unit | ack once and remember; a failed ack does not run the order again; a worker killed in the handler has settled and remembered nothing; nack and forget on failure; the lease is extended during long work and nothing is sent after the ack; a batch with a duplicate and delivery attempts |
 | `tests/regression/test_gcp_pubsub_requests.py` | regression | the CreateSubscription requests; the first draft's findings |
 | `tests/integration/test_gcp_pubsub_emulator.py` | integration | in the emulator: the topology as configured; the filter drops `order.cancelled`; 3 customers x 5 events arrive in order per customer; a poison message reaches the dead-letter topic after exactly 5 deliveries; a duplicate publish is processed once; two workers and two 7-second orders with a 10-second deadline: each order runs once; an unacked message returns after the ack deadline with attempt 2; lease extension keeps a 13-second job from being redelivered |

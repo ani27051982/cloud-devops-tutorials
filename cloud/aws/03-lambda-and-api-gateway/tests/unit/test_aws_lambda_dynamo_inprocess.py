@@ -3,11 +3,13 @@
 Author: Animesh Kumar Dubey
 """
 
+import concurrent.futures as cf
 import io
 import json
 import runpy
 import sys
 import threading
+import time
 import urllib.request
 from http.server import ThreadingHTTPServer
 from types import SimpleNamespace
@@ -88,6 +90,55 @@ def test_a_concurrent_retry_that_wins_the_race_is_returned(table):
     assert calls[:2] == ["IDEMPOTENCY#race", "IDEMPOTENCY#race"]
 
 
+def _cancelled(client, *codes):
+    return client.exceptions.TransactionCanceledException(
+        {"Error": {"Code": "TransactionCanceledException", "Message": "Transaction cancelled"},
+         "CancellationReasons": [{"Code": c} for c in codes]}, "TransactWriteItems")
+
+
+@pytest.mark.parametrize("key", [None, "k1"])
+def test_a_transaction_conflict_is_tried_again_not_taken_for_a_duplicate(table, monkeypatch, key):
+    """Two transactions touch one item: DynamoDB cancels one although no condition failed, and the SDK does not retry."""
+    store = fn.store()
+    real, calls = store.client.transact_write_items, []
+    monkeypatch.setattr(fn.time, "sleep", lambda s: None)
+
+    def conflicts_once(**kw):
+        calls.append(kw)
+        if len(calls) == 1:
+            raise _cancelled(store.client, *["None"] * (len(kw["TransactItems"]) - 1), "TransactionConflict")
+        return real(**kw)
+
+    monkeypatch.setattr(store.client, "transact_write_items", conflicts_once)
+    status, order = post({"item": "pen", "quantity": 3}, key=key)
+    assert status == 201 and order["id"] == 1 and len(calls) == 2
+
+
+@pytest.mark.parametrize("code, tries", [("TransactionConflict", 5), ("ProvisionedThroughputExceeded", 1)])
+def test_a_transaction_that_keeps_failing_is_an_error_not_an_order(table, monkeypatch, code, tries):
+    store = fn.store()
+    calls = []
+    monkeypatch.setattr(fn.time, "sleep", lambda s: None)
+
+    def fails(**kw):
+        calls.append(kw)
+        raise _cancelled(store.client, code, "None")
+
+    monkeypatch.setattr(store.client, "transact_write_items", fails)
+    with pytest.raises(store.client.exceptions.TransactionCanceledException):
+        post({"item": "pen", "quantity": 3}, key="k2")
+    assert len(calls) == tries and get("/orders") == (200, [])
+
+
+def test_a_replay_reads_the_order_with_a_consistent_read(table):
+    """An eventually consistent read right after the write may miss the order the key points at."""
+    store = fn.store()
+    real_get = store.table.get_item
+    store.table.get_item = lambda **kw: real_get(**kw) if kw.get("ConsistentRead") else {}
+    first = post({"item": "pen", "quantity": 3}, key="k3")
+    assert post({"item": "pen", "quantity": 3}, key="k3") == (200, first[1])
+
+
 def test_listing_follows_scan_pages(table):
     for i in range(5):
         post({"item": f"i{i}", "quantity": 1})
@@ -113,6 +164,17 @@ def test_memory_store_is_used_without_a_table(monkeypatch):
         fn.reset()
 
 
+def test_concurrent_creates_in_memory_get_their_own_ids(monkeypatch):
+    """`make run` serves threads from one MemoryStore: taking an id and storing the order must be one step."""
+    store, now = fn.MemoryStore(), fn._now
+    monkeypatch.setattr(fn, "_now", lambda: time.sleep(0.02) or now())  # widen the gap between the two
+    with cf.ThreadPoolExecutor(8) as pool:
+        made = list(pool.map(lambda i: store.create(f"i{i}", 1, None)[0], range(8)))
+        retries = list(pool.map(lambda _: store.create("pen", 1, "k")[1], range(4)))
+    assert sorted(o["id"] for o in made) == list(range(1, 9)) and len(store.all()) == 9
+    assert sorted(retries) == [False, False, False, True]
+
+
 def test_rest_api_payload_1_0_and_base64_bodies(monkeypatch):
     monkeypatch.delenv("ORDERS_TABLE", raising=False)
     fn.reset()
@@ -122,6 +184,12 @@ def test_rest_api_payload_1_0_and_base64_bodies(monkeypatch):
     rest = {"httpMethod": "GET", "path": "/orders/1", "headers": None, "body": None}
     assert fn.parse_event(rest) == ("GET", "/orders/1", {}, "")
     fn.reset()
+
+
+def test_the_local_adapter_passes_a_body_that_is_not_text_as_base64():
+    for content_type in ("image/png", "application/json"):
+        e = to_event("POST", "/orders", {"content-type": content_type}, b"\x89PNG\xff")
+        assert e["isBase64Encoded"] is True and e["body"] == "iVBOR/8="
 
 
 def test_local_api_serves_real_http(monkeypatch):

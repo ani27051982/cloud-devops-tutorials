@@ -18,7 +18,7 @@ columns:
       - {id: deny, title: "1. explicit deny?", lines: [guardrails, boundary, identity]}
       - {id: scp, title: "2. guardrails allow?", lines: [EU regions only, TLS only]}
       - {id: ident, title: "3. identity allows?", lines: [named actions and ARNs, conditions]}
-      - {id: bound, title: "4. boundary allows?", lines: [data plane only, never iam:*]}
+      - {id: bound, title: "4. boundary allows?", lines: [a few services, never iam:*]}
   - name: Resources
     color: green
     boxes:

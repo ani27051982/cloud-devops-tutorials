@@ -9,8 +9,8 @@ one partition. For each candidate the report gives:
 * ``largest_logical_gb``: the biggest one after ``scale_to_orders`` orders (each logical
   partition is capped at 20 GB);
 * ``hot_partition_ru_s``: RU/s the busiest value takes at the peak write rate (a physical
-  partition serves at most 10,000 RU/s, whatever the container has). A key derived from
-  the creation time sends *every* new order to today's value;
+  partition serves at most 10,000 RU/s, whatever the container has). A key that has the
+  same value in every new order takes *all* of them: today's day, or the status NEW;
 * ``single_partition_reads``: the share of reads that can name one partition.
 """
 
@@ -22,7 +22,7 @@ from collections import Counter
 LOGICAL_PARTITION_LIMIT_GB = 20
 PHYSICAL_PARTITION_RU_S = 10_000
 CANDIDATES = ("customerId", "status", "createdDay", "id")
-TIME_KEYS = {"createdDay"}
+SAME_IN_EVERY_NEW_ORDER = {"createdDay", "status"}
 
 # reads per second at peak by query, and the field each query filters on
 READS = {"one order (point read)": (300, "id+pk"), "customer's orders": (200, "customerId"),
@@ -50,7 +50,7 @@ def analyse(orders: list[dict], kb_per_order: float = 2.0, scale_to_orders: int 
         counts = Counter(o[key] for o in orders)
         top = counts.most_common(1)[0][1]
         largest_gb = top * factor * kb_per_order / 1024 / 1024
-        write_share = 1.0 if key in TIME_KEYS else top / len(orders)
+        write_share = 1.0 if key in SAME_IN_EVERY_NEW_ORDER else top / len(orders)
         single = sum(r for r, f in READS.values() if f in (key, "id+pk"))
         report[key] = {
             "distinct": len(counts),

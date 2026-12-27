@@ -28,6 +28,13 @@
       "Resource": "arn:aws:s3:::orders-exports-123456789012/exports/*"
     },
     {
+      "Sid": "ExportsKeyThroughS3",
+      "Effect": "Allow",
+      "Action": ["kms:GenerateDataKey", "kms:Decrypt"],
+      "Resource": "arn:aws:kms:eu-west-1:123456789012:key/1111aaaa-2222-bbbb-3333-cccc4444dddd",
+      "Condition": {"StringEquals": {"kms:ViaService": "s3.eu-west-1.amazonaws.com"}}
+    },
+    {
       "Sid": "PublishOrderEvents",
       "Effect": "Allow",
       "Action": "sns:Publish",

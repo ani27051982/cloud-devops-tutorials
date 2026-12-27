@@ -50,8 +50,8 @@ def store_order(msg: func.QueueMessage, doc: func.Out[str]) -> None:
 @app.function_name("get_order")
 @app.route(route="orders/{id}", methods=["GET"])
 @app.blob_input(arg_name="doc", path="orders/{id}.json", connection=STORAGE)
-def get_order(req: func.HttpRequest, doc: str) -> func.HttpResponse:  # None when the blob is missing
-    if doc is None:
+def get_order(req: func.HttpRequest, doc: str) -> func.HttpResponse:
+    if not doc:  # None when the blob is missing, "" in the moment between its creation and its content
         return func.HttpResponse(logic.problem(404, "order not found"), status_code=404, mimetype=JSON)
     return func.HttpResponse(doc, status_code=200, mimetype=JSON)
 

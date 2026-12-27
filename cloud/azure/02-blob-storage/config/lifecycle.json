@@ -5,7 +5,7 @@
       "name": "order-exports",
       "type": "Lifecycle",
       "definition": {
-        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["exports/"]},
+        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["orders/exports/"]},
         "actions": {
           "baseBlob": {
             "tierToCool": {"daysAfterModificationGreaterThan": 30},
@@ -23,7 +23,7 @@
       "name": "abandoned-uploads",
       "type": "Lifecycle",
       "definition": {
-        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["uploads/"]},
+        "filters": {"blobTypes": ["blockBlob"], "prefixMatch": ["orders/uploads/"]},
         "actions": {"baseBlob": {"delete": {"daysAfterModificationGreaterThan": 7}}}
       }
     }

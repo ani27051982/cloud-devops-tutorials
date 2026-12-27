@@ -10,7 +10,7 @@ columns:
   - name: API Gateway
     color: purple
     boxes:
-      - {id: api, title: HTTP API, lines: [3 routes, 100 rps / 200 burst, timeout 12 s]}
+      - {id: api, title: HTTP API, lines: [3 routes, 400 rps / 400 burst, timeout 12 s]}
   - name: Lambda
     color: blue
     boxes:

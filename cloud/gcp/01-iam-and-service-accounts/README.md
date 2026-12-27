@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, google-auth 2.63.7, cryptography 51.0.1, pytest 9.2.0. No Google Cloud project: decisions come from a model of IAM's evaluation order, and the workload identity federation flow runs the real google-auth code against local stand-ins for STS and IAM Credentials. `make test` from inside this folder (60 unit and regression tests, 9 integration tests, a few seconds).
+> Python 3.13, google-auth 2.63.7, cryptography 51.0.1, pytest 9.2.0. No Google Cloud project: decisions come from a model of IAM's evaluation order, and the workload identity federation flow runs the real google-auth code against local stand-ins for STS and IAM Credentials. `make test` from inside this folder (73 unit and regression tests, 9 integration tests, a few seconds).
 
 Leads to every other GCP lesson, which run as the service accounts defined here. Equivalents: [aws/01-iam-least-privilege](../../aws/01-iam-least-privilege/), [azure/01-managed-identity](../../azure/01-managed-identity/). Related in engineering-tutorials: [system-design/scalability/stateless-services](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/stateless-services) (no key files on disk is part of being replaceable).
 
@@ -68,13 +68,15 @@ Under the first draft, 9 of the 16 scenarios in `policies/scenarios.json` get th
 
 **Evaluation order** (`gcpiam_lesson/access.py`). Deny rules first: a rule applies when its denied principals cover the caller, no exception principal does, the permission (in the `service.googleapis.com/resource.verb` form deny policies use) matches, and its condition is not false. Then allow bindings on the resource and every ancestor it sits `within` (project, bucket, service account). A binding grants when its role includes the permission, a member covers the caller (user, group, domain, service account, `principalSet://` of a pool or an attribute), and its condition evaluates true.
 
-**Conditions** (`gcpiam_lesson/cel.py`) are a subset of CEL: names like `request.time` and `resource.name`, comparisons, `&&`, `||`, `!`, `in`, `startsWith`, `endsWith`, `contains` and `timestamp()`. Anything outside the subset raises, and the caller treats that as "does not grant" (allow) and "still denies" (deny), never as true.
+**Conditions** (`gcpiam_lesson/cel.py`) are a subset of CEL: names like `request.time` and `resource.name`, comparisons, `&&`, `||`, `!`, `in`, `startsWith`, `endsWith`, `contains`, `resource.matchTag()`, `resource.hasTagKey()` and `timestamp()`. Anything outside the subset raises, and the caller treats that as "does not grant" (allow) and "still denies" (deny), never as true.
 
 ```json
 {"role": "roles/storage.objectAdmin", "members": ["group:orders-oncall@acme.example"],
  "condition": {"title": "incident access until 2027",
                "expression": "request.time < timestamp(\"2027-01-01T00:00:00Z\")"}}
 ```
+
+A deny policy is attached to a project, folder or organisation, never to a bucket, and its condition may only test the resource's tags; the API refuses `resource.name` or `request.time` there (GI011). So the exports bucket carries the tag `orders-prod/data: exports`, its objects inherit it, and the deny rule says `resource.matchTag("orders-prod/data", "exports")`.
 
 **Deploying from GitHub with no key** (`wif/`). The job's OIDC token is exchanged at STS for a federated token if the provider's `attributeCondition` holds (`assertion.repository_owner_id == "4711" && assertion.ref == "refs/heads/main"`); the federated identity carries `attribute.repository`. The deployer service account grants `roles/iam.workloadIdentityUser` only to `principalSet://.../attribute.repository/acme/orders`, so another repository of the same owner passes STS and is refused at impersonation. `wif/credential-config.json` is what the job's `google-github-actions/auth` step produces: it holds no secret.
 
@@ -91,9 +93,9 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_gcp_iam_cel.py` | unit | 11 condition expressions including precedence and timestamps; 8 unsupported or malformed ones raise instead of returning false |
-| `tests/unit/test_gcp_iam_access.py` | unit | all 16 scenarios; deny wins over a broad allow; unevaluable conditions fail closed both ways; 13 member-matching cases (groups, domains, deny-policy identifiers, pool attributes); role permissions; deny permission names |
-| `tests/unit/test_gcp_iam_checks.py` | unit | lesson documents clean; the first draft hits all 10 policy rules, both service account rules and two provider rules; custom roles and conditional duplicates allowed |
+| `tests/unit/test_gcp_iam_cel.py` | unit | 13 condition expressions including precedence, timestamps and tags; 15 unsupported or malformed ones raise instead of returning false |
+| `tests/unit/test_gcp_iam_access.py` | unit | all 16 scenarios; deny wins over a broad allow; unevaluable conditions fail closed both ways; the deny rule follows the bucket's tag; 14 member-matching cases (groups, domains, deny-policy identifiers, pool attributes); role permissions; deny permission names |
+| `tests/unit/test_gcp_iam_checks.py` | unit | lesson documents clean; the first draft hits 10 of the 11 policy rules, both service account rules and two provider rules; a deny condition on anything but tags is reported; custom roles and conditional duplicates allowed |
 | `tests/regression/test_gcp_iam_report.py` | regression | the first draft's findings; every scenario's decision under both drafts |
 | `tests/integration/test_gcp_iam_federation.py` | integration | google-auth's `identity_pool.Credentials` end to end over TLS: `acme/orders` on main gets a deployer token; `acme/website` passes STS and is refused at impersonation; another owner, a feature branch, an expired token, a wrong signature and a wrong audience are refused at STS; the first draft gives a stranger's repository a token |
 
@@ -110,6 +112,7 @@ make test
 | Any repository can deploy | WI002, GI008, `test_first_draft_lets_any_repository_deploy` | attribute condition on owner id and ref; bind `attribute.repository/<owner>/<repo>` |
 | A grant that should have expired still works | the 2027 scenario | time conditions on temporary access |
 | Conditional binding refused by `setIamPolicy` | GI004 | send `version: 3` with the etag you read |
+| Deny policy refused by the API | GI011 | tag the resource and test the tag with `resource.matchTag` |
 
 ## Real-world notes
 

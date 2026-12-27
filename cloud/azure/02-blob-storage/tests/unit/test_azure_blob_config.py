@@ -30,6 +30,8 @@ def test_lesson_config_is_clean():
     (("blobServices", "isVersioningEnabled"), False, "versioning"),
     (("blobServices", "deleteRetentionPolicy"), {"enabled": False}, "deleteRetentionPolicy"),
     (("sku",), "Standard_LRS", "ZRS"),
+    (("properties", "publicNetworkAccess"), None, "public network access"),  # not set means enabled
+    (("networkAcls",), {"defaultAction": "Deny"}, None),  # on top of "Disabled": still fine
 ])
 def test_account_rules(path, value, fragment):
     acc = copy.deepcopy(config("account"))
@@ -37,7 +39,23 @@ def test_account_rules(path, value, fragment):
     for key in path[:-1]:
         target = target[key]
     target[path[-1]] = value
-    assert any(fragment in p for p in check_account(acc))
+    assert any(fragment in p for p in check_account(acc)) if fragment else check_account(acc) == []
+
+
+@pytest.mark.parametrize("acls,problems", [
+    ({"defaultAction": "Deny", "ipRules": [{"value": "203.0.113.0/24"}]}, 0), ({"defaultAction": "Allow"}, 1), (None, 1)])
+def test_public_access_needs_network_rules_that_deny_by_default(acls, problems):
+    acc = copy.deepcopy(config("account"))
+    acc["properties"]["publicNetworkAccess"] = "Enabled"
+    acc["networkAcls"] = acls
+    assert len(check_account(acc)) == problems
+
+
+def test_a_prefix_without_the_container_name_matches_nothing():
+    """prefixMatch is compared with <container>/<blob>, so "exports/" means a container called exports."""
+    p = copy.deepcopy(config("lifecycle"))
+    p["rules"][0]["definition"]["filters"]["prefixMatch"] = ["exports/"]
+    assert any("starts with the container" in x for x in check_lifecycle(p))
 
 
 def base(policy):
@@ -72,7 +90,7 @@ def test_read_sas_is_one_blob_read_only_https_and_short():
 
 def test_upload_sas_creates_only_under_uploads():
     q = describe(upload_sas(*ACC, "orders", "uploads/u-1.csv", NOW))
-    assert q["sp"] == "cw"
+    assert q["sp"] == "c"  # create only: with "w" the client could overwrite what it uploaded
     with pytest.raises(ValueError, match="uploads/"):
         upload_sas(*ACC, "orders", "exports/x.csv", NOW)
 

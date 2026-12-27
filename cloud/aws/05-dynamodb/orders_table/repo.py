@@ -9,7 +9,8 @@ Author: Animesh Kumar Dubey
   transaction. The loser gets ``Conflict`` and must re-read.
 * ``change_status`` is the retry loop around it for callers that only care about the
   transition being legal from the current state.
-* every list is paginated with an opaque, signed cursor (``model.to_cursor``).
+* the lists that grow without bound are paginated with an opaque, signed cursor
+  (``model.to_cursor``); ``flagged``, meant to stay short, reads all its pages.
 """
 
 from __future__ import annotations
@@ -149,5 +150,10 @@ class OrdersRepo:
         return self._page(f"status:{status}:{since}", limit, cursor, IndexName="GSI1", KeyConditionExpression=cond)
 
     def flagged(self) -> list[str]:
-        resp = self.table.query(IndexName="GSI2", KeyConditionExpression=Key("GSI2PK").eq("FLAGGED"))
-        return [i["GSI2SK"] for i in resp["Items"]]
+        ids, more = [], {}
+        while True:  # a query answers at most 1 MB, however few items there are
+            resp = self.table.query(IndexName="GSI2", KeyConditionExpression=Key("GSI2PK").eq("FLAGGED"), **more)
+            ids += [i["GSI2SK"] for i in resp["Items"]]
+            if "LastEvaluatedKey" not in resp:
+                return ids
+            more = {"ExclusiveStartKey": resp["LastEvaluatedKey"]}

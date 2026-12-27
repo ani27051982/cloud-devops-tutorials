@@ -10,8 +10,10 @@ import re
 from google.api_core import exceptions as gexc
 from google.protobuf import duration_pb2
 
-FILTER_TERM = re.compile(r'^(NOT\s+|-)?(attributes\.[A-Za-z0-9_.-]+\s*(=|!=)\s*"[^"]*"|attributes:[A-Za-z0-9_.-]+'
-                         r'|hasPrefix\(attributes\.[A-Za-z0-9_.-]+,\s*"[^"]*"\))$')
+FILTER_TERM = (r'attributes\.[A-Za-z0-9_.-]+\s*(?:!=|=)\s*"[^"]*"|attributes:[A-Za-z0-9_.-]+'
+               r'|hasPrefix\(attributes\.[A-Za-z0-9_.-]+,\s*"[^"]*"\)')
+FILTER_TOKEN = re.compile(rf'\s*(?:(?P<term>{FILTER_TERM})|(?P<op>AND|OR|NOT)\b|(?P<sign>[()-]))\s*')
+FILTER_MAX_BYTES = 256
 
 
 def seconds(text: str) -> int:
@@ -22,15 +24,34 @@ def seconds(text: str) -> int:
 
 def filter_ok(expr: str) -> bool:
     """The subscription filter grammar's common forms, joined by AND / OR (not mixed without parentheses)."""
-    def bare(term: str) -> str:
-        term = term.strip()
-        while term.startswith("(") and term.count("(") > term.count(")"):
-            term = term[1:].strip()
-        while term.endswith(")") and term.count(")") > term.count("("):
-            term = term[:-1].strip()
-        return term
+    tokens, at = [], 0
+    while at < len(expr):
+        m = FILTER_TOKEN.match(expr, at)
+        if not m:
+            return False
+        tokens.append("term" if m["term"] else m["op"] or m["sign"])
+        at = m.end()
 
-    return all(FILTER_TERM.match(bare(t)) for t in re.split(r"\s+(?:AND|OR)\s+", expr.strip()))
+    def group() -> bool:
+        """One term, or several joined by the same operator; consumes its tokens."""
+        joined = None
+        while True:
+            if tokens and tokens[0] in ("NOT", "-"):
+                tokens.pop(0)
+            first = tokens.pop(0) if tokens else None
+            if first == "(":
+                if not group() or not tokens or tokens.pop(0) != ")":
+                    return False
+            elif first != "term":
+                return False
+            if not tokens or tokens[0] == ")":
+                return True
+            op = tokens.pop(0)
+            if op not in ("AND", "OR") or op != (joined or op):
+                return False
+            joined = op
+
+    return len(expr.encode()) <= FILTER_MAX_BYTES and group() and not tokens
 
 
 def check(cfg: dict) -> list[str]:
@@ -97,7 +118,9 @@ def apply(cfg: dict, publisher, subscriber, project: str, prefix: str = "") -> d
     for t in cfg["topics"]:
         path = publisher.topic_path(project, prefix + t["name"])
         try:
-            publisher.create_topic(name=path)
+            retention = {"message_retention_duration": _duration(t["messageRetentionDuration"])} \
+                if "messageRetentionDuration" in t else {}
+            publisher.create_topic(request={"name": path, **retention})
         except gexc.AlreadyExists:
             pass
         paths[t["name"]] = path

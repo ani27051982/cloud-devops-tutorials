@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 
 
 @dataclass
@@ -18,6 +19,10 @@ class _Msg:
     handle: str = ""
 
 
+class MessageNotInflight(Exception):
+    """What SQS answers when the visibility timeout has already ended."""
+
+
 @dataclass
 class FakeSQS:
     visibility_s: float = 30
@@ -25,6 +30,7 @@ class FakeSQS:
     now: float = 0.0
     messages: list = field(default_factory=list)
     dlq: list = field(default_factory=list)
+    exceptions: SimpleNamespace = field(default_factory=lambda: SimpleNamespace(MessageNotInflight=MessageNotInflight))
     _ids: itertools.count = field(default_factory=itertools.count)
 
     def send(self, body: str) -> None:
@@ -58,5 +64,7 @@ class FakeSQS:
 
     def change_message_visibility(self, QueueUrl, ReceiptHandle, VisibilityTimeout):
         m = self._find(ReceiptHandle)
+        if m and m.visible_at <= self.now:
+            raise MessageNotInflight(m.id)
         if m:
             m.visible_at = self.now + VisibilityTimeout

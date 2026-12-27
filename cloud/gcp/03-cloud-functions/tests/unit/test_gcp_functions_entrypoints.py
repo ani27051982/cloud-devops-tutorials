@@ -5,13 +5,16 @@ Author: Animesh Kumar Dubey
 
 import base64
 import json
+import sys
+from concurrent.futures import Future
 
 import functions_framework
 import pytest
+from google.cloud import pubsub_v1
 
 import gcf_orders
 import main
-from gcf_lesson import SOURCE
+from gcf_lesson import SOURCE, deploy_config
 
 GOOD = {"customerId": "c-42", "lines": [{"sku": "A-1", "qty": 2, "unitPriceCents": 1250}]}
 
@@ -42,7 +45,65 @@ def test_retry_with_the_same_key_gets_the_same_id(http):
 def test_problem_responses(http):
     r = http.post("/", data="{", content_type="application/json")
     assert r.status_code == 400 and r.headers["Content-Type"] == "application/problem+json"
+    assert http.post("/", data="[" * 100_000, content_type="application/json").status_code == 400
     assert http.get("/").status_code == 405
+
+
+class FakePublisher:
+    """The parts of pubsub_v1.PublisherClient that main.publish uses; `down` makes the next publish fail."""
+
+    def __init__(self, publisher_options=None):
+        self.options, self.sent, self.down, self.paused = publisher_options, [], False, set()
+
+    def topic_path(self, project, topic):
+        return f"projects/{project}/topics/{topic}"
+
+    def publish(self, path, data, ordering_key="", **attributes):
+        if ordering_key in self.paused:
+            raise RuntimeError(f"publishing is paused for {ordering_key}")
+        if self.down:
+            self.paused.add(ordering_key)  # as the client does: later events of this key would overtake it
+        future = Future()
+        if self.down:
+            future.set_exception(TimeoutError("Pub/Sub unavailable"))
+        else:
+            self.sent.append((path, json.loads(data), ordering_key, attributes))
+            future.set_result("m-1")
+        return future
+
+    def resume_publish(self, path, ordering_key):
+        self.paused.discard(ordering_key)
+
+
+@pytest.fixture
+def deployed(monkeypatch):
+    """create_order with exactly the variables that deploy/create-order.yaml sets."""
+    monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)
+    for name, value in deploy_config("create-order")["envVars"].items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(pubsub_v1, "PublisherClient", FakePublisher)
+    monkeypatch.setattr(main, "_publisher", None)
+    return functions_framework.create_app("create_order", str(SOURCE), "http").test_client()
+
+
+def test_the_event_matches_what_the_pubsub_lesson_subscribes_to(deployed):
+    """order-created-worker filters on attributes.type and orders by customer: without them it gets nothing."""
+    r = deployed.post("/", json=GOOD, headers={"Idempotency-Key": "key-000020"})
+    assert r.status_code == 202
+    publisher = sys.modules["main"]._publisher or main._publisher
+    (path, event, key, attributes), = publisher.sent
+    assert path == "projects/orders-prod/topics/order-created" and key == "c-42"
+    assert attributes == {"type": "order.created", "orderId": r.json["id"]} and event["orderId"] == r.json["id"]
+    assert publisher.options.enable_message_ordering
+
+
+def test_a_failed_publish_does_not_block_the_customer(monkeypatch, deployed):
+    with pytest.raises(TimeoutError):
+        monkeypatch.setattr(main, "_publisher", FakePublisher())
+        main._publisher.down = True
+        main.publish({"type": "order.created", "orderId": "o-1", "customerId": "c-42"})
+    main._publisher.down = False
+    assert main.publish({"type": "order.created", "orderId": "o-1", "customerId": "c-42"}) == "m-1"
 
 
 def push(client, data: bytes, message_id: str):

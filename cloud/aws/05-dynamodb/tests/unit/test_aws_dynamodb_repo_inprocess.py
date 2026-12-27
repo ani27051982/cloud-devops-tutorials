@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import boto3
 import pytest
+from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 from moto import mock_aws
 
@@ -117,6 +118,32 @@ def test_flagged_orders_use_the_sparse_index(repo):
     assert repo.flagged() == ["o-02"]
     with pytest.raises(ClientError):
         repo.flag("o-404", "no such order")
+
+
+def test_the_list_of_flagged_orders_is_complete_beyond_one_page(repo, monkeypatch):
+    place(repo, 5)
+    for i in range(5):
+        repo.flag(f"o-{i:02d}", "review")
+    real = repo.table.query
+    monkeypatch.setattr(repo.table, "query", lambda **kw: real(**{**kw, "Limit": 2}))  # a page holds at most 1 MB
+    assert repo.flagged() == [f"o-{i:02d}" for i in range(5)]
+
+
+def test_newest_first_the_profile_is_the_last_item_of_the_collection(repo):
+    """`#PROFILE` sorts before every order, so a newest-first page with a limit does not hold it."""
+    place(repo, 3)
+    collection = dict(KeyConditionExpression=Key("PK").eq("CUSTOMER#c-1"), ScanIndexForward=False)
+    assert [i["type"] for i in repo.table.query(**collection)["Items"]] == ["orderSummary"] * 3 + ["customer"]
+    assert [i["type"] for i in repo.table.query(Limit=2, **collection)["Items"]] == ["orderSummary"] * 2
+
+
+def test_an_order_has_at_most_97_lines(repo):
+    """Header, lines, summary and the customer's counter share one transaction of at most 100 items."""
+    line = {"item": "pen", "quantity": 1, "price": 1}
+    repo.place_order("o-97", "c-1", [line] * 97)
+    with pytest.raises(ClientError):
+        repo.place_order("o-98", "c-1", [line] * 98)
+    assert len(repo.get_order("o-97")["lines"]) == 97
 
 
 def test_cursor_garbage_and_unserialisable_keys_are_refused():

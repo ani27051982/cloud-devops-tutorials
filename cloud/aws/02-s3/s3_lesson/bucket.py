@@ -38,11 +38,12 @@ def upload_export(s3, bucket: str, key: str, body: bytes, kms_key_arn: str) -> d
 
 def versions(s3, bucket: str, key: str) -> list[dict]:
     """Every version and delete marker of one key, newest first: ``{"id", "latest", "marker"}``."""
-    resp = s3.list_object_versions(Bucket=bucket, Prefix=key)
-    out = [{"id": v["VersionId"], "latest": v["IsLatest"], "marker": False, "when": v["LastModified"]}
-           for v in resp.get("Versions", []) if v["Key"] == key]
-    out += [{"id": m["VersionId"], "latest": m["IsLatest"], "marker": True, "when": m["LastModified"]}
-            for m in resp.get("DeleteMarkers", []) if m["Key"] == key]
+    out = []
+    for page in s3.get_paginator("list_object_versions").paginate(Bucket=bucket, Prefix=key):  # 1,000 a page
+        out += [{"id": v["VersionId"], "latest": v["IsLatest"], "marker": False, "when": v["LastModified"]}
+                for v in page.get("Versions", []) if v["Key"] == key]
+        out += [{"id": m["VersionId"], "latest": m["IsLatest"], "marker": True, "when": m["LastModified"]}
+                for m in page.get("DeleteMarkers", []) if m["Key"] == key]
     out.sort(key=lambda v: (not v["latest"], -v["when"].timestamp()))
     return out
 

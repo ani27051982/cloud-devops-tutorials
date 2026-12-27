@@ -71,6 +71,8 @@ def granted(assignment: dict) -> set[str]:
 
 def scope_level(scope: str) -> str:
     parts = [p for p in scope.lower().split("/") if p]
+    if "managementgroups" in parts:  # /providers/Microsoft.Management/managementGroups/<name>
+        return "management group"
     if len(parts) <= 2:
         return "subscription" if parts[:1] == ["subscriptions"] else "management group"
     if len(parts) <= 4 and parts[2] == "resourcegroups":

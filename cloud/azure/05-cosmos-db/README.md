@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, azure-cosmos 4.17.2, the Cosmos DB Linux emulator `mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-EN20261123` (NoSQL API over http) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (12 unit and regression tests, 11 integration tests; the emulator starts in about 10 seconds).
+> Python 3.13, azure-cosmos 4.17.2, the Cosmos DB Linux emulator `mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-EN20261123` (NoSQL API over http) in Docker, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (22 unit and regression tests, 11 integration tests; the emulator starts in about 10 seconds).
 
 Builds on [02-blob-storage](../02-blob-storage/) (etags) and [04-service-bus](../04-service-bus/) (the outbox events go there). Equivalents: [aws/05-dynamodb](../../aws/05-dynamodb/), [gcp/05-firestore](../../gcp/05-firestore/). Related in engineering-tutorials: [system-design/databases/sql-vs-nosql](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/sql-vs-nosql), [system-design/databases/cap-consistency-levels](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/cap-consistency-levels) and [system-design/patterns/transactional-outbox](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/transactional-outbox).
 
@@ -30,7 +30,7 @@ flowchart LR
 
 The orders container was created with the defaults the portal suggests and a partition key chosen in a meeting:
 
-- **`/status` as the partition key.** Four values. 80% of orders are `SHIPPED`, so one logical partition grows to 305 GB after 200 million orders, 15 times the 20 GB a logical partition may hold, and takes 80% of all writes: at 2,000 orders per second that is 16,000 RU/s on a partition that can serve 10,000. Writes are throttled (429) while the container still has unused throughput.
+- **`/status` as the partition key.** Four values. 80% of orders are `SHIPPED`, so one logical partition grows to 305 GB after 200 million orders, 15 times the 20 GB a logical partition may hold. And every order is born `NEW`: at 2,000 orders per second that is 20,000 RU/s on a partition that can serve 10,000. A status change is not even an update, because the partition key of an item cannot change: it is a delete in one partition and a create in another. Writes are throttled (429) while the container still has unused throughput.
 - **`/createdDay`** spreads storage nicely and sends *every* new order to today's partition: 20,000 RU/s on one value on a sale day.
 - **Lost updates.** Two workers read an order, one sets `PAID`, the other `CANCELLED`, the last write wins.
 - **Order without its event.** The order was written, the process died before the outbox event, and billing never heard of it.
@@ -46,7 +46,7 @@ The orders container was created with the defaults the portal suggests and a par
 
 **Do not use it when**
 
-- Queries are ad hoc and relational (joins across entities, reporting): Azure SQL or PostgreSQL, or Synapse Link for analytics on a copy.
+- Queries are ad hoc and relational (joins across entities, reporting): Azure SQL or PostgreSQL, or mirroring to Microsoft Fabric for analytics on a copy (it replaces Synapse Link, which takes no new projects).
 - The workload is small and steady: provisioned throughput has a 400 RU/s floor (about $23 a month per container); serverless or a relational database may cost less.
 - Transactions span partitions: batches are limited to one logical partition and 100 operations.
 
@@ -72,13 +72,13 @@ The orders container was created with the defaults the portal suggests and a par
 | Candidate | Values in sample | Largest logical partition | Hot partition at 2,000 orders/s | Reads naming one partition | Problems |
 |---|---|---|---|---|---|
 | `/customerId` | 47,135 | 9.7 GB | 510 RU/s | 99% | none |
-| `/status` | 4 | 305.3 GB | 16,008 RU/s | 60% | all three |
+| `/status` | 4 | 305.3 GB | 20,000 RU/s | 60% | all three |
 | `/createdDay` | 365 | 1.1 GB | 20,000 RU/s | 59% | hot partition, fan-out reads |
 | `/id` | 400,000 | 0.0 GB | 0 RU/s | 59% | a customer's list fans out |
 
 The largest customer's 9.7 GB is the number to watch: when one customer approaches 20 GB, a hierarchical partition key (`["/customerId", "/orderYear"]`, which the emulator also accepts) splits it.
 
-**Request units** (`cosmos_lesson/ru.py`). Rules of thumb (point read 1 RU per KB, write about 5 RU per KB, queries a few RU per partition touched) turn the peak workload into a budget: 7,575 RU/s, provisioned at 9,100 RU/s with 20% headroom, **$531.44 a month**, or about **$139.50** with autoscale if the peak lasts two hours a day. Measure real charges from `x-ms-request-charge`; the emulator reports 1 RU for everything.
+**Request units** (`cosmos_lesson/ru.py`). Rules of thumb (point read 1 RU per KB, write about 5 RU per KB, queries a few RU per partition touched) turn the everyday peak (200 new orders a second; the sale day in the table above has ten times that) into a budget: 7,575 RU/s, provisioned at 9,100 RU/s with 20% headroom, **$531.44 a month**, or about **$153.30** with autoscale if the peak lasts two hours a day. Autoscale takes its maximum in steps of 1,000 RU/s, so it is set to 10,000. Measure real charges from `x-ms-request-charge`; the emulator reports 1 RU for everything.
 
 **Writers** (`cosmos_lesson/repo.py`):
 
@@ -106,7 +106,8 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_azure_cosmos_design.py` | unit | the container definition is clean; ORDER BY parsing and composite index direction rules (all reversed also works); 5 container rules; `/customerId` is the only candidate without problems; RU rules of thumb; the 400 RU/s floor and headroom |
+| `tests/unit/test_azure_cosmos_design.py` | unit | the container definition is clean; ORDER BY parsing and composite index direction rules (all reversed also works); 5 container rules; `/customerId` is the only candidate without problems; RU rules of thumb; the 400 RU/s floor, headroom and autoscale steps |
+| `tests/unit/test_azure_cosmos_repo.py` | unit | the repository against an in-memory container: order and event in one batch, etag conflicts and retries, the patch increment, the queries it sends |
 | `tests/regression/test_azure_cosmos_reports.py` | regression | the partition key report; the RU budget and its costs |
 | `tests/integration/test_azure_cosmos_emulator.py` | integration | in the emulator: indexing policy applied; order and outbox together and once; a failed batch writes nothing; ids are unique per partition only; etag stops the second writer; 4 concurrent writers make one transition; 10 concurrent patches count 10; single-partition newest-first query; cross-partition query by status; items over 2 MB refused (413); a TTL container |
 

@@ -26,8 +26,11 @@ from . import handler as fn
 def to_event(method: str, raw_path: str, headers: dict, body: bytes, source_ip: str = "127.0.0.1") -> dict:
     parts = urlsplit(raw_path)
     headers = {k.lower(): v for k, v in headers.items()}
-    text = body.decode("utf-8", errors="strict") if body else ""
     binary = bool(body) and not headers.get("content-type", "").startswith(("application/json", "text/"))
+    try:
+        text = body.decode("utf-8")
+    except UnicodeDecodeError:  # whatever the content type says, it cannot travel as text
+        text, binary = "", True
     rid = uuid.uuid4().hex
     return {
         "version": "2.0",

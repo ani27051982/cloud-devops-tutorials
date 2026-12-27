@@ -35,6 +35,15 @@ def test_condition_that_does_not_pin_the_repository():
     assert codes(check_provider(p)) == ["WI003"]
 
 
+def test_a_deny_condition_may_only_use_resource_tags():
+    """The API refuses a denialCondition on resource.name; allow bindings may use it."""
+    pol = load("policies", "orders-prod")
+    pol["deny"][0]["denialCondition"]["expression"] = 'resource.name.startsWith("projects/_/buckets/orders-exports/")'
+    assert codes(check_policy(pol)) == ["GI011"]
+    pol["deny"][0]["denialCondition"]["expression"] = '!resource.matchTag("orders-prod/env", "test") && resource.hasTagKey("orders-prod/data")'
+    assert check_policy(pol) == []
+
+
 def test_custom_roles_are_known_and_conditional_duplicates_are_allowed():
     pol = {"attachments": {"projects/p": {"version": 3, "bindings": [
         {"role": "projects/p/roles/ordersReader", "members": ["group:g@acme.example"]},

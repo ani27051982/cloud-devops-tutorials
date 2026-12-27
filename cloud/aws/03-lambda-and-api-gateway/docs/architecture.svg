@@ -17,7 +17,7 @@
 <rect x="435.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
 <text x="453.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">HTTP API</text>
 <text x="453.0" y="197.1" font-size="13" fill="#4a5565">3 routes</text>
-<text x="453.0" y="216.1" font-size="13" fill="#4a5565">100 rps / 200 burst</text>
+<text x="453.0" y="216.1" font-size="13" fill="#4a5565">400 rps / 400 burst</text>
 <text x="453.0" y="235.1" font-size="13" fill="#4a5565">timeout 12 s</text>
 <rect x="805.0" y="143.0" width="250.0" height="134.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">orders-api</text>

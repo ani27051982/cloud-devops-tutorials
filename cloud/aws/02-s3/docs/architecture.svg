@@ -50,8 +50,8 @@
 <text x="1193.0" y="235.1" font-size="13" fill="#4a5565">roll back</text>
 <rect x="1175.0" y="284.0" width="250.0" height="96.0" rx="12" fill="#fdf3e1" stroke="#b7791f" stroke-width="2.0"/>
 <text x="1193.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">noncurrent versions</text>
-<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">expire after 60 d</text>
-<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">keep newest 3</text>
+<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">deleted after 60 d</text>
+<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">expired exports too</text>
 <polyline points="315.0,181.5 375.0,181.5 375.0,322.5 435.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,322.5 425.0,327.5 425.0,317.5" fill="#3d4756"/>
 <polyline points="315.0,303.5 375.0,303.5 375.0,322.5 435.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
@@ -78,7 +78,7 @@
 <text x="941.0" y="377.2" font-size="12" fill="#4a5565">90 d</text>
 <rect x="567.0" y="242.0" width="102.0" height="20" fill="white"/>
 <text x="571.0" y="255.2" font-size="12" fill="#4a5565">no public policy</text>
-<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it (golden/monthly-bill.json).</text>
+<text x="40.0" y="557.0" font-size="15" fill="#4a5565">- 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it; $140.80 from day 425 on (golden/monthly-bill.json).</text>
 <text x="40.0" y="592.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
 <rect x="150.0" y="580.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
 <text x="184.0" y="592.1" font-size="13" fill="#1d2430">Writers and readers</text>

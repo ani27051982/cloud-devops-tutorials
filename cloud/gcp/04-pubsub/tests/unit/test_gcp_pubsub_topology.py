@@ -52,6 +52,14 @@ def test_each_rule(mutate, code):
     ('(attributes.region = "eu" OR attributes.region = "uk") AND attributes:priority', True),
     ('attributes.type == "order.created"', False),
     ("data.total > 100", False),
+    ('attributes:a AND attributes:b OR attributes:c', False),  # AND and OR need parentheses when mixed
+    ('attributes:a AND (attributes:b OR NOT attributes:c)', True),
+    ('(attributes:a AND attributes:b', False),
+    ('attributes:a) AND (attributes:b', False),
+    ('attributes:a attributes:b', False),
+    ('AND attributes:a', False),
+    ('attributes.note = "this AND that OR (more"', True),  # words inside a quoted value are not operators
+    ('attributes.type = "' + "x" * 250 + '"', False),  # longer than 256 bytes
 ])
 def test_filter_syntax(expr, ok):
     assert filter_ok(expr) is ok

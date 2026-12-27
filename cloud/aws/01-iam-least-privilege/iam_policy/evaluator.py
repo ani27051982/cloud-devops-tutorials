@@ -16,7 +16,9 @@ Anything not allowed is an implicit deny.
 Supported: Action/NotAction (case-insensitive wildcards), Resource/NotResource
 (case-sensitive wildcards), Principal/NotPrincipal for resource policies, policy
 variables (``${aws:username}``, ``${aws:PrincipalTag/team}``, ``${*}``), and the condition
-operators AWS documents, with ``...IfExists``, ``ForAnyValue:`` and ``ForAllValues:``.
+operators AWS documents except ``BinaryEquals``, with ``...IfExists``, ``ForAnyValue:`` and
+``ForAllValues:``. Principals are compared as whole ARNs: a statement that names an account,
+or the role behind an assumed-role session, does not match here although it does in AWS.
 """
 
 from __future__ import annotations
@@ -127,7 +129,7 @@ def wildcard_match(pattern: str, value: str, ignore_case: bool = False) -> bool:
 # conditions
 # ---------------------------------------------------------------------------
 def _context_value(request: Request, key: str) -> Any:
-    """Condition keys are case-insensitive; tag keys keep their case after the slash."""
+    """Condition keys are case-insensitive, tag keys after the slash included; values are not."""
     if key in request.context:
         return request.context[key]
     low = key.lower()
@@ -203,7 +205,8 @@ def _one_condition(op: str, key: str, policy_values: Any, request: Request) -> b
     qualifier, _, base = op.rpartition(":")
     if_exists = base.endswith("IfExists")
     base = base[: -len("IfExists")] if if_exists else base
-    values = [substitute(str(v), request, wildcard_safe=base.endswith("Like")) for v in _as_list(policy_values)]
+    has_wildcards = base.endswith("Like") or base.startswith("Arn")  # ArnEquals matches like ArnLike
+    values = [substitute(str(v), request, wildcard_safe=has_wildcards) for v in _as_list(policy_values)]
     actual = _context_value(request, key)
 
     if base == "Null":  # "true": key must be absent; "false": key must be present
@@ -218,6 +221,8 @@ def _one_condition(op: str, key: str, policy_values: Any, request: Request) -> b
             return True  # the famous pitfall: no values means "all of them match"
         if if_exists:
             return True
+        if qualifier == "ForAnyValue":
+            return False  # no value, so none that satisfies the operator, negated or not
         return negated  # a negated operator on a missing key is true
 
     actual_values = _as_list(actual)

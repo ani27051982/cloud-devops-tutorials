@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import re
 
-SECRET_NAMES = re.compile(r"(PASSWORD|SECRET|TOKEN|KEY|_URL|CONNECTION)", re.I)
+SECRET_NAMES = re.compile(r"(PASSWORD|SECRET|TOKEN|KEY|CONNECTION)", re.I)
+URL_WITH_PASSWORD = re.compile(r"://[^/@\s]*:[^/@\s]+@")  # postgres://user:password@host/db
 STARTUP_SECONDS = 30  # the slowest start the orders service needs (migrations on first boot)
 
 
@@ -54,7 +55,7 @@ def check_app(app: dict) -> list[str]:
         if ing and ing.get("targetPort") != port:
             out.append(f"{name}: ingress targetPort {ing.get('targetPort')} but the app listens on PORT {port}")
         for e in c.get("env", []):
-            if "value" in e and SECRET_NAMES.search(e["name"]) and "://" in str(e["value"]):
+            if e.get("value") and (SECRET_NAMES.search(e["name"]) or URL_WITH_PASSWORD.search(str(e["value"]))):
                 out.append(f"{name}: {e['name']} in plain env; use secretRef")
         probes = {pr["type"]: pr for pr in c.get("probes", [])}
         for kind in ("Startup", "Liveness", "Readiness"):

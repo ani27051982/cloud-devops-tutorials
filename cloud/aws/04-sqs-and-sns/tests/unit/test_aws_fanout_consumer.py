@@ -133,6 +133,56 @@ def test_failures_back_off_then_land_in_the_dlq_after_max_receive():
     assert c.stats.failed == 3 and [json.loads(m.body)["eventId"] for m in q.dlq] == ["e9"]
 
 
+def test_a_batch_is_finished_before_its_last_message_is_visible_again():
+    """Every message of a batch hides from the moment of the receive; the handlers run one after another.
+
+    Ten events of 5 s (billing's worst case) under a 30 s timeout: no message that was
+    received and still waits for its turn may show up again for another consumer.
+    """
+    exposed = []
+
+    def slow(e):
+        q.now += 5
+        exposed.extend(m.id for m in q.messages if m.receives and m.visible_at <= q.now)
+
+    q, c = make(slow, visibility_s=30)
+    for i in range(10):
+        q.send(ev(i))
+    while c.poll():
+        pass
+    assert exposed == [] and c.stats.processed == 10 and q.messages == [] and q.dlq == []
+
+
+@pytest.mark.parametrize("body", ["{not json", '"text"', '{"orderId": 1}', '{"Type": "Notification", "Message": "x"}'])
+def test_a_malformed_message_does_not_stop_the_others(body):
+    """It cannot be handled at all: it backs off to the DLQ like any failure, and the consumer goes on."""
+    seen = []
+    q, c = make(seen.append, max_receive=3)
+    q.send(body)
+    q.send(ev(1))
+    for _ in range(4):
+        c.poll()
+        q.now += 60
+    assert [e["orderId"] for e in seen] == [1] and c.stats.failed == 3
+    assert [m.body for m in q.dlq] == [body] and q.messages == []
+
+
+def test_a_failure_after_the_visibility_timeout_does_not_stop_the_consumer():
+    """The message is already visible again: there is nothing left to hide, and SQS says MessageNotInflight."""
+    def too_slow(e):
+        q.now += 40 if e["orderId"] == 1 else 0
+        if e["orderId"] == 1:
+            raise TimeoutError
+        seen.append(e["orderId"])
+
+    seen = []
+    q, c = make(too_slow, visibility_s=30)
+    q.send(ev(1))
+    q.send(ev(2))
+    c.poll()
+    assert seen == [2] and c.stats.failed == 1 and [m.body for m in q.messages] == [ev(1)]
+
+
 def test_a_failed_attempt_releases_its_claim_so_the_retry_can_run():
     calls = []
 

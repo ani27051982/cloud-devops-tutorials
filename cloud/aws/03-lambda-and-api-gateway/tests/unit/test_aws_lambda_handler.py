@@ -67,12 +67,27 @@ def test_rest_api_payload_v1_is_understood_too():
     ('{"item":"x","quantity":"2"}', "quantity must be an integer 1-1000"),
     ("[1,2]", "body must be an object"),
     ("not json", "body is not JSON"),
+    ("[" * 200_000, "body is not JSON"),
 ])
 def test_validation_follows_the_contract(body, error):
     e = event("apigw-http-post-invalid.json")
     e["body"] = body
     status, out, _ = call(e)
     assert (status, out["error"]) == (400, error)
+
+
+def test_a_body_that_is_not_utf_8_is_a_bad_request():
+    e = event("apigw-http-post-base64.json")
+    for body in ("/w==", "not base64"):
+        e["body"] = body
+        assert call(e)[:2] == (400, {"error": "body is not JSON"})
+
+
+@pytest.mark.parametrize("raw", ["\u00b2", "\u0663", "9" * 5000, "-1"])
+def test_an_id_that_only_looks_like_a_number_is_a_bad_request(raw):
+    e = event("apigw-http-get-order.json")
+    e["rawPath"] = f"/orders/{raw}"
+    assert call(e)[:2] == (400, {"error": "id must be a number"})
 
 
 def test_missing_bad_id_and_unknown_routes():

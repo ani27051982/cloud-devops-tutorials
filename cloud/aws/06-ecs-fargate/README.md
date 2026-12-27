@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, boto3 1.45.3, Moto 5.2.7 and Docker, Go 1.27 for the health-check binary, pytest 9.2.0. No AWS account. `make test` from inside this folder (28 unit and regression tests, 5 integration tests; the Docker ones need `orders:dev`, built by `make image`).
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 and Docker, Go 1.27 for the health-check binary, pytest 9.2.0. No AWS account. `make test` from inside this folder (45 unit and regression tests, 5 integration tests; the Docker ones need `orders:dev`, built by `make image`).
 
 Builds on [01-iam-least-privilege](../01-iam-least-privilege/) (task role and execution role, trust policy for `ecs-tasks.amazonaws.com`) and the orders service in [apps/orders](../../../apps/orders/). Equivalents: [azure/06-container-apps](../../azure/06-container-apps/), [gcp/06-cloud-run](../../gcp/06-cloud-run/). Related in engineering-tutorials: [system-design/scalability/stateless-services](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/stateless-services) and [system-design/scalability/auto-scaling](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/auto-scaling).
 
@@ -33,14 +33,14 @@ sequenceDiagram
 
 The first task definition the team wrote (`tests/regression/golden/first-draft-report.json`) fails 9 checks, and each of them is an incident seen in production:
 
-- `cpu 256 / memory 4096` is not a Fargate size: registration succeeds, every launch fails.
+- `cpu 256 / memory 4096` is not a Fargate size: `RegisterTaskDefinition` refuses it (`Invalid 'cpu' setting for task`; Terraform shows `No Fargate configuration exists for given values`), and the deploy stops there, at its last step.
 - One role for execution and task: the application can read every secret the agent can.
 - `image: orders:latest`: two tasks of the same revision can run different code, and rollback deploys whatever `latest` is now.
 - `CMD-SHELL curl -f ...` health check on a distroless image: no shell, no curl, so the check always fails and ECS kills every task after its retries, in a loop.
 - `DATABASE_URL` as a plain environment variable: visible to anyone with `ecs:DescribeTaskDefinition`.
 - No `runtimePlatform`: an ARM64 image scheduled on X86_64 fails with `exec format error` at start.
 - Root user and a writable root filesystem: one path traversal bug writes into the image's binaries.
-- Blocking log driver: a CloudWatch slowdown blocks `stdout` and the application stops answering.
+- No log `mode`: it is left to the account. In `blocking` mode, the default until June 25, 2025 and still the one of an account that sets `defaultLogDriverMode` to it, a CloudWatch slowdown blocks `stdout` and the application stops answering. ECS now defaults to `non-blocking` with a 10 MB buffer.
 
 ## When to use it and when not to
 
@@ -52,7 +52,7 @@ The first task definition the team wrote (`tests/regression/golden/first-draft-r
 
 **Do not use it when**
 
-- Requests are rare and spiky: Lambda ([03](../03-lambda-and-api-gateway/)) or App Runner costs less at low utilisation.
+- Requests are rare and spiky: Lambda ([03](../03-lambda-and-api-gateway/)) costs less at low utilisation.
 - You need GPUs, privileged containers, host networking or daemon sets: ECS on EC2 or EKS.
 - The team already runs Kubernetes for everything else; a second orchestrator is a second set of skills.
 
@@ -70,7 +70,7 @@ The first task definition the team wrote (`tests/regression/golden/first-draft-r
 - Distinct execution and task roles; the execution policy reads only `orders/*` secrets and writes only its own log group (linted with lesson 01's linter).
 - Image tag pinned; non-root user (65532), read-only root filesystem, `ALL` capabilities dropped, init process enabled.
 - Secrets via `valueFrom`; awslogs in `non-blocking` mode with a 25 MB buffer.
-- `stopTimeout` (40 s) >= drain (10 s) + grace (15 s) + margin; deregistration delay (15 s) between 5 and 60 s and at least the drain time.
+- `stopTimeout` (40 s) >= drain (10 s) + grace (15 s) + margin; deregistration delay (15 s) between 5 and 60 s, long enough for the slowest request.
 - Service: 3 tasks across 3 private subnets, no public IP, min 100% / max 200%, circuit breaker with rollback, health check grace period.
 
 ## How it works
@@ -106,7 +106,7 @@ With an AWS account, `aws ecs register-task-definition --cli-input-json file://t
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_aws_ecs_taskdef.py` | unit | the lesson's files have no problems; Dockerfile and task health checks are identical; the execution role policy passes lesson 01's linter; port and probe follow the orders contract; each rule on its own (15 cases); secrets in plain env; `PORT` vs port mapping; service rules (6 cases: deregistration, grace period, public IP, circuit breaker and more) |
+| `tests/unit/test_aws_ecs_taskdef.py` | unit | the lesson's files have no problems; Dockerfile and task health checks are identical; the execution role policy passes lesson 01's linter; port and probe follow the orders contract; each rule on its own (15 cases, and 12 more in `test_aws_ecs_more_rules.py`); the Fargate sizes up to 32 vCPU; secrets in plain env; `PORT` vs port mapping; service rules (6 cases: deregistration, grace period, public IP, circuit breaker and more) |
 | `tests/regression/test_aws_ecs_report.py` | regression | the 9 problems in the first draft |
 | `tests/integration/test_aws_ecs_moto_and_docker.py` | integration | in Moto: register, create a service and run a task in created subnets; a new revision on every register. In Docker: the image's health check reports healthy; with a 60 s slow start the check reports unhealthy with status 503; `docker stop -t 40` exits 0 after draining |
 
@@ -118,7 +118,7 @@ With an AWS account, `aws ecs register-task-definition --cli-input-json file://t
 |---|---|---|
 | Health check needs curl in a distroless image | first-draft rule; the Docker test runs the real probe | a static probe binary, or an ALB-only health check |
 | Slow start killed before ready | `test_without_a_start_period_a_slow_start_is_unhealthy` | `startPeriod` longer than the worst start, `healthCheckGracePeriodSeconds` on the service |
-| Requests cut off on deploy | `test_stop_timeout_covers_drain_and_grace` | `stopTimeout` >= drain + grace; deregistration delay >= drain |
+| Requests cut off on deploy | `test_stop_timeout_covers_drain_and_grace` | `stopTimeout` > drain + grace; deregistration delay >= the slowest request |
 | Bad revision rolls out everywhere | service rule: circuit breaker with rollback | `deploymentCircuitBreaker {enable, rollback}` |
 | Invalid Fargate size | first-draft rule | sizes from the table; container sums within the task |
 | App can read every secret | first-draft rule; execution policy lint | separate execution and task roles |

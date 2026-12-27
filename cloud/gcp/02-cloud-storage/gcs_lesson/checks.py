@@ -26,18 +26,20 @@ def check_bucket(b: dict) -> list[str]:
     rules = b.get("lifecycle", {}).get("rule", [])
     moves = sorted(((r["condition"]["age"], r["action"]["storageClass"]) for r in rules
                     if r["action"]["type"] == "SetStorageClass"), key=lambda m: m[0])
-    last_class, last_age = "STANDARD", 0
+    last_class = "STANDARD"
     for age, cls in moves:
         if ORDER.index(cls) <= ORDER.index(last_class):
             out.append(f"GS006 move to {cls} at {age} days is not to a colder class than {last_class}")
-        last_class, last_age = cls, age
+        last_class = cls
     for r in rules:
         if r["action"]["type"] == "SetStorageClass" and not r["condition"].get("matchesStorageClass"):
             out.append(f"GS007 move to {r['action']['storageClass']} without matchesStorageClass: say which class it moves from")
     deletes = [r for r in rules if r["action"]["type"] == "Delete" and r["condition"].get("isLive", True) is not False]
-    for r in deletes:
-        if r["condition"]["age"] < last_age + MIN_DAYS[last_class]:
-            out.append(f"GS008 delete at {r['condition']['age']} days is inside {last_class}'s {MIN_DAYS[last_class]}-day minimum: early deletion is charged")
+    for r in deletes:  # a lifecycle move keeps the object's age: the minimum is not counted again from the move
+        age = r["condition"]["age"]
+        reached = next((cls for since, cls in reversed(moves) if since < age), "STANDARD")
+        if age < MIN_DAYS[reached]:
+            out.append(f"GS008 delete at {age} days is inside {reached}'s {MIN_DAYS[reached]}-day minimum: early deletion is charged")
     noncurrent = [r for r in rules if r["action"]["type"] == "Delete" and r["condition"].get("isLive") is False]
     if b.get("versioning", {}).get("enabled") and not noncurrent:
         out.append("GS009 versioning without a noncurrent-version rule: old versions are kept and billed forever")

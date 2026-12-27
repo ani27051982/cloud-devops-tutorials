@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, azure-servicebus 7.15.0, the Service Bus emulator `mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1` with `mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04` (opt-in, see below), pytest 9.2.0. No Azure subscription. `make test` from inside this folder (28 unit and regression tests; 8 integration tests that skip unless the emulator runs).
+> Python 3.13, azure-servicebus 7.15.0, the Service Bus emulator `mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1` with `mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04` (opt-in, see below), pytest 9.2.0. No Azure subscription. `make test` from inside this folder (30 unit and regression tests; 8 integration tests that skip unless the emulator runs).
 
 Builds on [03-functions](../03-functions/) (a storage queue with a poison queue) and [01-managed-identity](../01-managed-identity/) (`Azure Service Bus Data Sender/Receiver` roles). Equivalents: [aws/04-sqs-and-sns](../../aws/04-sqs-and-sns/), [gcp/04-pubsub](../../gcp/04-pubsub/). Related in engineering-tutorials: [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues), [system-design/messaging/exactly-once](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/exactly-once) and [system-design/message-queue](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/message-queue).
 
@@ -29,7 +29,7 @@ stateDiagram-v2
 The orders consumer on Service Bus lost and duplicated orders in four ways before the team understood the queue's contract:
 
 - **Receive-and-delete** was the SDK sample's mode. A consumer that crashed after `receive` and before writing the order lost it for good: no retry, no dead letter.
-- **Lock too short.** Peek-lock with the default 30 s lock and a handler that sometimes takes 45 s: the lock expires, a second consumer gets the message, both process it, and the first one's `complete` fails with `MessageLockLostError`.
+- **Lock too short.** Peek-lock with a 30 s lock (the default is one minute) and a handler that sometimes takes 45 s: the lock expires, a second consumer gets the message, both process it, and the first one's `complete` fails with `MessageLockLostError`.
 - **Every failure retried.** A message that is not valid JSON was abandoned 10 times (the default `MaxDeliveryCount`) before it reached the dead-letter queue: 10 x the logs, 10 x the alerts, nothing gained. A bad message should be dead-lettered on the first try with a reason.
 - **Order per customer.** "Cancel" for an order was processed before "create" because two consumers took them in parallel. Sessions keep one customer's messages in order, on one receiver.
 - **Retried sends.** The API retried a send after a timeout; the first send had succeeded, so two identical orders. Duplicate detection on `MessageId` drops the second within the window.
@@ -83,7 +83,9 @@ else:
     receiver.complete_message(m)
 ```
 
-Every message is settled exactly once, and the choice between retry and dead-letter is made by the kind of failure, not by counting in the consumer.
+If a handler outlives the lock, the settling call raises `MessageLockLostError`. `drain` counts it (`stats.lock_lost`) and goes on: the broker delivers the message again, and one slow order must not end the consumer for all the others.
+
+Every message is settled at most once per delivery, and the choice between retry and dead-letter is made by the kind of failure, not by counting in the consumer.
 
 **One message per receive.** `drain` asks for one message at a time. All locks of a batch start at the receive, not when the handler reaches the message. With ten messages of 5 s each and a 30 s lock, the seventh and later ones lose their lock while they wait: another consumer gets them too, and `complete_message` fails here after the work is done. Receive more at once only if the whole batch fits into the lock, or renew the locks (`AutoLockRenewer`).
 
@@ -114,7 +116,7 @@ ACCEPT_EULA=Y make servicebus-down
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_azure_servicebus_model.py` | unit | the 8 scenarios on the in-memory model; expired messages dead-lettered with `TTLExpiredException`; duplicate detection forgets after its window; a crash between the work and `complete_message` repeats the work, also inside the window (so handlers need idempotency); eight 5-second orders under a 30-second lock are each handled once; session queues need session ids and session receivers; a session waits behind its unsettled message |
+| `tests/unit/test_azure_servicebus_model.py` | unit | the 8 scenarios on the in-memory model; expired messages dead-lettered with `TTLExpiredException`; duplicate detection forgets after its window; a crash between the work and `complete_message` repeats the work, also inside the window (so handlers need idempotency); eight 5-second orders under a 30-second lock are each handled once; a handler that outlives the lock does not stop the consumer; session queues need session ids and session receivers; a session waits behind its unsettled message |
 | `tests/unit/test_azure_servicebus_topology.py` | unit | ISO 8601 durations; Config.json clean and equal to the topology; 5 config rules; the compose file's images and licence handling; message shape; bad bodies are `Permanent` |
 | `tests/regression/test_azure_servicebus_config.py` | regression | the generated Config.json |
 | `tests/integration/test_azure_servicebus_emulator.py` | integration | the 8 scenarios on the Service Bus emulator (opt-in) |
@@ -126,7 +128,7 @@ ACCEPT_EULA=Y make servicebus-down
 | What breaks | How it shows here | Fix |
 |---|---|---|
 | Consumer crash loses the message | scenario 4 | peek-lock, settle after the work |
-| Handler longer than the lock | scenario 5 | lock longer than the worst case, or renew it (`AutoLockRenewer`); make handlers idempotent |
+| Handler longer than the lock | scenario 5; `test_a_handler_that_outlives_the_lock_does_not_stop_the_consumer` | lock longer than the worst case, or renew it (`AutoLockRenewer`); make handlers idempotent |
 | Messages of a batch lose their lock while they wait | `test_waiting_messages_do_not_lose_their_lock` | one message per receive, or renew all locks of the batch |
 | Crash after the work, before `complete_message` | `test_a_crash_before_complete_repeats_the_work`: the order is handled twice | an idempotent handler; duplicate detection does not see redeliveries |
 | Bad message retried 5 to 10 times | scenario 3 | dead-letter on permanent errors, with a reason |

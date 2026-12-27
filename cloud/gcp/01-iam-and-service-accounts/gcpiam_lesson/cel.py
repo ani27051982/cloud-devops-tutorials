@@ -4,8 +4,9 @@ Author: Animesh Kumar Dubey
 
 Supported: string, int, bool and list literals; dotted names (request.time,
 resource.name, assertion.repository); == != < <= > >=; && || !; `in`; parentheses;
-the methods startsWith, endsWith, contains; and timestamp("RFC 3339"). That covers the
-condition shapes Google documents for resource names, types, dates and token claims.
+the methods startsWith, endsWith, contains; resource.matchTag(key, value) and
+resource.hasTagKey(key); and timestamp("RFC 3339"). That covers the condition shapes Google
+documents for resource names, types, tags, dates and token claims.
 Anything else raises CelError, so an unsupported condition is never silently true.
 """
 
@@ -41,7 +42,13 @@ def tokens(src: str) -> list[tuple[str, str]]:
 
 
 def timestamp(text: str) -> datetime:
-    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except (AttributeError, ValueError) as e:
+        raise CelError(f"not an RFC 3339 timestamp: {text!r}") from e
+    if when.tzinfo is None:
+        raise CelError(f"timestamp without a time zone: {text!r}")
+    return when
 
 
 class _Parser:
@@ -87,6 +94,8 @@ class _Parser:
                 self.take()
                 r = self.unary()
                 if op == "in":
+                    if not isinstance(r, list):
+                        raise CelError("in needs a list")
                     return v in r
                 if op in ("<", "<=", ">", ">=") and type(v) is not type(r):
                     raise CelError(f"cannot compare {type(v).__name__} with {type(r).__name__}")
@@ -160,6 +169,12 @@ def _bool(v):
 
 
 def _method(v, name, args):
+    if any(not isinstance(a, str) for a in args):
+        raise CelError(f"{name} takes strings")
+    if isinstance(v, dict) and "tags" in v and (name, len(args)) == ("matchTag", 2):
+        return v["tags"].get(args[0]) == args[1]
+    if isinstance(v, dict) and "tags" in v and (name, len(args)) == ("hasTagKey", 1):
+        return args[0] in v["tags"]
     if not isinstance(v, str) or name not in ("startsWith", "endsWith", "contains") or len(args) != 1:
         raise CelError(f"unsupported call {name}")
     return {"startsWith": v.startswith, "endsWith": v.endswith, "contains": v.__contains__}[name](args[0])
@@ -167,4 +182,7 @@ def _method(v, name, args):
 
 def evaluate(expression: str, env: dict[str, Any]) -> bool:
     """True or False for a condition; CelError when it cannot be evaluated."""
-    return _bool(_Parser(expression, env).parse())
+    try:
+        return _bool(_Parser(expression, env).parse())
+    except RecursionError as e:
+        raise CelError("nested too deeply") from e

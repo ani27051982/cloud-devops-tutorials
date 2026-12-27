@@ -14,7 +14,8 @@ IMPERSONATION = {"roles/iam.serviceAccountUser", "roles/iam.serviceAccountTokenC
 DEFAULT_SA = re.compile(r"(-compute@developer\.gserviceaccount\.com|@appspot\.gserviceaccount\.com)$")
 CUSTOM_ROLE = re.compile(r"^(projects|organizations)/[^/]+/roles/[A-Za-z0-9_.]+$")
 SAMPLE_ENV = {"request": {"time": timestamp("2026-01-01T00:00:00Z")},
-              "resource": {"name": "projects/p/x", "type": "t/T", "service": "t"}}
+              "resource": {"name": "projects/p/x", "type": "t/T", "service": "t", "tags": {}}}
+TAG_FUNCTIONS = {"matchTag", "matchTagId", "hasTagKey", "hasTagKeyId"}
 
 
 def check_policy(policies: dict) -> list[str]:
@@ -53,6 +54,11 @@ def check_policy(policies: dict) -> list[str]:
                 if role in seen:
                     out.append(f"GI010 {where}: role bound twice; merge the members")
                 seen.add(role)
+    for rule in policies.get("deny", []):
+        expression = rule.get("denialCondition", {}).get("expression", "")
+        names = set(re.findall(r"[A-Za-z_]\w*", re.sub(r"\"[^\"]*\"|'[^']*'", "", expression)))
+        if names - TAG_FUNCTIONS - {"resource"}:
+            out.append(f"GI011 deny rule '{rule['description']}': a denialCondition may only test resource tags")
     return out
 
 

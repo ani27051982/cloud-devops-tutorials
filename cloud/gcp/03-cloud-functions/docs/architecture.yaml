@@ -16,7 +16,7 @@ columns:
   - name: Messaging
     color: green
     boxes:
-      - {id: topic, title: topic order-created, lines: [attribute orderId]}
+      - {id: topic, title: topic order-created, lines: ["attributes type, orderId", ordering key = customerId]}
       - {id: trig, title: Eventarc trigger, lines: [retry on, 500 means redeliver]}
 arrows:
   - {from: client, to: lb}

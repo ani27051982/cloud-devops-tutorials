@@ -24,7 +24,7 @@ columns:
     color: amber
     boxes:
       - {id: ver, title: versioning, lines: [delete = marker, undelete, roll back]}
-      - {id: nc, title: noncurrent versions, lines: [expire after 60 d, keep newest 3]}
+      - {id: nc, title: noncurrent versions, lines: [deleted after 60 d, expired exports too]}
 arrows:
   - {from: task, to: policy}
   - {from: browser, to: policy}
@@ -36,4 +36,4 @@ arrows:
   - {from: ver, to: nc}
   - {from: pab, to: policy, label: no public policy}
 notes:
-  - 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it (golden/monthly-bill.json).
+  - 50 GB of exports a day, after a year - $419.75 a month without lifecycle, $128.80 with it; $140.80 from day 425 on (golden/monthly-bill.json).

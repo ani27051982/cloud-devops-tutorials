@@ -87,7 +87,7 @@ App Service, Functions and Container Apps set `IDENTITY_ENDPOINT` and `IDENTITY_
 
 **The local fallback.** `blob_service()` uses `AZURE_STORAGE_CONNECTION_STRING` when set: Azurite's account and its public development key, no token. Anything else needs an `https://` account URL, because a bearer token over `http` can be replayed by anyone on the path.
 
-**The role assignment checker** (`msi_lesson/roles.py`). Input: the identity, its needs, and assignments in `az role assignment list` shape (`roles/orders-api.json`). `BUILTIN` maps built-in role ids to names and the data actions they grant; `Reader` and `Contributor` grant none. A need is met if some assignment's role grants the action at a scope that `covers` the resource (scopes are paths; a scope covers everything below it). The lesson's blob assignment is `Storage Blob Data Contributor` with an ABAC condition that removes `blobs/delete`:
+**The role assignment checker** (`msi_lesson/roles.py`). Input: the identity, its needs, and assignments in `az role assignment list` shape (`roles/orders-api.json`). `BUILTIN` maps built-in role ids to names and the data actions they grant; `Reader` and `Contributor` grant none. A need is met if some assignment's role grants the action at a scope that `covers` the resource (scopes are paths; a scope covers everything below it, except that a management group's path does not show its subscriptions: such an assignment is flagged by RA003 and proves no need). The lesson's blob assignment is `Storage Blob Data Contributor` with an ABAC condition that removes `blobs/delete`:
 
 ```json
 "condition": "((!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete'})))",

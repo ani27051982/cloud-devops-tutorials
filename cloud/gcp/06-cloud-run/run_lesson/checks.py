@@ -19,7 +19,7 @@ CALLER_TIMEOUT = 60
 DEFAULT_SA = re.compile(r"(-compute@developer\.gserviceaccount\.com)$")
 SECRETISH = re.compile(r"(PASSWORD|SECRET|TOKEN|KEY|DATABASE_URL)$")
 # memory above the key needs at least the value in CPUs
-MEMORY_NEEDS_CPU = [(16, 6), (8, 4), (4, 2)]
+MEMORY_NEEDS_CPU = [(24, 8), (16, 6), (8, 4), (4, 2), (1, 1), (0.5, 0.5)]
 
 
 def gib(mem: str) -> float:
@@ -27,6 +27,11 @@ def gib(mem: str) -> float:
     if not m:
         raise ValueError(f"memory must be Mi or Gi: {mem}")
     return float(m.group(1)) / (1024 if m.group(2) == "Mi" else 1)
+
+
+def vcpus(cpu: str) -> float:
+    """"1", "0.5" or the thousandths that `gcloud run services describe` prints: "1000m"."""
+    return float(cpu[:-1]) / 1000 if cpu.endswith("m") else float(cpu)
 
 
 def probe_budget(p: dict) -> float:
@@ -69,7 +74,7 @@ def check_service(svc: dict) -> list[str]:
     for name, e in env.items():
         if "value" in e and SECRETISH.search(name):
             out.append(f"CR009 {name} as a plain value; use secretKeyRef (Secret Manager)")
-    cpu = float(c["resources"]["limits"]["cpu"])
+    cpu = vcpus(c["resources"]["limits"]["cpu"])
     mem = gib(c["resources"]["limits"]["memory"])
     if spec.get("containerConcurrency", 80) > 1 and cpu < 1:
         out.append(f"CR010 concurrency {spec.get('containerConcurrency', 80)} needs at least 1 CPU (fractional CPU serves one request at a time)")
@@ -88,10 +93,13 @@ def check_service(svc: dict) -> list[str]:
     return out
 
 
-def capacity(svc: dict, pool_per_instance: int = 5) -> dict:
-    """What the scale settings commit to: requests in flight and database connections at max scale."""
+def capacity(svc: dict, pool_per_instance: int = 10) -> dict:
+    """What the scale settings commit to: requests in flight and database connections at max scale.
+
+    The orders service opens at most 10 connections per instance (SetMaxOpenConns in apps/orders/go/store.go).
+    """
     ann = svc["spec"]["template"]["metadata"]["annotations"]
     lo, hi = int(ann["autoscaling.knative.dev/minScale"]), int(ann["autoscaling.knative.dev/maxScale"])
     conc = svc["spec"]["template"]["spec"]["containerConcurrency"]
     return {"instances": [lo, hi], "concurrency": conc, "max_in_flight": hi * conc,
-            "db_connections_at_max": hi * pool_per_instance, "always_on_vcpu": lo * float(container(svc)["resources"]["limits"]["cpu"])}
+            "db_connections_at_max": hi * pool_per_instance, "always_on_vcpu": lo * vcpus(container(svc)["resources"]["limits"]["cpu"])}

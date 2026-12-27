@@ -36,10 +36,17 @@ def publish(event: dict) -> str | None:
     from google.cloud import pubsub_v1
 
     if _publisher is None:
-        _publisher = pubsub_v1.PublisherClient()
+        _publisher = pubsub_v1.PublisherClient(
+            publisher_options=pubsub_v1.types.PublisherOptions(enable_message_ordering=True))
     path = _publisher.topic_path(os.environ["GOOGLE_CLOUD_PROJECT"], topic)
-    future = _publisher.publish(path, json.dumps(event).encode(), orderId=event["orderId"])
-    return future.result(timeout=10)
+    key = event["customerId"]  # one customer's events stay in order; subscriptions filter on the type attribute
+    future = _publisher.publish(path, json.dumps(event).encode(), ordering_key=key,
+                                type=event["type"], orderId=event["orderId"])
+    try:
+        return future.result(timeout=10)
+    except Exception:
+        _publisher.resume_publish(path, key)  # a failure pauses the key: without this the customer stays blocked
+        raise
 
 
 @functions_framework.http
@@ -50,6 +57,8 @@ def create_order(request):
         order = parse_order(request.get_json(silent=True), request.headers.get("Idempotency-Key"))
     except Invalid as e:
         return problem(400, str(e))
+    except RecursionError:
+        return problem(400, "body is nested too deeply")
     message_id = publish(created_event(order))
     body = json.dumps({"id": order["id"], "status": "ACCEPTED", "totalCents": order["totalCents"],
                        "messageId": message_id})

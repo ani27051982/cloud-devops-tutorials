@@ -17,5 +17,6 @@ concurrency: 20
 minInstances: 1
 maxInstances: 20
 envVars:
+  GOOGLE_CLOUD_PROJECT: orders-prod  # not set by the platform; the publisher needs it for the topic path
   ORDERS_TOPIC: order-created
 secrets: {}

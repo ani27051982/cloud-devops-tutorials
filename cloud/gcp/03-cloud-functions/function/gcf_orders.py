@@ -35,8 +35,8 @@ def parse_order(body, idempotency_key: str | None) -> dict:
     if not isinstance(body, dict):
         raise Invalid("body must be a JSON object")
     customer = body.get("customerId")
-    if not isinstance(customer, str) or not customer:
-        raise Invalid("customerId is required")
+    if not isinstance(customer, str) or not 1 <= len(customer) <= 128 or not customer.isprintable():
+        raise Invalid("customerId must be 1..128 printable characters")  # it becomes the Pub/Sub ordering key
     lines = body.get("lines")
     if not isinstance(lines, list) or not 1 <= len(lines) <= MAX_LINES:
         raise Invalid(f"lines must have 1..{MAX_LINES} entries")
@@ -45,7 +45,7 @@ def parse_order(body, idempotency_key: str | None) -> dict:
         if not isinstance(line, dict) or not isinstance(line.get("sku"), str):
             raise Invalid(f"lines[{i}].sku is required")
         qty, price = line.get("qty"), line.get("unitPriceCents")
-        if not isinstance(qty, int) or not isinstance(price, int) or qty < 1 or price < 0:
+        if type(qty) is not int or type(price) is not int or qty < 1 or price < 0:  # JSON true is an int to isinstance
             raise Invalid(f"lines[{i}] needs qty >= 1 and unitPriceCents >= 0 (integers)")
         total += qty * price
     return {"id": order_id(idempotency_key), "customerId": customer, "lines": lines, "totalCents": total}
@@ -81,7 +81,7 @@ def handle_created(payload: bytes, seen: set[str], reserve=reserve_stock) -> str
         if not isinstance(event, dict) or event.get("type") != "order.created" \
                 or not isinstance(event.get("orderId"), str):
             raise ValueError("not an order.created event")
-    except ValueError:
+    except (ValueError, RecursionError):  # RecursionError: JSON nested too deeply to read
         return "rejected"
     if event["orderId"] in seen:
         return "duplicate"

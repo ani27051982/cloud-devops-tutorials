@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (15 unit and regression tests, 7 integration tests, about 10 s).
+> Python 3.13, boto3 1.45.3, Moto 5.2.7 in Docker, pytest 9.2.0. No AWS account. `make test` from inside this folder (25 unit and regression tests, 7 integration tests, about 10 s).
 
 Builds on [01-iam-least-privilege](../01-iam-least-privilege/): the bucket policy here is evaluated with that lesson's evaluator, and the task role there may only upload with SSE-KMS. Equivalents: [azure/02-blob-storage](../../azure/02-blob-storage/), [gcp/02-cloud-storage](../../gcp/02-cloud-storage/). Related in engineering-tutorials: [system-design/file-storage](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/file-storage) (how an object store is built inside).
 
@@ -32,7 +32,7 @@ The orders service writes a CSV export every few minutes: about **50 GB and 2,00
 2. **Data is one call away from gone.** Without versioning, a buggy job that overwrites `exports/2026-12-18.csv`, or a `DeleteObject` with the wrong prefix, loses the data. With versioning but no rule for old versions, the bill doubles silently instead.
 3. **Sharing leaks.** Teams make a prefix public "for a day" or hand out week-long presigned URLs. Every big S3 data leak in the news was a bucket that was readable by someone it should not have been.
 
-This lesson builds the bucket so none of the three can happen, and puts a number on the lifecycle: **$128.80 a month** at day 365 instead of $419.75, and flat after that.
+This lesson builds the bucket so none of the three can happen, and puts a number on the lifecycle: **$128.80 a month** at day 365 instead of $419.75, and flat at $140.80 from day 425 on.
 
 ## When to use it and when not to
 
@@ -56,8 +56,8 @@ This lesson builds the bucket so none of the three can happen, and puts a number
 - Block Public Access with all four switches on; object ownership `BucketOwnerEnforced` (ACLs disabled).
 - Versioning enabled; delete creates a marker; undelete and roll back without losing history.
 - Default encryption SSE-KMS with a customer key and a bucket key; uploads carry the key explicitly.
-- Bucket policy: deny plain HTTP, deny TLS below 1.2, deny uploads naming another KMS key, deny presigned requests whose signature is older than 10 minutes.
-- Lifecycle: `exports/` to STANDARD_IA at 30 days, GLACIER_IR at 90, expire at 365; noncurrent versions to IA at 30 days, expire at 60 days keeping the newest 3; abort incomplete multipart uploads after 7 days; `tmp/` gone after 1 day; expired delete markers removed.
+- Bucket policy: deny plain HTTP, deny TLS below 1.2, deny uploads naming another KMS key, deny downloads whose signature is older than 10 minutes.
+- Lifecycle: `exports/` to STANDARD_IA at 30 days, GLACIER_IR at 90, expire at 365; noncurrent versions to IA at 30 days, deleted at 60 days; abort incomplete multipart uploads after 7 days; `tmp/` gone after 1 day; expired delete markers removed.
 - Presigned GET for 1 s to 1 h; presigned PUT only under `uploads/` and bound to one content type.
 
 **Non-functional**
@@ -87,7 +87,9 @@ SSE-KMS puts every decrypt in CloudTrail and under the key policy, which SSE-S3 
 
 A negated operator is **true when the key is missing**, so `StringNotEquals` alone would deny every upload that relies on the bucket default. `StringNotEqualsIfExists` has the same effect. The `Null: false` line limits the deny to requests that name a key, and name the wrong one. `test_bucket_policy_denies_http_old_tls_wrong_key_and_old_signatures` checks all of it with lesson 01's evaluator.
 
-**Lifecycle rules and their minimums** (`s3_lesson/checks.py`). S3 refuses a transition to STANDARD_IA before day 30, and bills STANDARD_IA for at least 30 days and GLACIER_IR for at least 90. So leaving IA after 15 days, or expiring GLACIER_IR objects at day 120, pays for storage you no longer have. The checker computes this from the waterfall table in `CLASSES` and also flags a versioned bucket without `NoncurrentVersionExpiration` and a bucket without `AbortIncompleteMultipartUpload` (parts of failed multipart uploads are invisible in listings and billed forever).
+**Lifecycle rules and their minimums** (`s3_lesson/checks.py`). S3 bills STANDARD_IA for at least 30 days and GLACIER_IR for at least 90. So leaving IA after 15 days, or expiring GLACIER_IR objects at day 120, pays for storage you no longer have. The checker computes this from the waterfall table in `CLASSES` and also flags a versioned bucket without `NoncurrentVersionExpiration` and a bucket without `AbortIncompleteMultipartUpload` (parts of failed multipart uploads are invisible in listings and billed forever). The 30 days before the first transition are this lesson's choice: until July 2026 S3 refused a move to STANDARD_IA or ONEZONE_IA before day 30, now it accepts day 0. Exports are read mostly in their first month, and an IA class charges for every GB read.
+
+**Expiring is not deleting on a versioned bucket.** `Expiration` at day 365 only adds a delete marker; the export itself becomes a noncurrent version and is billed until `NoncurrentVersionExpiration` removes it 60 days later. `NewerNoncurrentVersions: 3` looks like a cheap safety net next to that, but S3 deletes a noncurrent version only when three newer noncurrent ones exist. An export is written once, so its only version is always among the newest three and would stay, and cost, forever. The checker refuses that combination; use it on keys that are overwritten and never expire.
 
 **What the lifecycle is worth** (`s3_lesson/cost.py`, `make bill`). 50 GB a day in 2,000 objects, eu-west-1 list prices as used in the lesson (STANDARD $0.023, STANDARD_IA $0.0125, GLACIER_IR $0.004 per GB-month; transitions $0.01 and $0.02 per 1,000):
 
@@ -95,19 +97,19 @@ A negated operator is **true when the key is missing**, so `StringNotEquals` alo
 |---|---|---|---|
 | no lifecycle | STANDARD 18,250 | $419.75 | $839.50 |
 | STANDARD_IA at 30 days only | STANDARD 1,500, IA 16,750 | $244.48 | grows |
-| this lesson's rule | STANDARD 1,500, IA 3,000, GLACIER_IR 13,750 | **$128.80** | $128.80 |
+| this lesson's rule | STANDARD 1,500, IA 3,000, GLACIER_IR 13,750 | **$128.80** | $140.80 |
 
-Retrieval fees, the 128 KB minimum and KMS requests are left out on purpose; check the pricing page before you rely on the numbers.
+The $12.00 more at day 730 are the 60 days of expired exports (3,000 GB in GLACIER_IR) that wait for their deletion. Retrieval fees, the 128 KB minimum and KMS requests are left out on purpose; check the pricing page before you rely on the numbers.
 
 **Versions** (`versions`, `undelete`, `roll_back`). A delete on a versioned bucket only adds a delete marker; `GetObject` then returns `NoSuchKey`. `undelete` deletes the marker (by its version id), and the previous version is current again. `roll_back` copies an old version on top, so a bad overwrite is undone without deleting anything.
 
-**Presigned URLs.** SigV4 (`signature_version="s3v4"`), `X-Amz-Expires` checked by the helper (at most 1 hour here; SigV4 allows 7 days, which is a week-long credential in a chat log). A PUT URL signs the `Content-Type` header, so the uploader cannot store HTML where you expected a PNG. The bucket policy's `s3:signatureAge` condition caps the age of any signature at 10 minutes, whatever the URL says.
+**Presigned URLs.** SigV4 (`signature_version="s3v4"`), `X-Amz-Expires` checked by the helper (at most 1 hour here; SigV4 allows 7 days, which is a week-long credential in a chat log). A PUT URL signs the `Content-Type` header, so the uploader cannot store HTML where you expected a PNG. The bucket policy's `s3:signatureAge` condition caps the age of a download's signature at 10 minutes, whatever the URL says: a GET URL made for an hour stops after ten minutes. Uploads are not under that statement.
 
 ## Run it
 
 ```bash
 make setup PYTHON=/path/to/venv/bin/python
-make bill          # the table above, as JSON
+make bill          # the bill at day 365 without and with the lifecycle, as JSON
 make test          # Moto starts in Docker for the integration tests
 ```
 
@@ -115,7 +117,8 @@ make test          # Moto starts in Docker for the integration tests
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_aws_s3_config.py` | unit | the configuration passes every review rule; five broken lifecycles, a missing multipart abort, SSE-S3 and KMS without a bucket key are each caught; the bucket policy denies http, TLS 1.1, an old signature and a wrong key, and allows an upload that relies on the default key; presigned URLs are SigV4, short and bound to prefix and content type |
+| `tests/unit/test_aws_s3_config.py` | unit | the configuration passes every review rule; five broken lifecycles, a missing multipart abort, SSE-S3 and KMS without a bucket key are each caught; an early move to STANDARD_IA is accepted; an expired export is billed until its noncurrent version is deleted; the bucket policy denies http, TLS 1.1, an old signature and a wrong key, and allows an upload that relies on the default key; presigned URLs are SigV4, short and bound to prefix and content type |
+| `tests/unit/test_aws_s3_bucket_inprocess.py` | unit | the baseline, uploads, undelete, roll back and presigning on Moto inside the test process; the history of a key is complete beyond one page |
 | `tests/regression/test_aws_s3_cost.py` | regression | the monthly bill for five setups and the rendered bucket policy |
 | `tests/integration/test_aws_s3_moto.py` | integration | the baseline reads back from S3 exactly; uploads are SSE-KMS with our key; delete, undelete and roll back keep every version; a presigned PUT and GET work over plain HTTP clients; a missing key is 404 |
 
@@ -125,9 +128,10 @@ make test          # Moto starts in Docker for the integration tests
 
 | What breaks | How it shows here | Fix |
 |---|---|---|
-| STANDARD_IA at 7 days | `check_lifecycle`: "needs objects at least 30 days old" (S3 rejects the rule) | 30 days minimum |
+| Exports moved to STANDARD_IA while they are still read | not caught: a valid rule since July 2026 (`test_an_early_move_to_standard_ia_is_accepted`) | keep them in STANDARD until the reads stop; IA charges per GB retrieved |
+| Expired objects that are never deleted | "NewerNoncurrentVersions 3 keeps the last versions of every expired object forever" | `NoncurrentVersionExpiration` with `NoncurrentDays` alone on prefixes that expire |
 | Leaving IA or GLACIER_IR before their minimum duration | "leaves STANDARD_IA after 15 d, billed for 30 d" | space transitions by the class minimum |
-| Versioning without a noncurrent rule | "keeps every version forever" | `NoncurrentVersionExpiration` with `NewerNoncurrentVersions` |
+| Versioning without a noncurrent rule | "keeps every version forever" | `NoncurrentVersionExpiration` |
 | Abandoned multipart uploads | "billed forever" | `AbortIncompleteMultipartUpload` on every bucket |
 | `StringNotEquals` on the KMS key header without `Null` | uploads that use the default key are denied | add `"Null": {"...key-id": "false"}` |
 | A delete with the wrong prefix | delete markers on top of every object | `undelete`; MFA delete or Object Lock for data that must survive an admin |

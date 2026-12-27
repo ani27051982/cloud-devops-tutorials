@@ -29,4 +29,4 @@ arrows:
   - {from: patch, to: items, label: incr /payments}
   - {from: part, to: items, label: one customer}
 notes:
-  - "/status would put 80% of writes on one value and 305 GB in one logical partition; /createdDay sends every new order to today."
+  - "/status would send every new order to NEW and put 305 GB in one logical partition; /createdDay sends every new order to today."

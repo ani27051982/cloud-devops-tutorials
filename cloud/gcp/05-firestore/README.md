@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, google-cloud-firestore 2.34.3, the Firestore emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (15 unit and regression tests, 8 integration tests, about 15 seconds).
+> Python 3.13, google-cloud-firestore 2.34.3, the Firestore emulator from `gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.1-emulators` in Docker, pytest 9.2.0. No Google Cloud project. `make test` from inside this folder (22 unit and regression tests, 8 integration tests, about 15 seconds).
 
 Builds on [04-pubsub](../04-pubsub/) (the outbox relay publishes there). Equivalents: [aws/05-dynamodb](../../aws/05-dynamodb/), [azure/05-cosmos-db](../../azure/05-cosmos-db/). Related in engineering-tutorials: [system-design/databases/sql-vs-nosql](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/sql-vs-nosql), [system-design/databases/indexing-at-scale](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/databases/indexing-at-scale) and [system-design/patterns/transactional-outbox](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/patterns/transactional-outbox).
 
@@ -73,9 +73,9 @@ def run(tx):
 
 `move()` reads the status inside the transaction and checks the transition table, so of a racing pay and cancel exactly one commits; the other re-runs, sees the new status and raises `Conflict`.
 
-**Batched writes** commit atomically without reads; `archive()` commits 500 at a time. Firestore no longer caps a batch at 500 writes, but a commit must stay under 10 MiB and holds its documents until it finishes; for millions of writes, `BulkWriter` parallelises and throttles.
+**Batched writes** commit atomically without reads; `archive()` commits 500 at a time. Firestore no longer caps a batch at 500 writes, but a commit must stay under 18 MiB and holds its documents until it finishes; for millions of writes, `BulkWriter` parallelises and throttles.
 
-**Which queries need composite indexes** (`firestore_lesson/indexes.py`). Firestore indexes every field on its own, which serves single-field queries and equality-only queries on several fields (index merging). A query that combines equality on some fields with a range or order on another needs a composite index: equality fields first in any order, then the range field, then the order-by fields in their exact directions. Collection group queries need a `COLLECTION_GROUP` index. `check()` applies this to every query in `queries.yaml`:
+**Which queries need composite indexes** (`firestore_lesson/indexes.py`). Firestore indexes every field on its own, which serves single-field queries and equality-only queries on several fields (index merging). A query that combines equality on some fields with a range or order on another needs a composite index: equality fields first in any order, then the order-by fields in their exact directions, then a range field the query does not order by. Collection group queries need a `COLLECTION_GROUP` index. `check()` applies this to every query in `queries.yaml`:
 
 | Query | Index needed |
 |---|---|
@@ -100,7 +100,7 @@ make test
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_gcp_firestore_indexes.py` | unit | the lesson's index file covers every query and has nothing extra; 5 shapes need no composite; equality + order; range field first; two range fields refused; direction and scope must match; equality fields in any order; the first draft's 10 findings; final states |
+| `tests/unit/test_gcp_firestore_indexes.py` | unit | the lesson's index file covers every query and has nothing extra; 5 shapes need no composite; equality + order; a range field that is not ordered by comes last; two range fields; array fields; direction and scope must match; equality fields in any order; the first draft's 10 findings; final states |
 | `tests/regression/test_gcp_firestore_reports.py` | regression | the index each query needs; the first draft's findings |
 | `tests/integration/test_gcp_firestore_emulator.py` | integration | in the emulator: order, outbox event and counter written together, a repeat writes nothing; 3 racing creates, one winner; a counter under 3 concurrent writers; guarded transitions with history; racing pay/cancel/pay, one winner and a consistent counter; 1,050 orders archived in 3 batches; 25 orders paged newest first with cursors; status query and the outbox collection group query |
 

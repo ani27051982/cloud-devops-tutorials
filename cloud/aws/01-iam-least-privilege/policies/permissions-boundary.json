@@ -2,9 +2,9 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "ServiceDataPlaneOnly",
+      "Sid": "OnlyTheServicesTeamsUse",
       "Effect": "Allow",
-      "Action": ["dynamodb:*", "s3:GetObject", "s3:PutObject", "sns:Publish", "sqs:*", "ssm:GetParameter*", "logs:*", "sts:GetCallerIdentity"],
+      "Action": ["dynamodb:*", "s3:GetObject", "s3:PutObject", "kms:GenerateDataKey", "kms:Decrypt", "sns:Publish", "sqs:*", "ssm:GetParameter*", "logs:*", "sts:GetCallerIdentity"],
       "Resource": "*"
     },
     {

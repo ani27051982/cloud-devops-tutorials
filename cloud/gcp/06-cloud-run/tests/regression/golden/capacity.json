@@ -1,7 +1,7 @@
 {
   "always_on_vcpu": 1.0,
   "concurrency": 80,
-  "db_connections_at_max": 100,
+  "db_connections_at_max": 200,
   "instances": [
     1,
     20

@@ -42,7 +42,7 @@ Each provider section has its own index: [aws](aws/), [azure](azure/), [gcp](gcp
 | Optimistic concurrency | condition expression on a version attribute | `If-Match` on `_etag` | transaction reads, or `update_time` precondition |
 | Container platform without a cluster | ECS on Fargate | Container Apps | Cloud Run |
 | Time between SIGTERM and SIGKILL | `stopTimeout`, up to 120 s | `terminationGracePeriodSeconds` | fixed 10 s |
-| Traffic only to ready containers | target group health check, container health check | startup, liveness and readiness probes | startup probe, then routing until SIGTERM |
+| Traffic only to ready containers | target group health check, container health check | startup, liveness and readiness probes | startup probe, then routing until SIGTERM (a readiness probe is optional) |
 | Local emulator in these lessons | Moto | Azurite, Cosmos DB emulator, Functions host, Service Bus emulator | gcloud Pub/Sub and Firestore emulators, fake-gcs-server |
 
 ## What emulators cannot prove

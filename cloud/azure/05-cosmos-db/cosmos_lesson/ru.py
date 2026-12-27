@@ -41,14 +41,15 @@ def budget(workload: dict[str, tuple[float, float]]) -> dict:
     rus = {k: round(rate * each, 1) for k, (rate, each) in workload.items()}
     peak = sum(rus.values())
     provisioned = max(400, math.ceil(peak * 1.2 / 100) * 100)  # 20% headroom, 100 RU/s steps
+    autoscale_max = max(1000, math.ceil(peak * 1.2 / 1000) * 1000)  # autoscale takes steps of 1,000 RU/s
     return {
         "ru_per_second_by_operation": rus,
         "peak_ru_per_second": round(peak, 1),
         "provisioned_ru_per_second": provisioned,
         "provisioned_usd_month": round(provisioned / 100 * PRICE_PER_100_RUS_HOUR * HOURS_PER_MONTH, 2),
-        "autoscale_max_ru_per_second": provisioned,
+        "autoscale_max_ru_per_second": autoscale_max,
         "autoscale_usd_month_if_peak_2h_a_day": round(
-            (provisioned * 2 + provisioned / 10 * 22) / 24 / 100 * PRICE_PER_100_RUS_HOUR * AUTOSCALE_FACTOR
+            (autoscale_max * 2 + autoscale_max / 10 * 22) / 24 / 100 * PRICE_PER_100_RUS_HOUR * AUTOSCALE_FACTOR
             * HOURS_PER_MONTH, 2),
     }
 
@@ -57,7 +58,7 @@ def serverless_usd_month(average_ru_per_second: float) -> float:
     return round(average_ru_per_second * 3600 * HOURS_PER_MONTH / 1e6 * SERVERLESS_PER_MILLION, 2)
 
 
-# The orders workload at its peak: operation -> (per second, RU each).
+# The orders workload at its everyday peak (a sale day has ten times the orders): operation -> (per second, RU each).
 ORDERS_PEAK = {
     "create order (2 KB, batch with outbox)": (200, 2 * write(2)),
     "read one order": (300, point_read(2)),

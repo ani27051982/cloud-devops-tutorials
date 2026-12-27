@@ -25,6 +25,12 @@ def test_reserved_concurrency_protects_the_table_and_the_account():
     assert 0 < FN["ReservedConcurrentExecutions"] <= 100
 
 
+def test_the_route_throttle_lets_the_peak_through():
+    """The lunchtime peak is 300 requests a second; a lower rate limit would answer the rest with 429."""
+    throttle = T["Resources"]["OrdersApi"]["Properties"]["DefaultRouteSettings"]
+    assert throttle["ThrottlingRateLimit"] > 300 and throttle["ThrottlingBurstLimit"] >= throttle["ThrottlingRateLimit"]
+
+
 def test_routes_match_the_orders_contract():
     routes = sorted((e["Properties"]["Method"], e["Properties"]["Path"]) for e in FN["Events"].values())
     assert routes == [("GET", "/orders"), ("GET", "/orders/{id}"), ("POST", "/orders")]

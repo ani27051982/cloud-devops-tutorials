@@ -72,7 +72,9 @@ def test_http_function_publishes_the_event(topic, tmp_path):
         got = sub.pull(subscription=path, max_messages=5, timeout=20).received_messages
         assert len(got) == 1
         event = json.loads(got[0].message.data)
-        assert event["orderId"] == order["id"] and got[0].message.attributes["orderId"] == order["id"]
+        assert event["orderId"] == order["id"]
+        assert dict(got[0].message.attributes) == {"type": "order.created", "orderId": order["id"]}
+        assert got[0].message.ordering_key == "c-42"
         assert got[0].message.message_id == order["messageId"]
 
 

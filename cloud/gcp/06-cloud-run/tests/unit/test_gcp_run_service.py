@@ -50,6 +50,8 @@ def test_shutdown_must_fit_in_ten_seconds():
 @pytest.mark.parametrize("cpu,mem,conc,want", [
     ("1", "512Mi", 80, []), ("0.5", "512Mi", 1, []), ("0.5", "512Mi", 80, ["CR010"]),
     ("2", "8Gi", 80, []), ("1", "8Gi", 80, ["CR011"]), ("2", "16Gi", 80, ["CR011"]), ("4", "16Gi", 80, []),
+    ("6", "28Gi", 80, ["CR011"]), ("8", "28Gi", 80, []), ("0.5", "2Gi", 1, ["CR011"]), ("0.25", "1Gi", 1, ["CR011"]),
+    ("1000m", "512Mi", 80, []), ("500m", "512Mi", 80, ["CR010"]),  # the spelling of `gcloud run services describe`
 ])
 def test_cpu_memory_and_concurrency(cpu, mem, conc, want):
     def size(s):
@@ -67,7 +69,7 @@ def test_memory_units():
 
 def test_capacity_commitments():
     c = capacity(SVC)
-    assert c["max_in_flight"] == 1600 and c["db_connections_at_max"] == 100 and c["always_on_vcpu"] == 1.0
+    assert c["max_in_flight"] == 1600 and c["db_connections_at_max"] == 200 and c["always_on_vcpu"] == 1.0
 
 
 def scripted(*codes_):

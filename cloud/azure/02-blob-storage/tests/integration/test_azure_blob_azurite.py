@@ -11,7 +11,7 @@ import uuid
 
 import pytest
 import requests
-from azure.core.exceptions import HttpResponseError, ResourceExistsError
+from azure.core.exceptions import HttpResponseError, ResourceExistsError, ResourceNotFoundError
 from azure.storage.blob import BlobServiceClient
 
 import cloudkit
@@ -74,6 +74,9 @@ def test_upload_sas_lets_a_client_upload_one_file(container):
     r = requests.put(f"{endpoint}/{c.container_name}/uploads/u-1.csv?{token}", data=CSV,
                      headers={"x-ms-blob-type": "BlockBlob"}, timeout=10)
     assert r.status_code == 201
+    again = requests.put(f"{endpoint}/{c.container_name}/uploads/u-1.csv?{token}", data=b"replaced",
+                         headers={"x-ms-blob-type": "BlockBlob"}, timeout=10)
+    assert again.status_code == 403  # create, not write: the link works once
     assert c.get_blob_client("uploads/u-1.csv").download_blob().readall() == CSV
     assert requests.get(f"{endpoint}/{c.container_name}/uploads/u-1.csv?{token}", timeout=10).status_code == 403
 
@@ -99,6 +102,13 @@ def test_a_lease_makes_one_writer_exclusive(container):
             with leased(c, "exports/a.csv"):
                 pass
     c.get_blob_client("exports/a.csv").upload_blob(b"after release", overwrite=True)
+
+
+def test_only_a_held_lease_is_reported_as_a_conflict(container):
+    c, _ = container
+    with pytest.raises(ResourceNotFoundError):  # nobody holds a lease on a blob that does not exist
+        with leased(c, "exports/missing.csv"):
+            pass
 
 
 def test_snapshot_restores_an_overwritten_export(container):

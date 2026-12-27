@@ -28,6 +28,7 @@ def test_scope_helpers():
     assert scope_level("/subscriptions/x") == "subscription"
     assert scope_level("/subscriptions/x/resourceGroups/rg") == "resource group"
     assert scope_level(sa) == "resource"
+    assert scope_level("/providers/Microsoft.Management/managementGroups/mg-shop") == "management group"
     assert covers("/subscriptions/x/resourceGroups/RG", "/subscriptions/x/resourceGroups/rg/providers/a/b/c")
     assert not covers("/subscriptions/x/resourceGroups/rg", "/subscriptions/x/resourceGroups/rg2/providers/a/b/c")
     assert short(sa) == "stordersexports/exports"

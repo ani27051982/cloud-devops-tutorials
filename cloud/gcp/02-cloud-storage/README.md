@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, google-cloud-storage 3.18.2, cryptography 51.0.1, fake-gcs-server `fsouza/fake-gcs-server:1.56.1` in Docker, pytest 9.2.0. No Google Cloud project and no key file: signed URLs are made with a throwaway RSA key generated at run time. `make test` from inside this folder (34 unit and regression tests, 6 integration tests, a few seconds).
+> Python 3.13, google-cloud-storage 3.18.2, cryptography 51.0.1, fake-gcs-server `fsouza/fake-gcs-server:1.56.1` in Docker, pytest 9.2.0. No Google Cloud project and no key file: signed URLs are made with a throwaway RSA key generated at run time. `make test` from inside this folder (38 unit and regression tests, 6 integration tests, a few seconds).
 
 Builds on [01-iam-and-service-accounts](../01-iam-and-service-accounts/) (who may write and read the export bucket). Equivalents: [aws/02-s3](../../aws/02-s3/), [azure/02-blob-storage](../../azure/02-blob-storage/). Related in engineering-tutorials: [system-design/file-storage](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/file-storage).
 
@@ -27,7 +27,7 @@ The export bucket started as `gsutil mb` with defaults and grew habits:
 
 - **Everything in STANDARD forever.** After a year, 18,250 GB at $0.020: $365.00 a month, rising by $30 every month, for files nobody opens after the first week.
 - **Fine-grained ACLs and "make public" links.** Object ACLs granted access that the IAM policy did not show; a public link for a partner stayed public.
-- **Two export runs, one file.** A retried job overwrote a good export with a half-written one; nothing could bring the good one back.
+- **Two export runs, one file.** A retried job overwrote a good export with a half-written one; without versioning, nothing could bring the good one back once the default 7 days of soft delete were over.
 - **Long-lived share links.** A partner received a link valid for 7 days, forwarded in a ticket.
 
 ## When to use it and when not to
@@ -48,13 +48,13 @@ The export bucket started as `gsutil mb` with defaults and grew habits:
 **Functional**
 
 - The export job creates `exports/<day>.csv` only if it does not exist; a re-run replaces only what it read.
-- An overwritten or deleted export can be restored for 30 days.
+- An overwritten or deleted export can be restored for 30 days, unless three newer versions replaced it first.
 - A partner downloads one export with a link that expires in 15 minutes and works for GET only.
 
 **Non-functional (`config/bucket.json`, `gcs_lesson/checks.py`)**
 
 - Uniform bucket-level access, public access prevention enforced, versioning and 7-day soft delete, CMEK by default.
-- Lifecycle to colder classes by age, each rule naming the class it moves from; deletes no earlier than the last class's minimum storage duration; noncurrent versions cleaned up; incomplete multipart uploads aborted.
+- Lifecycle to colder classes by age, each rule naming the class it moves from; deletes no earlier than the minimum storage duration of the class the object has reached, counted from its creation (a lifecycle move does not start the count again); noncurrent versions cleaned up; incomplete multipart uploads aborted.
 
 ## How it works
 
@@ -107,7 +107,7 @@ make test
 | Bad export cannot be undone | `test_overwrite_and_delete_keep_noncurrent_versions` | versioning + noncurrent cleanup rule |
 | Old versions billed forever | GS009 | `daysSinceNoncurrentTime` / `numNewerVersions` delete rules |
 | Shared link outlives its purpose | expiry tests | 15-minute V4 URLs, one object, one method |
-| Early deletion charge | GS008 | delete after the last class's minimum duration |
+| Early deletion charge | GS008 | delete no earlier than the reached class's minimum duration, counted from creation |
 
 ## Real-world notes
 

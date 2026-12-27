@@ -51,6 +51,8 @@ def leased(c: ContainerClient, name: str, seconds: int = 15):
     try:
         lease = bc.acquire_lease(lease_duration=seconds)
     except HttpResponseError as e:
+        if getattr(e, "error_code", None) != "LeaseAlreadyPresent":
+            raise  # a missing blob or an unreachable service is not another writer
         raise Conflict(f"{name} is leased by someone else") from e
     try:
         yield bc, lease

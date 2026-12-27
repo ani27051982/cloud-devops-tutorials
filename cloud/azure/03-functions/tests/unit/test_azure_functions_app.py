@@ -40,7 +40,7 @@ def test_create_order_answers_202_and_queues_an_event():
 @pytest.mark.parametrize("payload", [
     {"item": "book"}, {"item": "", "quantity": 1}, {"item": "b", "quantity": 0}, {"item": "b", "quantity": 1001},
     {"item": "b", "quantity": True}, {"item": "b", "quantity": "2"}, {"item": "b", "quantity": 1, "price": 3},
-    ["book", 2], b"not json",
+    ["book", 2], b"not json", b"[" * 200_000,
 ])
 def test_invalid_orders_are_400_and_nothing_is_queued(payload):
     events = Out()
@@ -72,7 +72,9 @@ def test_a_bad_event_raises_so_the_host_retries_and_then_poisons_it():
 def test_get_order_reads_the_blob_or_answers_404():
     found = call("get_order", request("GET", "/api/orders/abc", route_params={"id": "abc"}), '{"id": "abc"}')
     missing = call("get_order", request("GET", "/api/orders/zzz", route_params={"id": "zzz"}), None)
-    assert (found.status_code, missing.status_code) == (200, 404)
+    # the blob output binding can create the blob a moment before its content lands
+    empty = call("get_order", request("GET", "/api/orders/new", route_params={"id": "new"}), "")
+    assert (found.status_code, missing.status_code, empty.status_code) == (200, 404, 404)
 
 
 def test_binding_annotations_are_types_the_python_worker_accepts():

@@ -49,6 +49,12 @@ def test_customer_id_is_the_only_candidate_without_problems():
     assert any("reads" in p for p in problems(report["id"]))        # a customer's list fans out
 
 
+def test_status_sends_every_new_order_to_one_value_whatever_the_status_mix_is():
+    """80% of the stored orders are SHIPPED, but no order is written as SHIPPED: they all start as NEW."""
+    report = analyse(workload(orders=60_000))
+    assert report["status"]["hot_partition_ru_s"] == report["createdDay"]["hot_partition_ru_s"] == 20_000
+
+
 def test_ru_rules_of_thumb():
     assert ru.point_read(1) == 1 and ru.point_read(4.2) == 5
     assert ru.write(1) == 5 and ru.write(2, indexed_properties=20) == 12
@@ -59,3 +65,6 @@ def test_budget_rounds_up_with_headroom_and_a_400_floor():
     assert ru.budget({"reads": (10, 1)})["provisioned_ru_per_second"] == 400
     b = ru.budget({"writes": (100, 10)})
     assert b["peak_ru_per_second"] == 1000 and b["provisioned_ru_per_second"] == 1200
+    assert b["autoscale_max_ru_per_second"] == 2000  # autoscale takes steps of 1,000 RU/s
+    # 2 h at 2,000 and 22 h at the 10% floor of 200, at 1.5 x the manual price
+    assert b["autoscale_usd_month_if_peak_2h_a_day"] == round((2 * 20 + 22 * 2) / 24 * 0.008 * 1.5 * 730, 2)

@@ -24,7 +24,7 @@ def parse_order(body: bytes) -> dict:
     """The orders contract: item 1-100 chars, quantity an integer 1-1000, nothing else."""
     try:
         data = json.loads(body or b"null")
-    except (ValueError, UnicodeDecodeError) as e:
+    except (ValueError, RecursionError) as e:  # not JSON, not UTF-8, or thousands of nested brackets
         raise Invalid("body must be JSON") from e
     if not isinstance(data, dict):
         raise Invalid("body must be a JSON object")

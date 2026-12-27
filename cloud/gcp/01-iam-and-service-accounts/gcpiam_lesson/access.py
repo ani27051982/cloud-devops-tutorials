@@ -7,6 +7,8 @@ the request names every attachment point it sits under (project, bucket, service
 account), and a binding on any of them can grant the permission. Deny policies are
 checked before any allow and win over it. Conditions are evaluated with cel.py;
 a condition that cannot be evaluated never grants (and, in a deny rule, still denies).
+Allow bindings may test names, types, times and tags; deny rules only the resource's tags,
+which it inherits from everything it sits under.
 """
 
 from __future__ import annotations
@@ -80,10 +82,10 @@ def member_matches(member: str, principal: str, attributes: dict, groups: dict[s
     if member.startswith("principal://goog/subject/"):
         return mail == member.rsplit("/", 1)[1]
     if member.startswith("principalSet://iam.googleapis.com/") and principal.startswith("principal://iam.googleapis.com/"):
-        pool = member.split("/workloadIdentityPools/")[1].split("/")[0]
-        if principal.split("/workloadIdentityPools/")[1].split("/")[0] != pool:
-            return False
-        rest = member.split(f"/workloadIdentityPools/{pool}/", 1)[1]
+        project, path = member.split("/workloadIdentityPools/", 1)
+        pool, rest = path.split("/", 1)
+        if not principal.startswith(f"{project.replace('principalSet:', 'principal:', 1)}/workloadIdentityPools/{pool}/"):
+            return False  # another pool, or a pool of the same name in another project
         if rest == "*":
             return True
         if rest.startswith("attribute."):
@@ -92,19 +94,20 @@ def member_matches(member: str, principal: str, attributes: dict, groups: dict[s
     return False
 
 
-def condition_env(request: dict) -> dict:
+def condition_env(request: dict, tags: dict[str, str] | None = None) -> dict:
     when = timestamp(request["time"]) if request.get("time") else datetime.now(timezone.utc)
     r = request["resource"]
     return {"request": {"time": when},
-            "resource": {"name": r["name"], "type": r.get("type", ""), "service": r.get("type", "").split("/")[0]}}
+            "resource": {"name": r["name"], "type": r.get("type", ""), "service": r.get("type", "").split("/")[0],
+                         "tags": tags or {}}}
 
 
-def condition_holds(condition: dict | None, request: dict) -> bool | None:
+def condition_holds(condition: dict | None, request: dict, tags: dict[str, str] | None = None) -> bool | None:
     """True/False, or None when the expression cannot be evaluated."""
     if not condition:
         return True
     try:
-        return evaluate(condition["expression"], condition_env(request))
+        return evaluate(condition["expression"], condition_env(request, tags))
     except CelError:
         return None
 
@@ -114,6 +117,7 @@ def decide(policies: dict, request: dict) -> dict:
     principal, attrs = request["principal"], request.get("attributes", {})
     groups = policies.get("groups", {})
     perm = request["permission"]
+    tags = {k: v for at in request["within"] for k, v in policies.get("tags", {}).get(at, {}).items()}
 
     for i, rule in enumerate(policies.get("deny", [])):
         if perm not in (v2_permission(p) for p in rule["deniedPermissions"]):
@@ -122,7 +126,7 @@ def decide(policies: dict, request: dict) -> dict:
             continue
         if any(member_matches(m, principal, attrs, groups) for m in rule.get("exceptionPrincipals", [])):
             continue
-        if condition_holds(rule.get("denialCondition"), request) is False:
+        if condition_holds(rule.get("denialCondition"), request, tags) is False:
             continue  # unknown (None) still denies: deny rules fail closed
         return {"decision": "DENY", "by": f"deny rule {i + 1}: {rule['description']}"}
 
@@ -132,6 +136,6 @@ def decide(policies: dict, request: dict) -> dict:
                 continue
             if not any(member_matches(m, principal, attrs, groups) for m in b["members"]):
                 continue
-            if condition_holds(b.get("condition"), request):
+            if condition_holds(b.get("condition"), request, tags):
                 return {"decision": "ALLOW", "by": f"{b['role']} on {at}"}
     return {"decision": "DENY", "by": "no binding grants it"}

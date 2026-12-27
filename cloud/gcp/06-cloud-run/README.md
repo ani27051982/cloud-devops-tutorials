@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Google Cloud project: the service YAML is checked statically and the same container runs locally the way Cloud Run runs it (PORT injected from `containerPort`, traffic after the startup probe, SIGKILL 10 s after SIGTERM). `make test` from inside this folder (17 unit and regression tests, 5 integration tests that run the container, about 20 seconds).
+> Python 3.13, PyYAML 6.0.5, Docker, the orders image built from [apps/orders/go](../../../apps/orders/go/), pytest 9.2.0. No Google Cloud project: the service YAML is checked statically and the same container runs locally the way Cloud Run runs it (PORT injected from `containerPort`, traffic after the startup probe, SIGKILL 10 s after SIGTERM). `make test` from inside this folder (26 unit and regression tests, 5 integration tests that run the container, about 20 seconds).
 
 Builds on [01-iam-and-service-accounts](../01-iam-and-service-accounts/) (the `orders-api` service account and its Secret Manager grant) and the orders service in [apps/orders](../../../apps/orders/). Equivalents: [aws/06-ecs-fargate](../../aws/06-ecs-fargate/), [azure/06-container-apps](../../azure/06-container-apps/). Related in engineering-tutorials: [system-design/scalability/stateless-services](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/stateless-services), [system-design/scalability/auto-scaling](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/scalability/auto-scaling) and [system-design/architectures/serverless](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/architectures/serverless).
 
@@ -61,7 +61,7 @@ The first draft (`service/first-draft.yaml`) is what `gcloud run deploy` with de
 - Listen on `$PORT`; never set `PORT`; probes on `containerPort`.
 - Startup probe tolerating at least 30 s of warm-up; liveness on `/healthz/live` only.
 - `DRAIN_DELAY_SECONDS + SHUTDOWN_GRACE_SECONDS` at most 9 s (10 s window, 1 s margin).
-- At least 1 vCPU for concurrency above 1; vCPUs matching the memory size (more than 4 GiB: 2, more than 8 GiB: 4, more than 16 GiB: 6).
+- At least 1 vCPU for concurrency above 1; vCPUs matching the memory size (more than 512 MiB: 0.5, more than 1 GiB: 1, more than 4 GiB: 2, more than 8 GiB: 4, more than 16 GiB: 6, more than 24 GiB: 8).
 - Request timeout no longer than callers wait (60 s); `minScale` at least 1; an explicit `maxScale`.
 
 ## How it works
@@ -70,7 +70,7 @@ The first draft (`service/first-draft.yaml`) is what `gcloud run deploy` with de
 
 ```yaml
 autoscaling.knative.dev/minScale: "1"   # one warm instance, no cold start after idle
-autoscaling.knative.dev/maxScale: "20"  # 20 x pool of 5 = 100 database connections at most
+autoscaling.knative.dev/maxScale: "20"  # 20 x pool of 10 = 200 database connections
 containerConcurrency: 80                # requests per instance before the autoscaler adds one
 ports:
   - containerPort: 9090                 # Cloud Run sets PORT=9090; the app reads it
@@ -83,9 +83,9 @@ livenessProbe:                          # "is the process stuck", never the data
   httpGet: {path: /healthz/live, port: 9090}
 ```
 
-There is no readiness probe: Cloud Run stops routing to an instance when it sends SIGTERM, so the drain delay that a Kubernetes-style platform needs (see [azure/06-container-apps](../../azure/06-container-apps/)) is wasted time here and is set to 0.
+The file sets no readiness probe, which Cloud Run offers for instances that can become unready later. For shutdown none is needed: Cloud Run stops routing to an instance when it sends SIGTERM, so the drain delay that a Kubernetes-style platform needs (see [azure/06-container-apps](../../azure/06-container-apps/)) is wasted time here and is set to 0.
 
-**The checker** (`run_lesson/checks.py`) reads the YAML against the platform's rules (CR001 to CR015). `capacity()` turns the scale settings into commitments (`make capacity`): 1 to 20 instances, 1,600 requests in flight at most, 100 database connections at max scale with a pool of 5, 1 vCPU always on.
+**The checker** (`run_lesson/checks.py`) reads the YAML against the platform's rules (CR001 to CR015). `capacity()` turns the scale settings into commitments (`make capacity`): 1 to 20 instances, 1,600 requests in flight at most, 200 database connections at max scale with the orders service's pool of 10, 1 vCPU always on. The limit holds per revision: right after a deploy the old and the new revision together can hold up to twice as many, and in a spike Cloud Run may pass the limit for a short time, so leave room below the database's own limit.
 
 **The local run** (`tests/integration/`) starts the orders image with the YAML's env and `PORT=9090`, as Cloud Run would, then replays the probes with `run_lesson/probes.py` (poll every `periodSeconds`, pass on the first 200 to 399, fail after `failureThreshold` in a row) and stops the container with `docker stop -t 10`, which is Cloud Run's SIGTERM-then-SIGKILL.
 

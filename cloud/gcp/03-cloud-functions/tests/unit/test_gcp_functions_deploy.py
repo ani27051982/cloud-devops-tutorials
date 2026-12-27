@@ -19,6 +19,11 @@ def test_first_draft():
     assert codes == ["GF001", "GF002", "GF003", "GF004", "GF005", "GF007", "GF008", "GF009"]
 
 
+@pytest.mark.parametrize("runtime,want", [("python314", []), ("python311", []), ("python310", ["GF002"])])
+def test_current_runtimes(runtime, want):
+    assert [p.split()[0] for p in check_function(deploy_config("create-order") | {"runtime": runtime})] == want
+
+
 def test_event_trigger_without_retry():
     f = deploy_config("on-order-created") | {"trigger": {"topic": "order-created", "retry": False}}
     assert [p.split()[0] for p in check_function(f)] == ["GF006"]

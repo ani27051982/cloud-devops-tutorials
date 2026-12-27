@@ -77,6 +77,19 @@ def test_upload_delete_undelete_and_roll_back(aws):
     assert len(versions(s3, "exports-b", "exports/day.csv")) == 3
 
 
+def test_the_history_of_a_key_is_complete_beyond_one_page(aws, monkeypatch):
+    s3, key_arn = aws
+    apply_baseline(s3, "exports-c", REGION, key_arn, with_policy=False)
+    written = [upload_export(s3, "exports-c", "exports/day.csv", b"%d" % i, key_arn)["VersionId"] for i in range(5)]
+    real = s3._make_api_call  # S3 answers at most 1,000 entries a page; two make the same point
+
+    def small_pages(operation, params):
+        return real(operation, {**params, "MaxKeys": 2} if operation == "ListObjectVersions" else params)
+
+    monkeypatch.setattr(s3, "_make_api_call", small_pages)
+    assert {v["id"] for v in versions(s3, "exports-c", "exports/day.csv")} == set(written)
+
+
 def test_presigned_urls_are_bounded(aws):
     s3, _ = aws
     assert url_expiry_seconds(presign_get(s3, "b", "exports/a.csv", expires=60)) == 60

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-SUPPORTED_RUNTIMES = {"python311", "python312", "python313"}
+SUPPORTED_RUNTIMES = {"python311", "python312", "python313", "python314"}
 SECRETISH = re.compile(r"(TOKEN|SECRET|PASSWORD|KEY)$")
 DEFAULT_SA = re.compile(r"(-compute@developer\.gserviceaccount\.com|@appspot\.gserviceaccount\.com)$")
 HTTP_TIMEOUT = 60  # what our clients and the load balancer wait

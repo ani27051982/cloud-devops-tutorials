@@ -84,6 +84,15 @@ def test_plain_secret_value(app):
     assert check_app(app) == ["secret database-url: reference Key Vault (keyVaultUrl + identity), do not store the value"]
 
 
+@pytest.mark.parametrize("name,value,leaks", [
+    ("DB_PASSWORD", "hunter2", True), ("PAYMENT_API_KEY", "sk-123", True), ("CONNECTION_STRING", "Server=db;Pwd=x", True),
+    ("DATABASE_URL", "postgres://orders:example@db:5432/orders", True),
+    ("AZURE_STORAGE_ACCOUNT_URL", "https://stordersexports.blob.core.windows.net", False), ("GREETING", "hello", False)])
+def test_secrets_in_plain_env(app, name, value, leaks):
+    container(app)["env"].append({"name": name, "value": value})
+    assert check_app(app) == ([f"orders: {name} in plain env; use secretRef"] if leaks else [])
+
+
 def test_max_below_min(app):
     app["properties"]["template"]["scale"]["maxReplicas"] = 1
     assert check_app(app) == ["maxReplicas below minReplicas"]

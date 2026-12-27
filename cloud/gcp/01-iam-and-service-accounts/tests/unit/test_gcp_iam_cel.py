@@ -8,7 +8,8 @@ import pytest
 from gcpiam_lesson.cel import CelError, evaluate, timestamp
 
 ENV = {"request": {"time": timestamp("2026-12-18T10:00:00Z")},
-       "resource": {"name": "projects/_/buckets/orders-exports/objects/finance/q4.csv", "type": "storage.googleapis.com/Object"},
+       "resource": {"name": "projects/_/buckets/orders-exports/objects/finance/q4.csv", "type": "storage.googleapis.com/Object",
+                    "tags": {"orders-prod/data": "exports"}},
        "assertion": {"repository": "acme/orders", "ref": "refs/heads/main", "repository_owner_id": "4711"}}
 
 
@@ -24,6 +25,8 @@ ENV = {"request": {"time": timestamp("2026-12-18T10:00:00Z")},
     ('(false || true) && true', True),
     ("assertion.repository.contains('orders')", True),
     ('1 < 2', True),
+    ('resource.matchTag("orders-prod/data", "exports")', True),
+    ('resource.matchTag("orders-prod/data", "logs") || resource.matchTag("orders-prod/env", "prod")', False),
 ])
 def test_expressions(expr, want):
     assert evaluate(expr, ENV) is want
@@ -38,6 +41,13 @@ def test_expressions(expr, want):
     'resource.name == "a" &&',               # truncated
     'resource.name == "a" ) ',               # stray token
     'resource.name == `a`',                  # unreadable
+    'request.time < timestamp("tomorrow")',  # not RFC 3339
+    'request.time < timestamp("2027-01-01T00:00:00")',  # no time zone: not RFC 3339 either
+    'request.time < timestamp(2027)',        # timestamp of a number
+    '"a" in "abc"',                          # in needs a list
+    'resource.name.startsWith(1)',           # method on the wrong type
+    'resource.matchTag("orders-prod/data")',  # matchTag needs key and value
+    '(' * 3000,                              # deeper than the parser can go
 ])
 def test_unsupported_is_an_error_not_false(expr):
     with pytest.raises(CelError):

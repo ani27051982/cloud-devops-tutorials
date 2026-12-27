@@ -12,7 +12,7 @@ from iam_policy import Policy, Request, evaluate  # the evaluator from lesson 01
 from s3_lesson import config
 from s3_lesson.bucket import presign_get, presign_put, url_expiry_seconds
 from s3_lesson.checks import check_bucket_policy, check_encryption, check_lifecycle
-from s3_lesson.cost import storage_class_at
+from s3_lesson.cost import monthly_bill, storage_class_at
 
 BUCKET = "orders-exports-123456789012"
 KEY_ARN = "arn:aws:kms:eu-west-1:123456789012:key/1111aaaa-2222-bbbb-3333-cccc4444dddd"
@@ -30,8 +30,8 @@ def test_public_access_block_has_all_four_switches_on():
 
 
 @pytest.mark.parametrize("mutate,expected", [
-    (lambda r: r["Transitions"].__setitem__(0, {"Days": 7, "StorageClass": "STANDARD_IA"}),
-     "STANDARD_IA needs objects at least 30 days old, not 7"),
+    (lambda r: r["NoncurrentVersionExpiration"].update(NewerNoncurrentVersions=3),
+     "NewerNoncurrentVersions 3 keeps the last versions of every expired object forever"),
     (lambda r: r["Transitions"].__setitem__(1, {"Days": 45, "StorageClass": "GLACIER_IR"}),
      "leaves STANDARD_IA after 15 d, billed for 30 d"),
     (lambda r: r["Transitions"].reverse(), "transitions must go down the waterfall"),
@@ -42,6 +42,13 @@ def test_broken_lifecycles_are_caught(mutate, expected):
     cfg = copy.deepcopy(config("lifecycle"))
     mutate(cfg["Rules"][0])
     assert any(expected in p for p in check_lifecycle(cfg)), check_lifecycle(cfg)
+
+
+def test_an_early_move_to_standard_ia_is_accepted():
+    """Since July 2026 S3 takes transitions to the IA classes from day 0; before, it refused them under 30 days."""
+    cfg = copy.deepcopy(config("lifecycle"))
+    cfg["Rules"][0]["Transitions"][0]["Days"] = 0
+    assert check_lifecycle(cfg) == []
 
 
 def test_missing_multipart_abort_is_caught():
@@ -106,3 +113,13 @@ def test_storage_class_by_age():
     tr = config("lifecycle")["Rules"][0]["Transitions"]
     assert [storage_class_at(a, tr) for a in (0, 29, 30, 89, 90, 364)] == [
         "STANDARD", "STANDARD", "STANDARD_IA", "STANDARD_IA", "GLACIER_IR", "GLACIER_IR"]
+
+
+def test_an_expired_export_is_billed_until_its_noncurrent_version_is_deleted():
+    """On a versioned bucket, Expiration only adds a delete marker: the data stays as a noncurrent version."""
+    rule = copy.deepcopy(config("lifecycle")["Rules"][0])
+    assert monthly_bill(rule, 50, 2000, 365)["gb_by_class"]["GLACIER_IR"] == 275 * 50
+    assert monthly_bill(rule, 50, 2000, 425) == monthly_bill(rule, 50, 2000, 2000)  # flat from 365 + 60 days on
+    assert monthly_bill(rule, 50, 2000, 425)["gb_by_class"]["GLACIER_IR"] == (275 + 60) * 50
+    rule["NoncurrentVersionExpiration"]["NewerNoncurrentVersions"] = 3  # every export has only one old version
+    assert monthly_bill(rule, 50, 2000, 2000)["gb_by_class"]["GLACIER_IR"] == (2000 - 90) * 50

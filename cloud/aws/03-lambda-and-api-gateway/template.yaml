@@ -35,8 +35,8 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       DefaultRouteSettings:
-        ThrottlingBurstLimit: 200
-        ThrottlingRateLimit: 100
+        ThrottlingBurstLimit: 400
+        ThrottlingRateLimit: 400
       AccessLogSettings:
         DestinationArn: !GetAtt AccessLogs.Arn
         Format: '{"requestId":"$context.requestId","status":"$context.status","latency":"$context.integrationLatency","route":"$context.routeKey"}'

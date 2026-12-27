@@ -19,7 +19,7 @@ from google.cloud.firestore_v1.base_query import FieldFilter
 TRANSITIONS = {"NEW": {"PAID", "CANCELLED"}, "PAID": {"SHIPPED", "REFUNDED"}, "SHIPPED": set(),
                "CANCELLED": set(), "REFUNDED": set()}
 # Operations per commit. Firestore no longer caps a batch at 500 writes, but a commit must stay
-# under the 10 MiB request limit and holds its documents' locks until it finishes; small
+# under the 18 MiB request limit and holds its documents' locks until it finishes; small
 # commits keep both in check. For millions of writes use BulkWriter (parallel, throttled).
 BATCH_LIMIT = 500
 

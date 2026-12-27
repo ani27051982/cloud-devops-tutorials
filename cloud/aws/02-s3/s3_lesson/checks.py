@@ -3,9 +3,10 @@
 Author: Animesh Kumar Dubey
 
 Each function returns a list of problems (empty = fine). The minimums are S3's own:
-an object must be 30 days old before it can move to STANDARD_IA or ONEZONE_IA, and
 STANDARD_IA / ONEZONE_IA / GLACIER_IR bill at least 30 / 30 / 90 days of storage, so a
-transition or expiration earlier than that pays for days you do not use.
+transition or expiration earlier than that pays for days you do not use. How young an
+object may be when it moves to an IA class is not checked: S3 asked for 30 days until
+July 2026 and accepts day 0 since.
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ CLASSES = {
     "GLACIER": (5, 90),
     "DEEP_ARCHIVE": (6, 180),
 }
-MIN_AGE_FOR_IA = 30
 
 
 def check_lifecycle(cfg: dict, versioned: bool = True) -> list[str]:
@@ -44,6 +44,9 @@ def check_lifecycle(cfg: dict, versioned: bool = True) -> list[str]:
                 problems.append(f"{rid}: expires at {exp} d but {last['StorageClass']} bills until {billed_until} d")
         if versioned and "Transitions" in rule and "NoncurrentVersionExpiration" not in rule:
             problems.append(f"{rid}: versioned bucket without NoncurrentVersionExpiration keeps every version forever")
+        keep = rule.get("NoncurrentVersionExpiration", {}).get("NewerNoncurrentVersions")
+        if versioned and exp is not None and keep:
+            problems.append(f"{rid}: NewerNoncurrentVersions {keep} keeps the last versions of every expired object forever")
     if not has_abort:
         problems.append("no AbortIncompleteMultipartUpload: abandoned multipart parts are billed forever")
     return problems
@@ -54,8 +57,6 @@ def _check_transitions(rid: str, transitions: list[dict], days_key: str) -> list
     for t in transitions:
         cls, days = t["StorageClass"], t[days_key]
         rank, _ = CLASSES[cls]
-        if cls in ("STANDARD_IA", "ONEZONE_IA") and days < MIN_AGE_FOR_IA:
-            out.append(f"{rid}: {cls} needs objects at least {MIN_AGE_FOR_IA} days old, not {days}")
         if days <= prev_days or rank <= prev_rank:
             out.append(f"{rid}: transitions must go down the waterfall with increasing days ({cls} at {days})")
         min_stay = CLASSES[prev_cls][1]

@@ -47,7 +47,9 @@ class FakeBlob:
     def acquire_lease(self, lease_duration):
         blob = self.container.blobs[self.name]
         if blob["lease"]:
-            raise HttpResponseError(message="LeaseAlreadyPresent")
+            taken = HttpResponseError(message="There is already a lease present.")
+            taken.error_code = "LeaseAlreadyPresent"  # the SDK sets it from the x-ms-error-code header
+            raise taken
         blob["lease"] = lease_duration
         return SimpleNamespace(release=lambda: blob.update(lease=None))
 

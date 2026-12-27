@@ -28,6 +28,7 @@ def test_same_key_same_id_and_no_key_random():
     ({"customerId": "c", "lines": [{"qty": 1, "unitPriceCents": 1}]}, None),
     ({"customerId": "c", "lines": [{"sku": "a", "qty": 0, "unitPriceCents": 1}]}, None),
     ({"customerId": "c", "lines": [{"sku": "a", "qty": 1, "unitPriceCents": 1.5}]}, None),
+    ({"customerId": "c", "lines": [{"sku": "a", "qty": True, "unitPriceCents": 1}]}, None),  # a bool is an int in Python
     ({"customerId": "c", "lines": [{"sku": "a", "qty": 1, "unitPriceCents": 1}] * 51}, None),
     (GOOD, "short"),
 ])
@@ -54,7 +55,8 @@ def test_duplicate_delivery_runs_once():
 
 
 @pytest.mark.parametrize("bad", [b"not json", b'{"type": "order.cancelled"}', b"[]",
-                                 b'{"type": "order.created"}', b'{"type": "order.created", "orderId": ["o-1"]}'])
+                                 b'{"type": "order.created"}', b'{"type": "order.created", "orderId": ["o-1"]}',
+                                 b"[" * 100_000])
 def test_malformed_is_acknowledged_not_retried(bad):
     seen = set()
     assert handle_created(bad, seen) == "rejected" and seen == set()

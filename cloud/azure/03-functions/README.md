@@ -4,7 +4,7 @@
 
 Author: Animesh Kumar Dubey
 
-> Python 3.13, azure-functions 2.4.0, the Functions host image `mcr.microsoft.com/azure-functions/python:4.1056.250-2-python3.13`, Azurite 3.38.0, azure-storage-blob 12.31.1 and azure-storage-queue 12.18.2 for the test's own checks, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (23 unit and regression tests, 6 integration tests; the integration tests build the image, about 1 minute the first time).
+> Python 3.13, azure-functions 2.4.0, the Functions host image `mcr.microsoft.com/azure-functions/python:4.1056.250-2-python3.13`, Azurite 3.38.0, azure-storage-blob 12.31.1 and azure-storage-queue 12.18.2 for the test's own checks, pytest 9.2.0. No Azure subscription. `make test` from inside this folder (24 unit and regression tests, 6 integration tests; the integration tests build the image, about 1 minute the first time).
 
 Builds on [02-blob-storage](../02-blob-storage/) (blobs and etags) and leads to [04-service-bus](../04-service-bus/) (a broker with sessions and dead-lettering instead of a storage queue). Equivalents: [aws/03-lambda-and-api-gateway](../../aws/03-lambda-and-api-gateway/), [gcp/03-cloud-functions](../../gcp/03-cloud-functions/). Related in engineering-tutorials: [system-design/architectures/serverless](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/architectures/serverless) and [system-design/messaging/dead-letter-queues](https://github.com/ani27051982/engineering-tutorials/tree/main/system-design/messaging/dead-letter-queues).
 
@@ -28,7 +28,7 @@ sequenceDiagram
   Note over Q,S: an exception: message visible again after 10 s, after 5 dequeues to order-events-poison
   C->>G: GET /api/orders/{id}
   G->>B: [blob input binding]
-  G-->>C: 200 document, or 404 when the binding gives None
+  G-->>C: 200 document, or 404 when the binding gives no content
 ```
 
 ## The problem
@@ -105,7 +105,7 @@ To run it by hand: `docker run -p 8080:80 -e AzureWebJobsStorage="<Azurite conne
 
 | Test file | Level | Proves |
 |---|---|---|
-| `tests/unit/test_azure_functions_app.py` | unit | four functions with their triggers; POST answers 202 and queues the event; 9 invalid bodies are 400 with nothing queued; idempotent ids; queue event to document; a bad event raises (so the host retries); GET 200 or 404; binding annotations are types the worker accepts |
+| `tests/unit/test_azure_functions_app.py` | unit | four functions with their triggers; POST answers 202 and queues the event; 10 invalid bodies are 400 with nothing queued; idempotent ids; queue event to document; a bad event raises (so the host retries); GET 200, or 404 when the blob is missing or still empty; binding annotations are types the worker accepts |
 | `tests/unit/test_azure_functions_settings.py` | unit | extension bundle range; timeout and retry bounds; sampling keeps requests and exceptions; pinned app requirements; blob paths use `{id}`; no committed `local.settings.json` |
 | `tests/regression/test_azure_functions_bindings.py` | regression | the `function.json` of every function |
 | `tests/integration/test_azure_functions_in_host.py` | integration | in the Functions host with Azurite: the host indexes all four functions; no key is 401; POST flows through the queue into a blob and GET reads it; three retries with one key are one order and one blob; 400 and 404; a poison message reaches `order-events-poison` after the retries |
