@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="644" viewBox="0 0 1490 644" font-family="DejaVu Sans, Verdana, sans-serif">
-<rect width="1490" height="644" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="667" viewBox="0 0 1490 667" font-family="DejaVu Sans, Verdana, sans-serif">
+<rect width="1490" height="667" fill="white"/>
 <text x="40.0" y="46.3" font-size="24" font-weight="bold" fill="#1d2430">RBAC and ServiceAccounts - one identity per job, one Role per identity, no token unless asked for</text>
 <text x="40.0" y="76.0" font-size="15" fill="#4a5565">kubectl auth can-i asks the API server's authorizer for each ServiceAccount; only config-check carries a token, projected and short-lived.</text>
 <rect x="40.0" y="99.0" width="300.0" height="420.0" rx="16" fill="#fafbfc" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
@@ -33,53 +33,56 @@
 <text x="823.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">Role config-reader</text>
 <text x="823.0" y="197.1" font-size="13" fill="#4a5565">get configmaps</text>
 <text x="823.0" y="216.1" font-size="13" fill="#4a5565">resourceNames: orders-config</text>
-<rect x="805.0" y="265.0" width="250.0" height="96.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<rect x="805.0" y="265.0" width="250.0" height="115.0" rx="12" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
 <text x="823.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Role deployer</text>
 <text x="823.0" y="319.1" font-size="13" fill="#4a5565">read deployments, rs, pods</text>
 <text x="823.0" y="338.1" font-size="13" fill="#4a5565">patch/update orders (+ /scale)</text>
-<rect x="1175.0" y="143.0" width="250.0" height="96.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="823.0" y="357.1" font-size="13" fill="#4a5565">pod template not restricted</text>
+<rect x="1175.0" y="143.0" width="250.0" height="115.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
 <text x="1193.0" y="171.9" font-size="16" font-weight="bold" fill="#1d2430">allowed</text>
 <text x="1193.0" y="197.1" font-size="13" fill="#4a5565">get orders-config</text>
 <text x="1193.0" y="216.1" font-size="13" fill="#4a5565">scale + rollout orders</text>
-<rect x="1175.0" y="265.0" width="250.0" height="134.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="1193.0" y="293.9" font-size="16" font-weight="bold" fill="#1d2430">Forbidden (403)</text>
-<text x="1193.0" y="319.1" font-size="13" fill="#4a5565">orders-flags</text>
-<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">list configmaps</text>
-<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">secrets, pods/exec, delete</text>
-<text x="1193.0" y="376.1" font-size="13" fill="#4a5565">other namespaces</text>
+<text x="1193.0" y="235.1" font-size="13" fill="#4a5565">orders pods that mount a Secret</text>
+<rect x="1175.0" y="284.0" width="250.0" height="134.0" rx="12" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="1193.0" y="312.9" font-size="16" font-weight="bold" fill="#1d2430">Forbidden (403)</text>
+<text x="1193.0" y="338.1" font-size="13" fill="#4a5565">orders-flags</text>
+<text x="1193.0" y="357.1" font-size="13" fill="#4a5565">list configmaps</text>
+<text x="1193.0" y="376.1" font-size="13" fill="#4a5565">get secrets, pods/exec, delete</text>
+<text x="1193.0" y="395.1" font-size="13" fill="#4a5565">other namespaces</text>
 <polyline points="315.0,191.0 375.0,191.0 375.0,202.0 435.0,202.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,202.0 425.0,207.0 425.0,197.0" fill="#3d4756"/>
 <polyline points="315.0,313.0 435.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="435.0,313.0 425.0,318.0 425.0,308.0" fill="#3d4756"/>
 <polyline points="685.0,202.0 745.0,202.0 745.0,191.0 805.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="805.0,191.0 795.0,196.0 795.0,186.0" fill="#3d4756"/>
-<polyline points="685.0,313.0 805.0,313.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="805.0,313.0 795.0,318.0 795.0,308.0" fill="#3d4756"/>
-<polyline points="1055.0,191.0 1175.0,191.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,191.0 1165.0,196.0 1165.0,186.0" fill="#3d4756"/>
-<polyline points="1055.0,281.0 1099.0,281.0 1099.0,223.0 1175.0,223.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,223.0 1165.0,228.0 1165.0,218.0" fill="#3d4756"/>
-<polyline points="1055.0,191.0 1115.0,191.0 1115.0,332.0 1175.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,332.0 1165.0,337.0 1165.0,327.0" fill="#3d4756"/>
-<polyline points="1055.0,313.0 1115.0,313.0 1115.0,332.0 1175.0,332.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,332.0 1165.0,337.0 1165.0,327.0" fill="#3d4756"/>
-<polyline points="315.0,403.0 375.0,403.0 1115.0,403.0 1115.0,364.0 1175.0,364.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1175.0,364.0 1165.0,369.0 1165.0,359.0" fill="#3d4756"/>
+<polyline points="685.0,313.0 745.0,313.0 745.0,322.5 805.0,322.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="805.0,322.5 795.0,327.5 795.0,317.5" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1115.0,191.0 1115.0,200.5 1175.0,200.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,200.5 1165.0,205.5 1165.0,195.5" fill="#3d4756"/>
+<polyline points="1055.0,290.5 1099.0,290.5 1099.0,232.5 1175.0,232.5" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,232.5 1165.0,237.5 1165.0,227.5" fill="#3d4756"/>
+<polyline points="1055.0,191.0 1115.0,191.0 1115.0,351.0 1175.0,351.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,351.0 1165.0,356.0 1165.0,346.0" fill="#3d4756"/>
+<polyline points="1055.0,322.5 1115.0,322.5 1115.0,351.0 1175.0,351.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,351.0 1165.0,356.0 1165.0,346.0" fill="#3d4756"/>
+<polyline points="315.0,403.0 375.0,403.0 1115.0,403.0 1115.0,383.0 1175.0,383.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1175.0,383.0 1165.0,388.0 1165.0,378.0" fill="#3d4756"/>
 <rect x="317.0" y="379.0" width="61.0" height="20" fill="white"/>
 <text x="321.0" y="392.2" font-size="12" fill="#4a5565">anything</text>
 <text x="40.0" y="557.0" font-size="15" fill="#4a5565">- No ClusterRoles, no wildcards, no Secrets, and resourceNames only on verbs it can actually restrict.</text>
-<text x="40.0" y="592.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
-<rect x="150.0" y="580.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
-<text x="184.0" y="592.1" font-size="13" fill="#1d2430">Identities (ServiceAccounts)</text>
-<rect x="392.0" y="580.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
-<text x="426.0" y="592.1" font-size="13" fill="#1d2430">RoleBindings</text>
-<rect x="535.9" y="580.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
-<text x="569.9" y="592.1" font-size="13" fill="#1d2430">Roles</text>
-<rect x="630.7" y="580.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
-<text x="664.7" y="592.1" font-size="13" fill="#1d2430">API server says</text>
-<polyline points="150.0,612.0 190.0,612.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="190.0,612.0 180.0,617.0 180.0,607.0" fill="#3d4756"/>
-<text x="200.0" y="616.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
-<rect x="563.8" y="604.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="597.8" y="616.1" font-size="13" fill="#1d2430">one group of boxes</text>
+<text x="40.0" y="580.0" font-size="15" fill="#4a5565">- RBAC does not read the pod template. Who may patch a Deployment can use any Secret or ServiceAccount in its namespace; limit that with namespaces, admission policy or GitOps.</text>
+<text x="40.0" y="615.1" font-size="13" font-weight="bold" fill="#1d2430">Color key</text>
+<rect x="150.0" y="603.0" width="26.0" height="16.0" rx="4" fill="#f3f5f8" stroke="#5f6b7a" stroke-width="2.0"/>
+<text x="184.0" y="615.1" font-size="13" fill="#1d2430">Identities (ServiceAccounts)</text>
+<rect x="392.0" y="603.0" width="26.0" height="16.0" rx="4" fill="#f0eafd" stroke="#6b46c1" stroke-width="2.0"/>
+<text x="426.0" y="615.1" font-size="13" fill="#1d2430">RoleBindings</text>
+<rect x="535.9" y="603.0" width="26.0" height="16.0" rx="4" fill="#e8f1fb" stroke="#2f6fb0" stroke-width="2.0"/>
+<text x="569.9" y="615.1" font-size="13" fill="#1d2430">Roles</text>
+<rect x="630.7" y="603.0" width="26.0" height="16.0" rx="4" fill="#e7f6ee" stroke="#2e8b57" stroke-width="2.0"/>
+<text x="664.7" y="615.1" font-size="13" fill="#1d2430">API server says</text>
+<polyline points="150.0,635.0 190.0,635.0" fill="none" stroke="#3d4756" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="190.0,635.0 180.0,640.0 180.0,630.0" fill="#3d4756"/>
+<text x="200.0" y="639.1" font-size="13" fill="#1d2430">a call, data or the next step, in the arrow's direction</text>
+<rect x="563.8" y="627.0" width="26.0" height="16.0" rx="4" fill="white" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="597.8" y="639.1" font-size="13" fill="#1d2430">one group of boxes</text>
 </svg>

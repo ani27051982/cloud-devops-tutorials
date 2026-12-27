@@ -87,6 +87,30 @@ def test_impersonated_requests(ns):
         assert denied.returncode != 0 and "forbidden" in denied.stderr.lower(), (args, denied.stderr)
 
 
+def test_rbac_does_not_look_inside_the_pod_template(ns):
+    """The limit of the deployer Role: it cannot get a Secret, and may still deploy pods that use it.
+
+    A server-side dry run passes authentication, RBAC and admission and stores nothing,
+    so this shows the API server's decision without starting a pod.
+    """
+    kubectl("create", "secret", "generic", "db-password", "-n", ns, "--from-literal=password=dev-only")
+    denied = kubectl("get", "secret", "db-password", "-n", ns, sa(ns, "deployer"), check=False)
+    assert denied.returncode != 0 and "forbidden" in denied.stderr.lower(), denied.stderr
+
+    template = {"spec": {"template": {"spec": {
+        "serviceAccountName": "config-reader",
+        "volumes": [{"name": "db", "secret": {"secretName": "db-password"}}]}}}}
+    patch = ["patch", "deployment", "orders", "-n", ns, "--type=strategic", "-p", json.dumps(template),
+             "--dry-run=server", "-o", "json"]
+    spec = json.loads(kubectl(*patch, sa(ns, "deployer")).stdout)["spec"]["template"]["spec"]
+    assert spec["volumes"][0]["secret"]["secretName"] == "db-password"
+    assert spec["serviceAccountName"] == "config-reader"
+
+    denied = kubectl(*patch, sa(ns, "config-reader"), check=False)
+    assert denied.returncode != 0 and "forbidden" in denied.stderr.lower(), "without patch on the Deployment, no way in"
+    assert kl.jsonpath(ns, "deployment/orders", "{.spec.template.spec.serviceAccountName}") == "orders", "nothing stored"
+
+
 def test_orders_pods_have_no_api_token(ns):
     pods = json.loads(kubectl("get", "pods", "-n", ns, "-l", "app.kubernetes.io/name=orders", "-o", "json").stdout)
     assert pods["items"]

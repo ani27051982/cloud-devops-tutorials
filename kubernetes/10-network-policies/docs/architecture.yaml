@@ -32,4 +32,4 @@ arrows:
   - {from: foreign, to: deny, label: dropped at orders}
   - {from: dns, to: coredns}
 notes:
-  - Policies are additive allow-lists; the integration test first proves the CNI enforces them and skips with a message if it does not.
+  - Policies are additive allow-lists; the integration test first proves the CNI enforces them. A new pod's egress rules start a moment after the pod.

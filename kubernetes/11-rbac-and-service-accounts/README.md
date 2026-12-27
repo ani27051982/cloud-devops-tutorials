@@ -6,7 +6,7 @@ Author: Animesh Kumar Dubey
 
 Builds on [02-configmaps-and-secrets](../02-configmaps-and-secrets/) (the ConfigMaps an identity may or may not read) and pairs with [10-network-policies](../10-network-policies/) (who may reach a pod; this lesson is who may call the API server). Related in engineering-tutorials: [SQL security](https://github.com/ani27051982/engineering-tutorials/tree/main/databases/sql/security) (the same least-privilege idea with GRANT and roles in a database).
 
-![Three ServiceAccounts: config-reader and deployer each have one RoleBinding to one Role, which allows getting orders-config or scaling and rolling out orders; orders has no binding and no token; everything else is Forbidden](docs/architecture.png)
+![Three ServiceAccounts: config-reader and deployer each have one RoleBinding to one Role, which allows getting orders-config or scaling and rolling out orders; orders has no binding and no token; everything else is Forbidden, but no Role restricts what the orders pod template mounts](docs/architecture.png)
 
 *Rendered by [`../../tools/render_diagrams.py`](../../tools/render_diagrams.py) from [`docs/architecture.yaml`](docs/architecture.yaml) ([SVG](docs/architecture.svg)).*
 
@@ -18,7 +18,7 @@ flowchart LR
   RR --> Y[allowed]
   RD --> Y
   R -.orders-flags, list, secrets.-> N[403 Forbidden]
-  D -.delete, create, secrets, exec.-> N
+  D -.delete, create, get secrets, exec.-> N
 ```
 
 ## The problem
@@ -49,7 +49,7 @@ Audits of real clusters keep finding the same thing: most ServiceAccounts never 
 
 - three ServiceAccounts, all with `automountServiceAccountToken: false`; no workload runs as `default`;
 - `config-reader` may `get` the ConfigMap `orders-config` and nothing else;
-- `deployer` may read Deployments, ReplicaSets and Pods, and `patch`/`update` the Deployment `orders` and its `scale` subresource; it may not create, delete, read Secrets or exec;
+- `deployer` may read Deployments, ReplicaSets and Pods, and `patch`/`update` the Deployment `orders` and its `scale` subresource; it may not create, delete, exec or read Secrets through the API (it can still have the orders pods use a Secret, see "What the deployer Role does not limit");
 - `orders` has no RoleBinding and no token in its pods;
 - the Job `config-check` runs as `config-reader` with a projected token (`expirationSeconds: 600`) mounted read-only;
 - no ClusterRole, no wildcard, no `secrets`, no `escalate`/`bind`/`impersonate`; `resourceNames` never combined with `list`, `watch` or `create`.
@@ -83,6 +83,17 @@ rules:
 The authorizer checks the name for `get`, `update`, `patch` and `delete`. A `list` or `watch` request has no name, so a rule with `resourceNames` and `list` either matches nothing or, with a field selector, is easy to misread; `create` has no name yet. The unit test forbids the combination, and the integration test shows `list configmaps` is denied.
 
 **Subresources are separate resources.** `kubectl scale` patches `deployments/scale`, `kubectl exec` creates `pods/exec`, `kubectl logs` gets `pods/log`. The deployer Role names `deployments/scale` explicitly; it can read pods but `create pods/exec` is `no`.
+
+**What the deployer Role does not limit.** RBAC decides on the verb, the resource and the name. It does not read the object. `patch deployments/orders` therefore includes everything in the pod template: the image, the command, the ServiceAccount and the Secrets the pods mount. The kubelet, not the deployer, fetches a mounted Secret, so `get secrets` being Forbidden does not protect it: **whoever can change a Deployment can use every Secret and every ServiceAccount in its namespace**. The integration test shows both answers side by side, Forbidden for `get secret db-password` and accepted (as a server-side dry run) for a template that mounts it and runs as `config-reader`.
+
+`resourceNames` still earns its place: a leaked token reaches one Deployment in one namespace, cannot delete it and leaves a new revision in the history. No Role can go further, because a CI job that may set the image needs `patch` on the same object. What limits the rest:
+
+- **the namespace**: keep Secrets and powerful ServiceAccounts that orders does not need in another namespace; a pod can only use those in its own;
+- **admission policy**: a ValidatingAdmissionPolicy (CEL), Kyverno or Gatekeeper sees the object and the user, and can allow only named Secrets, ServiceAccounts and an image registry in the template;
+- **GitOps**: CI pushes a commit and holds no cluster credential; Argo CD in the cluster applies what was reviewed ([cicd/07](../../cicd/07-gitops-argocd/));
+- **short-lived tokens** (`kubectl create token deployer --duration=15m`), so a leaked one is soon useless.
+
+An external secret store helps with rotation and audit, but not here if it writes ordinary Kubernetes Secrets into the same namespace.
 
 **Subjects without a namespace.** A RoleBinding's ServiceAccount subject with no `namespace` means "in this binding's namespace", so `kubectl apply -n anything -k k8s` works. With a kustomize `namespace:` the subject gets the same namespace; the unit test checks both renders.
 
@@ -120,13 +131,14 @@ make clean
 |---|---|---|
 | unit | [`tests/unit/test_rbac_static.py`](tests/unit/test_rbac_static.py) | kubeconform strict; a small RBAC evaluator gives the expected 16-case matrix over the lesson's Roles; no ClusterRoles, wildcards, Secrets or escalation verbs; `resourceNames` never with list, watch or create; subjects follow the binding's namespace in both renders; no automatic token anywhere; the one token is projected, at most an hour and read-only |
 | regression | [`tests/regression/test_rbac_render.py`](tests/regression/test_rbac_render.py) | `k8s/` render equals [`golden/k8s.yaml`](tests/regression/golden/k8s.yaml) |
-| integration | [`tests/integration/test_rbac_cluster.py`](tests/integration/test_rbac_cluster.py) | on kind: 15 `kubectl auth can-i --as=system:serviceaccount:...` answers; both Roles stop at the namespace; impersonated reads, scale and rollout work and delete, secrets and create are Forbidden; orders pods carry no token volume or mount; the projected token's log is `own=200 other=403 list=403 secrets=403` |
+| integration | [`tests/integration/test_rbac_cluster.py`](tests/integration/test_rbac_cluster.py) | on kind: 15 `kubectl auth can-i --as=system:serviceaccount:...` answers; both Roles stop at the namespace; impersonated reads, scale and rollout work and delete, secrets and create are Forbidden; the limit of the deployer Role: `get secret` is Forbidden while a template that mounts the same Secret is accepted; orders pods carry no token volume or mount; the projected token's log is `own=200 other=403 list=403 secrets=403` |
 
 ## Failure modes
 
 | What breaks | How you see it | Fix |
 |---|---|---|
 | CI bound to `cluster-admin` | nothing fails, until a leaked token deletes a namespace | a Role per pipeline, bound in the namespaces it deploys to |
+| `patch` on a Deployment treated as harmless | nothing fails; `can-i get secrets` says `no` while a patched template may mount any Secret in the namespace | separate namespaces, an admission policy on the pod template, GitOps instead of a CI token |
 | Missing subresource | `deployments.apps "orders" is forbidden: ... cannot patch resource "deployments/scale"` | add `deployments/scale` (or `pods/log`, `pods/exec` deliberately) |
 | `resourceNames` with `list` | `list` returns Forbidden (or, with field selectors, more than expected) | grant `get` by name; list only when every object may be read |
 | Subject namespace wrong | Forbidden although the Role is right; `can-i` says `no` | omit the namespace for same-namespace SAs, or set it to the SA's namespace |
@@ -137,6 +149,6 @@ make clean
 ## Real-world notes
 
 - `kubectl auth can-i --list --as=...` and tools like `rbac-tool` and `rakkess` are how platform teams review access; many run `can-i` assertions like this lesson's in CI so a widened Role fails a test instead of passing review unnoticed.
-- Kubernetes forbids privilege escalation through RBAC itself: you cannot create a Role granting permissions you do not hold unless you have `escalate`, which is why that verb is treated like cluster-admin.
+- Kubernetes forbids privilege escalation through RBAC itself: you cannot create a Role granting permissions you do not hold unless you have `escalate`, which is why that verb is treated like cluster-admin. The rule covers Roles only: rights gained by running a pod as another ServiceAccount are not checked.
 - Operators need cluster-scoped read for their CRDs and namespaced write for what they create; controller-runtime's `+kubebuilder:rbac` markers generate exactly those rules from code (lesson 12 lists them by hand).
 - Since 1.24 no long-lived token Secrets are created automatically; when an external system (a CI runner outside the cluster) needs a token, `kubectl create token deployer --duration=15m` mints a short-lived one instead of a Secret that never expires.

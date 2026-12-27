@@ -18,12 +18,12 @@ columns:
     color: blue
     boxes:
       - {id: rr, title: Role config-reader, lines: ["get configmaps", "resourceNames: orders-config"]}
-      - {id: rd, title: Role deployer, lines: ["read deployments, rs, pods", "patch/update orders (+ /scale)"]}
+      - {id: rd, title: Role deployer, lines: ["read deployments, rs, pods", "patch/update orders (+ /scale)", "pod template not restricted"]}
   - name: API server says
     color: green
     boxes:
-      - {id: yes, title: allowed, lines: ["get orders-config", "scale + rollout orders"]}
-      - {id: no, title: Forbidden (403), lines: [orders-flags, list configmaps, "secrets, pods/exec, delete", other namespaces]}
+      - {id: yes, title: allowed, lines: ["get orders-config", "scale + rollout orders", "orders pods that mount a Secret"]}
+      - {id: no, title: Forbidden (403), lines: [orders-flags, list configmaps, "get secrets, pods/exec, delete", other namespaces]}
 arrows:
   - {from: reader, to: rbr}
   - {from: deployer, to: rbd}
@@ -36,3 +36,4 @@ arrows:
   - {from: orders, to: no, label: anything}
 notes:
   - No ClusterRoles, no wildcards, no Secrets, and resourceNames only on verbs it can actually restrict.
+  - RBAC does not read the pod template. Who may patch a Deployment can use any Secret or ServiceAccount in its namespace; limit that with namespaces, admission policy or GitOps.
