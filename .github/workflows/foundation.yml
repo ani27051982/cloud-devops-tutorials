@@ -51,7 +51,7 @@ jobs:
           POSTGRES_DB: orders
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U orders"
+          --health-cmd "pg_isready -h 127.0.0.1 -U orders"
           --health-interval 2s
           --health-timeout 5s
           --health-retries 30

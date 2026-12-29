@@ -63,6 +63,9 @@ func (r *OrderServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request
 
 	deploy := &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Name: osvc.Name, Namespace: osvc.Namespace}}
 	op, err := controllerutil.CreateOrUpdate(ctx, r.Client, deploy, func() error {
+		if err := mustBeOurs(&osvc, deploy); err != nil {
+			return err
+		}
 		mutateDeployment(&osvc, deploy)
 		return controllerutil.SetControllerReference(&osvc, deploy, r.Scheme)
 	})
@@ -75,6 +78,9 @@ func (r *OrderServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request
 
 	svc := &corev1.Service{ObjectMeta: metav1.ObjectMeta{Name: osvc.Name, Namespace: osvc.Namespace}}
 	op, err = controllerutil.CreateOrUpdate(ctx, r.Client, svc, func() error {
+		if err := mustBeOurs(&osvc, svc); err != nil {
+			return err
+		}
 		mutateService(&osvc, svc)
 		return controllerutil.SetControllerReference(&osvc, svc, r.Scheme)
 	})
@@ -86,6 +92,16 @@ func (r *OrderServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request
 	}
 
 	return ctrl.Result{}, r.updateStatus(ctx, &osvc, deploy)
+}
+
+// mustBeOurs refuses an object that exists already and is not controlled by this
+// OrderService. Somebody else made it: taking it over would replace their pods, and
+// deleting the OrderService would then delete it.
+func mustBeOurs(osvc *v1alpha1.OrderService, obj client.Object) error {
+	if obj.GetResourceVersion() == "" || metav1.IsControlledBy(obj, osvc) {
+		return nil
+	}
+	return fmt.Errorf("exists already and does not belong to OrderService %s", osvc.Name)
 }
 
 func (r *OrderServiceReconciler) updateStatus(ctx context.Context, osvc *v1alpha1.OrderService, deploy *appsv1.Deployment) error {

@@ -110,3 +110,24 @@ func TestAFailedStatusWriteIsReturnedForARetry(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestObjectsThatBelongToSomebodyElseAreLeftAlone(t *testing.T) {
+	theirs := metav1.ObjectMeta{Name: key.Name, Namespace: key.Namespace, Labels: map[string]string{"team": "billing"}}
+	for name, obj := range map[string]client.Object{
+		"deployment orders: ": &appsv1.Deployment{ObjectMeta: theirs},
+		"service orders: ":    &corev1.Service{ObjectMeta: theirs},
+	} {
+		r, c := setup(t, orderService(ptr(2), "hi"), obj)
+		err := reconcileErr(t, r)
+		if err == nil || !strings.HasPrefix(err.Error(), name+"exists already") {
+			t.Fatalf("%s err = %v", name, err)
+		}
+		got := obj.DeepCopyObject().(client.Object)
+		if err := c.Get(context.Background(), key, got); err != nil {
+			t.Fatal(err)
+		}
+		if len(got.GetOwnerReferences()) != 0 || len(got.GetLabels()) != 1 {
+			t.Fatalf("%s was changed: owners %v, labels %v", name, got.GetOwnerReferences(), got.GetLabels())
+		}
+	}
+}
